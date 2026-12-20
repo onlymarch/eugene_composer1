@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <title>renderer spike</title>
+    <style>
+      body { margin: 0; background: #fff; font-family: sans-serif; }
+      #score { width: 1150px; padding: 10px; }
+      #score svg { display: block; }
+      /* 속이 빈 음표머리(2분·온음표)도 클릭되도록 음표 그룹의 영역 전체로 판정 */
+      #score g.note, #score g.rest, #score g.mRest { pointer-events: bounding-box; }
+    </style>
+  </head>
+  <body>
+    <div id="score"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

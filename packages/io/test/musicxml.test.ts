@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import { beamStates, dur, sequentialIds, type VoiceEvent, frac } from "@composer-ai/score-model";
+import { exportMusicXML, largePiano, TEST_SCORES } from "../src/index.js";
+
+const ev = (value: Parameters<typeof dur>[0], i: number): VoiceEvent => ({
+  id: `e${i}`,
+  kind: "chord",
+  position: { measureId: "m", offset: frac(i, 16) },
+  duration: dur(value),
+  notes: [],
+});
+
+describe("빔 단계 상태 (MusicXML <beam>)", () => {
+  it("8분 + 16분 2개: 1단계 begin/continue/end, 2단계 begin/end", () => {
+    expect(beamStates([ev("eighth", 0), ev("16th", 2), ev("16th", 3)])).toEqual([
+      ["begin"],
+      ["continue", "begin"],
+      ["end", "end"],
+    ]);
+  });
+  it("점8분 + 16분: 16분음표는 2단계 backward hook", () => {
+    expect(beamStates([ev("eighth", 0), ev("16th", 3)])).toEqual([["begin"], ["end", "backward hook"]]);
+  });
+});
+
+describe("MusicXML 내보내기", () => {
+  const all = { ...TEST_SCORES, large: (ids: () => string) => largePiano(12, ids) };
+  for (const [name, make] of Object.entries(all)) {
+    it(`${name}: 모든 음표·쉼표가 id 속성과 함께 내보내진다`, () => {
+      const project = make(sequentialIds(name));
+      const xml = exportMusicXML(project);
+      let expected = 0;
+      for (const part of project.parts)
+        for (const s of part.staves)
+          for (const v of s.voices) for (const e of v.events) expected += e.kind === "chord" ? e.notes.length : 1;
+      const withId = [...xml.matchAll(/<note id="/g)].length;
+      expect(withId).toBe(expected);
+      expect(xml).toContain('<score-partwise version="4.0">');
+    });
+  }
+
+  it("피아노 대보표: <staves>2</staves>, 두 음자리표에 오선 번호가 붙는다", () => {
+    const xml = exportMusicXML(TEST_SCORES.piano8(sequentialIds("p")));
+    expect(xml).toContain("<staves>2</staves>");
+    expect(xml).toContain('<clef number="1"><sign>G</sign><line>2</line></clef>');
+    expect(xml).toContain('<clef number="2"><sign>F</sign><line>4</line></clef>');
+  });
+
+  it("B♭ 클라리넷: 기보 조표 G장조(+1)와 <transpose>를 쓴다", () => {
+    const xml = exportMusicXML(TEST_SCORES.chamber(sequentialIds("c")));
+    const p1 = xml.slice(xml.indexOf('<part id="P1">'), xml.indexOf('<part id="P2">'));
+    expect(p1).toContain("<fifths>1</fifths>");
+    expect(p1).toContain("<transpose><diatonic>-1</diatonic><chromatic>-2</chromatic></transpose>");
+  });
+
+  it("셋잇단음표·붙임줄: time-modification, tuplet start/stop, tie start/stop", () => {
+    const xml = exportMusicXML(TEST_SCORES.rhythms(sequentialIds("r")));
+    expect([...xml.matchAll(/<tuplet type="start"/g)]).toHaveLength(2);
+    expect([...xml.matchAll(/<tuplet type="stop"/g)]).toHaveLength(2);
+    expect(xml).toContain('<tie type="start"/>');
+    expect(xml).toContain('<tie type="stop"/>');
+    expect(xml).toContain("<actual-notes>3</actual-notes><normal-notes>2</normal-notes>");
+  });
+});

@@ -1,0 +1,209 @@
+import {
+  add,
+  type Command,
+  createEditorState,
+  createPart,
+  createProject,
+  dur,
+  durationLength,
+  execute,
+  type Fraction,
+  frac,
+  type IdGenerator,
+  type NoteValue,
+  parsePitch,
+  type Project,
+  randomId,
+  type TupletRatio,
+  ZERO,
+  CLEFS,
+} from "@composer-ai/score-model";
+
+/**
+ * 렌더러 비교·호환성 시험용 표준 악보 (기획서 8.4 검수 매트릭스 기반).
+ * 음악 내용은 시험 목적의 짧은 연습곡이며 기존 작품을 옮긴 것이 아니다.
+ */
+
+/** [음길이, 음높이 목록 | "r", 옵션] */
+type Item = [NoteValue, string[] | "r", { dots?: number; tuplet?: TupletRatio; group?: string; tie?: boolean }?];
+
+class Builder {
+  readonly commands: Command[] = [];
+  private groups = new Map<string, string>();
+  constructor(
+    readonly project: Project,
+    private ids: IdGenerator,
+  ) {}
+
+  /** partIdx·staffIdx·voiceNo 성부의 measure 마디에 offset부터 차례로 채운다. */
+  seq(partIdx: number, staffIdx: number, voiceNo: number, measure: number, items: Item[], offset: Fraction = ZERO) {
+    const staff = this.project.parts[partIdx]!.staves[staffIdx]!;
+    let voice = staff.voices.find((v) => v.number === voiceNo);
+    if (!voice) {
+      voice = { id: this.ids(), number: voiceNo, events: [] };
+      staff.voices.push(voice);
+    }
+    const measureId = this.project.measures[measure]!.id;
+    let at = offset;
+    for (const [value, pitches, o = {}] of items) {
+      const duration = dur(value, o.dots ?? 0, o.tuplet);
+      let tupletGroupId: string | undefined;
+      if (o.group) {
+        tupletGroupId = this.groups.get(o.group) ?? this.ids();
+        this.groups.set(o.group, tupletGroupId);
+      }
+      const base = { id: this.ids(), position: { measureId, offset: at }, duration, ...(tupletGroupId ? { tupletGroupId } : {}) };
+      this.commands.push({
+        type: "insertEvent",
+        voiceId: voice.id,
+        event:
+          pitches === "r"
+            ? { ...base, kind: "rest" }
+            : { ...base, kind: "chord", notes: pitches.map((p) => ({ id: this.ids(), pitch: parsePitch(p), ...(o.tie ? { tieToNext: true } : {}) })) },
+      });
+      at = add(at, durationLength(duration));
+    }
+    return this;
+  }
+
+  cmd(c: Command) {
+    this.commands.push(c);
+    return this;
+  }
+
+  build(): Project {
+    const r = execute(createEditorState(this.project), this.commands, "build", () => "2026-12-20T00:00:00.000Z");
+    if (!r.ok) throw new Error(`test score invalid: ${JSON.stringify(r.errors)}`);
+    return r.state.project;
+  }
+}
+
+function base(title: string, measures: number, opts: Parameters<typeof createProject>[0] = {}, ids: IdGenerator = randomId) {
+  return createProject({ title, measures, ids, now: () => "2026-12-20T00:00:00.000Z", ...opts });
+}
+
+const T3: TupletRatio = { actual: 3, normal: 2 };
+
+/** 1. 피아노 8마디: 대보표, 양손 화음, 왼손 2성부, 임시표, 빔. */
+export function pianoEight(ids: IdGenerator = randomId): Project {
+  const p = base("Test 1 · Piano 8 bars", 8, { bpm: 96 }, ids);
+  p.parts.push(createPart("piano", p.measures[0]!.id, ids));
+  const b = new Builder(p, ids);
+  const alberti = (lo: string, mid: string, hi: string): Item[] =>
+    [lo, hi, mid, hi, lo, hi, mid, hi].map((x) => ["eighth", [x]] as Item);
+  // 오른손
+  b.seq(0, 0, 1, 0, [["quarter", ["E5"]], ["quarter", ["G5"]], ["quarter", ["C6"]], ["quarter", ["B5"]]]);
+  b.seq(0, 0, 1, 1, [["half", ["A5"]], ["quarter", ["G5"]], ["eighth", ["F#5"]], ["eighth", ["G5"]]]);
+  b.seq(0, 0, 1, 2, [["quarter", ["E5", "G5"]], ["quarter", ["D5", "F5"]], ["half", ["C5", "E5"]]]);
+  b.seq(0, 0, 1, 3, [["quarter", ["D5"]], ["eighth", ["E5"]], ["eighth", ["F5"]], ["half", ["G5"]]]);
+  b.seq(0, 0, 1, 4, [["quarter", ["A5"]], ["quarter", ["Bb5"]], ["quarter", ["A5"]], ["quarter", ["G5"]]]);
+  b.seq(0, 0, 1, 5, [["quarter", ["F5"]], ["16th", ["E5"]], ["16th", ["F5"]], ["16th", ["G5"]], ["16th", ["E5"]], ["half", ["D5"]]]);
+  b.seq(0, 0, 1, 6, [["quarter", ["C5", "E5", "G5"]], ["quarter", "r"], ["quarter", ["B4", "D5", "G5"]], ["quarter", "r"]]);
+  b.seq(0, 0, 1, 7, [["whole", ["C5", "E5", "G5", "C6"]]]);
+  // 왼손
+  b.seq(0, 1, 1, 0, alberti("C3", "E3", "G3"));
+  b.seq(0, 1, 1, 1, alberti("C3", "F3", "A3"));
+  b.seq(0, 1, 1, 2, alberti("C3", "E3", "G3"));
+  b.seq(0, 1, 1, 3, alberti("B2", "D3", "G3"));
+  b.seq(0, 1, 1, 4, [["half", ["F3", "C4"]], ["half", ["C#3", "E3"]]]);
+  // 6마디: 왼손 2성부 (위 성부 4분음표, 아래 성부 2분음표)
+  b.seq(0, 1, 1, 5, [["quarter", ["A3"]], ["quarter", ["B3"]], ["quarter", ["C4"]], ["quarter", ["B3"]]]);
+  b.seq(0, 1, 2, 5, [["half", ["F2"]], ["half", ["G2"]]]);
+  b.seq(0, 1, 1, 6, [["quarter", ["C3"]], ["quarter", "r"], ["quarter", ["G2"]], ["quarter", "r"]]);
+  b.seq(0, 1, 1, 7, [["whole", ["C2", "C3"]]]);
+  return b.build();
+}
+
+/** 2. 조바꿈·박자 변경: G장조 4/4 → (3마디) B♭장조 3/4 → (5마디) 6/8, 템포 변경, 마디 중간 음자리표 변경. */
+export function keyTimeChanges(ids: IdGenerator = randomId): Project {
+  const p = base("Test 2 · Key & time changes", 6, { keyFifths: 1, bpm: 112 }, ids);
+  p.parts.push(createPart("piano", p.measures[0]!.id, ids));
+  const m = (i: number) => p.measures[i]!.id;
+  const b = new Builder(p, ids);
+  b.cmd({ type: "setKeySignature", id: ids(), measureId: m(2), fifths: -2, mode: "major" });
+  b.cmd({ type: "setTimeSignature", id: ids(), measureId: m(2), numerator: 3, denominator: 4 });
+  b.cmd({ type: "setTimeSignature", id: ids(), measureId: m(4), numerator: 6, denominator: 8 });
+  b.cmd({ type: "setTempo", id: ids(), position: { measureId: m(4), offset: ZERO }, bpm: 60, beatUnit: frac(3, 8), text: "Andante" });
+  b.cmd({ type: "setClef", id: ids(), staffId: p.parts[0]!.staves[1]!.id, position: { measureId: m(3), offset: frac(1, 4) }, clef: CLEFS.treble });
+  b.cmd({ type: "setClef", id: ids(), staffId: p.parts[0]!.staves[1]!.id, position: { measureId: m(4), offset: ZERO }, clef: CLEFS.bass });
+  // 오른손
+  b.seq(0, 0, 1, 0, [["quarter", ["G4"]], ["quarter", ["F#4"]], ["quarter", ["F4"]], ["quarter", ["F#4"]]]); // F 제자리표 → F# 다시 표시
+  b.seq(0, 0, 1, 1, [["eighth", ["G4"]], ["eighth", ["A4"]], ["eighth", ["B4"]], ["eighth", ["C5"]], ["half", ["D5"]]]);
+  b.seq(0, 0, 1, 2, [["quarter", ["Bb4"]], ["quarter", ["D5"]], ["quarter", ["F5"]]]);
+  b.seq(0, 0, 1, 3, [["quarter", ["Eb5"]], ["quarter", ["E5"]], ["quarter", ["F5"]]]); // E 제자리표
+  b.seq(0, 0, 1, 4, [["eighth", ["F5"]], ["eighth", ["D5"]], ["eighth", ["Bb4"]], ["quarter", ["C5"], { dots: 1 }]]);
+  b.seq(0, 0, 1, 5, [["quarter", ["Bb4"], { dots: 1 }], ["quarter", "r", { dots: 1 }]]);
+  // 왼손
+  b.seq(0, 1, 1, 0, [["whole", ["G2", "D3"]]]);
+  b.seq(0, 1, 1, 1, [["half", ["G2"]], ["half", ["D3"]]]);
+  b.seq(0, 1, 1, 2, [["half", ["Bb2", "F3"]], ["quarter", ["D3"]]]);
+  b.seq(0, 1, 1, 3, [["quarter", ["Eb3"]], ["quarter", ["G4"]], ["quarter", ["A4"]]]); // 2박부터 높은음자리표
+  b.seq(0, 1, 1, 4, [["eighth", ["Bb2"]], ["eighth", ["F3"]], ["eighth", ["D3"]], ["eighth", ["F2"]], ["eighth", ["C3"]], ["eighth", ["A2"]]]);
+  b.seq(0, 1, 1, 5, [["quarter", ["Bb2"], { dots: 1 }], ["quarter", "r", { dots: 1 }]]);
+  return b.build();
+}
+
+/** 3. 복합 리듬: 점음표, 셋잇단(8분·4분), 16분, 점8분+16분, 마디 넘는 붙임줄, 쉼표. */
+export function rhythms(ids: IdGenerator = randomId): Project {
+  const p = base("Test 3 · Rhythms", 4, { keyFifths: -1, bpm: 80 }, ids);
+  p.parts.push(createPart("violin", p.measures[0]!.id, ids));
+  const b = new Builder(p, ids);
+  b.seq(0, 0, 1, 0, [
+    ["quarter", ["F4"], { dots: 1 }], ["eighth", ["G4"]],
+    ["eighth", ["A4"], { tuplet: T3, group: "t1" }], ["eighth", ["Bb4"], { tuplet: T3, group: "t1" }], ["eighth", ["C5"], { tuplet: T3, group: "t1" }],
+    ["16th", ["D5"]], ["16th", ["C5"]], ["16th", ["Bb4"]], ["16th", ["A4"]],
+  ]);
+  b.seq(0, 0, 1, 1, [
+    ["quarter", ["G4"], { tuplet: T3, group: "t2" }], ["quarter", ["A4"], { tuplet: T3, group: "t2" }], ["quarter", ["Bb4"], { tuplet: T3, group: "t2" }],
+    ["eighth", ["C5"], { dots: 1 }], ["16th", ["D5"]], ["quarter", ["E5"], { tie: true }],
+  ]);
+  b.seq(0, 0, 1, 2, [["eighth", ["E5"]], ["eighth", "r"], ["16th", ["F5"]], ["16th", "r"], ["eighth", ["E5"]], ["half", ["C5"]]]);
+  b.seq(0, 0, 1, 3, [["half", ["F4"], { dots: 1 }], ["quarter", "r"]]);
+  return b.build();
+}
+
+/** 4. 실내악: B♭ 클라리넷(이조), 바이올린, 비올라(알토 음자리표), 첼로. 실음 F장조. */
+export function chamber(ids: IdGenerator = randomId): Project {
+  const p = base("Test 4 · Chamber quartet", 4, { keyFifths: -1, bpm: 72 }, ids);
+  for (const inst of ["clarinet-bb", "violin", "viola", "cello"]) p.parts.push(createPart(inst, p.measures[0]!.id, ids));
+  const b = new Builder(p, ids);
+  // 클라리넷은 기보음(실음보다 장2도 위, 기보 G장조)으로 적는다.
+  b.seq(0, 0, 1, 0, [["half", ["G4"]], ["quarter", ["A4"]], ["quarter", ["B4"]]]);
+  b.seq(0, 0, 1, 1, [["whole", ["C5"]]]);
+  b.seq(0, 0, 1, 2, [["quarter", ["D5"]], ["quarter", ["C5"]], ["quarter", ["B4"]], ["quarter", ["A4"]]]);
+  b.seq(0, 0, 1, 3, [["whole", ["G4"]]]);
+  b.seq(1, 0, 1, 0, [["quarter", ["C5"]], ["quarter", ["A4"]], ["half", ["F5"]]]);
+  b.seq(1, 0, 1, 1, [["eighth", ["E5"]], ["eighth", ["F5"]], ["eighth", ["G5"]], ["eighth", ["E5"]], ["half", ["C5"]]]);
+  b.seq(1, 0, 1, 2, [["half", ["D5"]], ["half", ["Bb4"]]]);
+  b.seq(1, 0, 1, 3, [["whole", ["A4"]]]);
+  b.seq(2, 0, 1, 0, [["half", ["A3"]], ["half", ["C4"]]]);
+  b.seq(2, 0, 1, 1, [["half", ["G3"]], ["half", ["Bb3"]]]);
+  b.seq(2, 0, 1, 2, [["half", ["F3"]], ["half", ["G3"]]]);
+  b.seq(2, 0, 1, 3, [["whole", ["F3"]]]);
+  b.seq(3, 0, 1, 0, [["whole", ["F2"]]]);
+  b.seq(3, 0, 1, 1, [["half", ["C3"]], ["half", ["E2"]]]);
+  b.seq(3, 0, 1, 2, [["half", ["Bb2"]], ["half", ["C3"]]]);
+  b.seq(3, 0, 1, 3, [["whole", ["F2"]]]);
+  return b.build();
+}
+
+/** 5. 성능 시험용 대형 피아노 악보: n마디, 마디당 오른손 8분음표 8개 + 왼손 화음 2개. */
+export function largePiano(measures = 120, ids: IdGenerator = randomId): Project {
+  const p = base(`Test 5 · Large piano (${measures} bars)`, measures, { bpm: 120 }, ids);
+  p.parts.push(createPart("piano", p.measures[0]!.id, ids));
+  const b = new Builder(p, ids);
+  const scale = ["C5", "D5", "E5", "F5", "G5", "A5", "B5", "C6"];
+  for (let i = 0; i < measures; i++) {
+    const rot = scale.map((_, k) => scale[(k + i) % 8]!);
+    b.seq(0, 0, 1, i, rot.map((x) => ["eighth", [x]] as Item));
+    b.seq(0, 1, 1, i, [["half", ["C3", "G3"]], ["half", i % 2 ? ["G2", "D3"] : ["F2", "C3"]]]);
+  }
+  return b.build();
+}
+
+export const TEST_SCORES = {
+  piano8: pianoEight,
+  keyTime: keyTimeChanges,
+  rhythms,
+  chamber,
+} as const;
