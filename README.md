@@ -20,6 +20,7 @@
 - 설계: [docs/score-model.md](docs/score-model.md)
 - 요구사항 진행: [docs/requirements-trace.md](docs/requirements-trace.md)
 - 라이선스 정책: [docs/licenses.md](docs/licenses.md)
+- 단계별 구현계획 (M3~M9): [docs/implementation-plan.md](docs/implementation-plan.md)
 
 ## 실행
 
