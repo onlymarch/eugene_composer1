@@ -14,3 +14,4 @@ export * from "./history.js";
 export * from "./serialize.js";
 export * from "./proposal.js";
 export * from "./beams.js";
+export * from "./performance.js";

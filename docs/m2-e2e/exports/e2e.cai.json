@@ -1,0 +1,490 @@
+{
+  "format": "composer-ai-project",
+  "schemaVersion": 1,
+  "project": {
+    "id": "nb1fc7bbae73544a",
+    "title": "E2E 체크리스트",
+    "composer": "",
+    "mode": "classical",
+    "skillLevel": "intermediate",
+    "revision": 29,
+    "createdAt": "2026-12-20T21:55:08.590Z",
+    "updatedAt": "2026-12-20T21:55:11.670Z",
+    "measures": [
+      {
+        "id": "n7e082f3fcf2b411"
+      },
+      {
+        "id": "nb3c7f0bf95a64b3"
+      },
+      {
+        "id": "n8fbe0d8438b94b2"
+      },
+      {
+        "id": "nf57dea4304b447a"
+      },
+      {
+        "id": "n90868d612b7c48c"
+      },
+      {
+        "id": "n0a9ccce165c2400"
+      },
+      {
+        "id": "n40eb76fe90224bd"
+      },
+      {
+        "id": "ndcd22b255edd485"
+      },
+      {
+        "id": "nabb6bb4dc1d7443"
+      }
+    ],
+    "timeline": {
+      "timeSignatures": [
+        {
+          "id": "n276393af5814426",
+          "measureId": "n7e082f3fcf2b411",
+          "numerator": 4,
+          "denominator": 4
+        },
+        {
+          "id": "ne27054ba27a14fb",
+          "measureId": "n8fbe0d8438b94b2",
+          "numerator": 3,
+          "denominator": 4
+        }
+      ],
+      "keySignatures": [
+        {
+          "id": "nb558a7b653c8495",
+          "measureId": "n7e082f3fcf2b411",
+          "fifths": 0,
+          "mode": "major"
+        },
+        {
+          "id": "nd817ba4bc29141b",
+          "measureId": "n8fbe0d8438b94b2",
+          "fifths": 2,
+          "mode": "major"
+        }
+      ],
+      "tempos": [
+        {
+          "id": "n204dac72e9c54b8",
+          "position": {
+            "measureId": "n7e082f3fcf2b411",
+            "offset": {
+              "n": 0,
+              "d": 1
+            }
+          },
+          "bpm": 100,
+          "beatUnit": {
+            "n": 1,
+            "d": 4
+          }
+        }
+      ]
+    },
+    "parts": [
+      {
+        "id": "n3c4f27e95e8a473",
+        "name": "Piano",
+        "abbreviation": "Pno.",
+        "instrument": {
+          "id": "piano",
+          "name": "Piano",
+          "transposition": {
+            "diatonic": 0,
+            "chromatic": 0
+          },
+          "range": {
+            "lowest": 21,
+            "highest": 108
+          },
+          "midiProgram": 0
+        },
+        "staves": [
+          {
+            "id": "ne08894f9842646c",
+            "clefs": [
+              {
+                "id": "n7e98cabf1712484",
+                "position": {
+                  "measureId": "n7e082f3fcf2b411",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "G",
+                  "line": 2,
+                  "octaveChange": 0
+                }
+              },
+              {
+                "id": "n927cb51496fe492",
+                "position": {
+                  "measureId": "nb3c7f0bf95a64b3",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "F",
+                  "line": 4,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "nd81f8aeece264f8",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "n7ece252f40b2461",
+                    "kind": "chord",
+                    "position": {
+                      "measureId": "n7e082f3fcf2b411",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "notes": [
+                      {
+                        "id": "n0cc9ad0bbf9f48f",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ncb4744de11844fd",
+                    "kind": "rest",
+                    "position": {
+                      "measureId": "n7e082f3fcf2b411",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    }
+                  },
+                  {
+                    "id": "nd48c457237d24c6",
+                    "kind": "chord",
+                    "position": {
+                      "measureId": "n7e082f3fcf2b411",
+                      "offset": {
+                        "n": 3,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "notes": [
+                      {
+                        "id": "n7c26bdedab0d4b8",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      },
+                      {
+                        "id": "n96db360b6fbc4ba",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "n2223357f286b47a",
+                    "kind": "chord",
+                    "position": {
+                      "measureId": "nb3c7f0bf95a64b3",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "half",
+                      "dots": 1
+                    },
+                    "notes": [
+                      {
+                        "id": "n85c6a5ba5b1041a",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "n0e2fbe5a7a684bc",
+                    "kind": "chord",
+                    "position": {
+                      "measureId": "nb3c7f0bf95a64b3",
+                      "offset": {
+                        "n": 3,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "notes": [
+                      {
+                        "id": "nc6a07fa937e34df",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 1,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "nda964bcf233a4d9",
+                    "kind": "rest",
+                    "position": {
+                      "measureId": "nb3c7f0bf95a64b3",
+                      "offset": {
+                        "n": 7,
+                        "d": 8
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    }
+                  },
+                  {
+                    "id": "ndc548c9d532e49e",
+                    "kind": "chord",
+                    "position": {
+                      "measureId": "n7e082f3fcf2b411",
+                      "offset": {
+                        "n": 1,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "notes": [
+                      {
+                        "id": "nfb1aba22307a4a3",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 1,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ne42497170859492",
+                    "kind": "rest",
+                    "position": {
+                      "measureId": "n7e082f3fcf2b411",
+                      "offset": {
+                        "n": 3,
+                        "d": 8
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    }
+                  },
+                  {
+                    "id": "ncc8715ebf9e9465",
+                    "kind": "chord",
+                    "position": {
+                      "measureId": "n8fbe0d8438b94b2",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "notes": [
+                      {
+                        "id": "n19db73149581467",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 1,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "nb7f6c1c0280c4c3",
+                    "kind": "chord",
+                    "position": {
+                      "measureId": "n8fbe0d8438b94b2",
+                      "offset": {
+                        "n": 1,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "notes": [
+                      {
+                        "id": "n3f910cec82034b3",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 1,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "nc4c73e5753fe479",
+                    "kind": "chord",
+                    "position": {
+                      "measureId": "n8fbe0d8438b94b2",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "notes": [
+                      {
+                        "id": "nd02a11d16d454a6",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 1,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "nab863b7cef8743d",
+                    "kind": "chord",
+                    "position": {
+                      "measureId": "nf57dea4304b447a",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "notes": [
+                      {
+                        "id": "na16b3a764fce4ef",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 1,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "n25da388f84a5416",
+                    "kind": "rest",
+                    "position": {
+                      "measureId": "nf57dea4304b447a",
+                      "offset": {
+                        "n": 1,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    }
+                  },
+                  {
+                    "id": "n9a765e0bcfd5463",
+                    "kind": "rest",
+                    "position": {
+                      "measureId": "nf57dea4304b447a",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "n3659d634e7d6418",
+            "clefs": [
+              {
+                "id": "nb2cfd828a1b248c",
+                "position": {
+                  "measureId": "n7e082f3fcf2b411",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "F",
+                  "line": 4,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "n751f2034079d46f",
+                "number": 1,
+                "events": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -13,3 +13,24 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm license-check
+      - run: pnpm build
+  e2e:
+    # 기획서 8.3 체크리스트 자동 시험 (데스크톱 Chromium). 실제 iPhone Safari 시험을 대신하지 않는다.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: sudo apt-get update && sudo apt-get install -y libxml2-utils
+      - run: npm install -g playwright@1 && npx playwright install --with-deps chromium
+      - run: pnpm build && node apps/web/e2e/checklist.cjs e2e-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-results
+          path: e2e-out

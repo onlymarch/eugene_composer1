@@ -90,6 +90,13 @@ function clefXml(sign: string, line: number, octaveChange: number, staffNo: numb
   return `<clef${n}><sign>${sign}</sign><line>${line}</line>${oc}</clef>`;
 }
 
+/** 빈 마디 온쉼표의 id. 편집기가 클릭 위치(오선·마디)를 되찾는 데 쓴다. */
+export const measureRestId = (staffId: Id, measureId: Id) => `mr__${staffId}__${measureId}`;
+export function parseMeasureRestId(id: string): { staffId: Id; measureId: Id } | null {
+  const m = /^mr__(.+)__(.+)$/.exec(id);
+  return m ? { staffId: m[1]!, measureId: m[2]! } : null;
+}
+
 export function exportMusicXML(p: Project): string {
   const tl = buildTimeline(p);
   const div = computeDivisions(p, tl);
@@ -216,7 +223,7 @@ export function exportMusicXML(p: Project): string {
             if (vi === 0) {
               moveTo(frac(0), voiceNo, staffNo);
               out.push(
-                `<note><rest measure="yes"/><duration>${dv(mLen)}</duration><voice>${voiceNo}</voice>${multi ? `<staff>${staffNo}</staff>` : ""}</note>`,
+                `<note id="${measureRestId(s.id, m.id)}"><rest measure="yes"/><duration>${dv(mLen)}</duration><voice>${voiceNo}</voice>${multi ? `<staff>${staffNo}</staff>` : ""}</note>`,
               );
               cursor = mLen;
               for (const c of midClefs) {

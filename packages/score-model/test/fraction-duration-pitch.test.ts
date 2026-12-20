@@ -119,3 +119,10 @@ describe("Clef (음자리표별 오선 위치)", () => {
     }
   });
 });
+
+import { randomId } from "../src/index.js";
+describe("ID 생성", () => {
+  it("무작위 ID는 XML ID 규칙(문자로 시작)을 따른다", () => {
+    for (let i = 0; i < 200; i++) expect(randomId()).toMatch(/^[A-Za-z_][A-Za-z0-9_.-]*$/);
+  });
+});

@@ -1,0 +1,294 @@
+import { exportMidi, exportMusicXML } from "@composer-ai/io";
+import { canRedo, canUndo, CLEFS, type Clef, INSTRUMENTS, type NoteValue, serializeProject, type Step } from "@composer-ai/score-model";
+import { useEffect, useState } from "react";
+import { download, safeFileName } from "../download";
+import { type Store, useStore } from "../store";
+import { Piano } from "./Piano";
+import { ScoreView } from "./ScoreView";
+
+const DURATIONS: { key: string; value: NoteValue; label: string; glyph: string }[] = [
+  { key: "7", value: "whole", label: "온음표", glyph: "𝅝" },
+  { key: "6", value: "half", label: "2분음표", glyph: "𝅗𝅥" },
+  { key: "5", value: "quarter", label: "4분음표", glyph: "♩" },
+  { key: "4", value: "eighth", label: "8분음표", glyph: "♪" },
+  { key: "3", value: "16th", label: "16분음표", glyph: "𝅘𝅥𝅯" },
+  { key: "2", value: "32nd", label: "32분음표", glyph: "𝅘𝅥𝅰" },
+];
+
+const KEYS: { fifths: number; label: string }[] = [
+  { fifths: -7, label: "C♭ 장조 / a♭ 단조" },
+  { fifths: -6, label: "G♭ 장조 / e♭ 단조" },
+  { fifths: -5, label: "D♭ 장조 / b♭ 단조" },
+  { fifths: -4, label: "A♭ 장조 / f 단조" },
+  { fifths: -3, label: "E♭ 장조 / c 단조" },
+  { fifths: -2, label: "B♭ 장조 / g 단조" },
+  { fifths: -1, label: "F 장조 / d 단조" },
+  { fifths: 0, label: "C 장조 / a 단조" },
+  { fifths: 1, label: "G 장조 / e 단조" },
+  { fifths: 2, label: "D 장조 / b 단조" },
+  { fifths: 3, label: "A 장조 / f♯ 단조" },
+  { fifths: 4, label: "E 장조 / c♯ 단조" },
+  { fifths: 5, label: "B 장조 / g♯ 단조" },
+  { fifths: 6, label: "F♯ 장조 / d♯ 단조" },
+  { fifths: 7, label: "C♯ 장조 / a♯ 단조" },
+];
+
+const TIMES = ["2/4", "3/4", "4/4", "5/4", "6/8", "9/8", "12/8", "2/2", "3/8"];
+
+const CLEF_OPTIONS: { key: keyof typeof CLEFS; label: string }[] = [
+  { key: "treble", label: "높은음자리표" },
+  { key: "bass", label: "낮은음자리표" },
+  { key: "alto", label: "가온음자리표(알토)" },
+  { key: "tenor", label: "가온음자리표(테너)" },
+  { key: "treble8vb", label: "높은음자리표 8vb" },
+];
+
+const SAVE_LABEL = { saved: "저장됨", saving: "저장 중…", failed: "저장 실패", unsaved: "저장 대기" } as const;
+
+export function Editor({ store, onHome }: { store: Store; onHome: () => void }) {
+  const s = useStore(store, (x) => x);
+  const p = s.editor.project;
+  const [panel, setPanel] = useState<"none" | "score" | "parts" | "file">("none");
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => handleKey(store, e);
+    window.addEventListener("keydown", onKey);
+    const beforeUnload = (e: BeforeUnloadEvent) => {
+      if (store.pendingSave) {
+        void store.saveNow();
+        e.preventDefault();
+      }
+    };
+    window.addEventListener("beforeunload", beforeUnload);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("beforeunload", beforeUnload);
+    };
+  }, [store]);
+
+  const exportFile = (kind: "project" | "musicxml" | "midi") => {
+    const name = safeFileName(p.title);
+    try {
+      if (kind === "project") download(`${name}.cai.json`, serializeProject(p), "application/json");
+      else if (kind === "musicxml") download(`${name}.musicxml`, exportMusicXML(p), "application/vnd.recordare.musicxml+xml");
+      else download(`${name}.mid`, exportMidi(p), "audio/midi");
+      store.info("파일을 만들었습니다. 브라우저의 다운로드 목록을 확인하세요.");
+    } catch (e) {
+      store.error(`내보내기 실패: ${(e as Error).message}`);
+    }
+  };
+
+  const goHome = async () => {
+    store.stop();
+    await store.saveNow();
+    onHome();
+  };
+
+  const selectedPart = (() => {
+    const c = s.cursor;
+    if (!c) return null;
+    return p.parts.find((part) => part.staves.some((st) => st.voices.some((v) => v.id === c.voiceId))) ?? null;
+  })();
+
+  return (
+    <div className="editor">
+      <header className="topbar">
+        <button onClick={goHome} aria-label="홈으로">← 홈</button>
+        <input
+          className="title-input"
+          aria-label="작품 제목"
+          defaultValue={p.title}
+          key={p.title}
+          onBlur={(e) => e.target.value.trim() && e.target.value !== p.title && store.setTitle(e.target.value.trim())}
+          onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
+        />
+        <span className={`save-status ${s.save}`} data-testid="save-status">{SAVE_LABEL[s.save]}</span>
+        <div className="spacer" />
+        <button onClick={() => store.undo()} disabled={!canUndo(s.editor)} title="되돌리기 (Ctrl+Z)">↶</button>
+        <button onClick={() => store.redo()} disabled={!canRedo(s.editor)} title="다시 실행 (Ctrl+Y)">↷</button>
+        <button className={s.playing ? "on" : ""} onClick={() => void store.togglePlay()} title="재생/정지 (Space)">{s.playing ? "■ 정지" : "▶ 재생"}</button>
+        <button onClick={() => setPanel(panel === "file" ? "none" : "file")}>파일</button>
+      </header>
+
+      <div className="toolbar" role="toolbar" aria-label="음표 입력">
+        <button className={s.inputMode ? "on" : ""} onClick={() => store.toggleInputMode()} title="입력 모드 (N)">✎ 입력{s.inputMode ? " 켜짐" : " 꺼짐"}</button>
+        {DURATIONS.map((d) => (
+          <button
+            key={d.value}
+            className={`dur ${s.duration.value === d.value ? "on" : ""}`}
+            title={`${d.label} (${d.key})`}
+            aria-label={d.label}
+            onClick={() => store.setDuration(d.value)}
+          >
+            {d.glyph}
+          </button>
+        ))}
+        <button className={s.duration.dots ? "on" : ""} onClick={() => store.toggleDot()} title="점음표 (.)" aria-label="점음표">•</button>
+        <button onClick={() => store.enterRest()} title="쉼표 (0)">쉼표</button>
+        <span className="sep" />
+        <button onClick={() => store.setAlter(1)} title="올림표 (+)" aria-label="올림표">♯</button>
+        <button onClick={() => store.setAlter(0)} title="제자리표 (=)" aria-label="제자리표">♮</button>
+        <button onClick={() => store.setAlter(-1)} title="내림표 (-)" aria-label="내림표">♭</button>
+        <button onClick={() => store.shiftSelection(12)} title="옥타브 올림 (Ctrl+↑)">8va↑</button>
+        <button onClick={() => store.shiftSelection(-12)} title="옥타브 내림 (Ctrl+↓)">8va↓</button>
+        <button onClick={() => store.deleteSelection()} title="삭제 (Delete)">삭제</button>
+        <span className="sep" />
+        <button onClick={() => setPanel(panel === "score" ? "none" : "score")}>마디·조표·박자</button>
+        <button onClick={() => setPanel(panel === "parts" ? "none" : "parts")}>악기</button>
+        <span className="sep" />
+        <button onClick={() => store.set({ zoom: Math.max(0.6, s.zoom - 0.15) })} aria-label="축소">−</button>
+        <button onClick={() => store.set({ zoom: Math.min(2, s.zoom + 0.15) })} aria-label="확대">＋</button>
+      </div>
+
+      {panel === "score" && <ScorePanel store={store} />}
+      {panel === "parts" && (
+        <div className="panel">
+          <label>
+            악기 추가{" "}
+            <select aria-label="추가할 악기" value="" onChange={(e) => e.target.value && store.addPart(e.target.value)}>
+              <option value="">선택…</option>
+              {Object.values(INSTRUMENTS).map((i) => (
+                <option key={i.id} value={i.id}>{i.name}</option>
+              ))}
+            </select>
+          </label>
+          {selectedPart && (
+            <button
+              onClick={() => confirm(`${selectedPart.name} 파트를 지울까요? 되돌리기(Ctrl+Z)로 복구할 수 있습니다.`) && store.removePart(selectedPart.id)}
+            >
+              선택한 악기({selectedPart.name}) 삭제
+            </button>
+          )}
+          <span className="hint">악기 순서 바꾸기는 다음 단계에서 추가합니다.</span>
+        </div>
+      )}
+      {panel === "file" && (
+        <div className="panel">
+          <button onClick={() => void store.saveNow()}>지금 저장 (Ctrl+S)</button>
+          <button onClick={() => exportFile("project")}>프로젝트 파일(.cai.json)</button>
+          <button onClick={() => exportFile("musicxml")}>MusicXML</button>
+          <button onClick={() => exportFile("midi")}>MIDI</button>
+        </div>
+      )}
+
+      {s.message && (
+        <div className={`banner ${s.message.kind}`} role={s.message.kind === "error" ? "alert" : "status"} data-testid="message">
+          {s.message.text}
+          <button className="x" onClick={() => store.set({ message: null })} aria-label="닫기">×</button>
+        </div>
+      )}
+
+      <main className="score-area">
+        {p.parts.length === 0 ? (
+          <div className="empty">
+            <p>아직 악기가 없습니다.</p>
+            <button onClick={() => store.addPart("piano")}>피아노 추가</button>
+          </div>
+        ) : (
+          <ScoreView store={store} />
+        )}
+      </main>
+
+      <footer className="bottom">
+        <Piano onKey={(midi, chord) => store.enterMidi(midi, chord)} />
+        <div className="hint small">
+          N 입력 모드 · A–G 음 입력 · Shift+A–G 화음 · 2–7 음길이 · . 점 · 0 쉼표 · ↑↓ 반음 · Ctrl+↑↓ 옥타브 · +/− 임시표 · Shift+클릭 범위 선택 · Ctrl+A 성부 전체 · Space 재생 · 소리: 임시 합성음
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+function ScorePanel({ store }: { store: Store }) {
+  const measureId = useStore(store, (s) => s.measureId);
+  const p = useStore(store, (s) => s.editor.project);
+  const idx = p.measures.findIndex((m) => m.id === measureId);
+  const [tempo, setTempo] = useState(100);
+  return (
+    <div className="panel">
+      <span>선택한 마디: {idx >= 0 ? `${idx + 1}번` : "없음"}</span>
+      <button onClick={() => store.insertMeasure()}>앞에 마디 삽입</button>
+      <button onClick={() => store.appendMeasure()}>끝에 마디 추가</button>
+      <button onClick={() => store.deleteMeasure()}>선택 마디 삭제</button>
+      <label>
+        조표{" "}
+        <select aria-label="조표" value="" onChange={(e) => e.target.value !== "" && store.setKey(Number(e.target.value), "major")}>
+          <option value="">이 마디부터…</option>
+          {KEYS.map((k) => (
+            <option key={k.fifths} value={k.fifths}>{k.label}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        박자표{" "}
+        <select
+          aria-label="박자표"
+          value=""
+          onChange={(e) => {
+            const [n, d] = e.target.value.split("/").map(Number);
+            if (n && d) store.setTime(n, d);
+          }}
+        >
+          <option value="">이 마디부터…</option>
+          {TIMES.map((t) => (
+            <option key={t} value={t}>{t}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        음자리표{" "}
+        <select aria-label="음자리표" value="" onChange={(e) => e.target.value && store.setClef(CLEFS[e.target.value as keyof typeof CLEFS] as Clef)}>
+          <option value="">선택 위치부터…</option>
+          {CLEF_OPTIONS.map((c) => (
+            <option key={c.key} value={c.key}>{c.label}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        빠르기 ♩={" "}
+        <input type="number" min={20} max={300} value={tempo} onChange={(e) => setTempo(Number(e.target.value))} style={{ width: "4em" }} aria-label="빠르기" />
+      </label>
+      <button onClick={() => tempo >= 20 && tempo <= 300 && store.setTempo(tempo)}>빠르기 적용</button>
+    </div>
+  );
+}
+
+const DUR_KEYS: Record<string, NoteValue> = { "2": "32nd", "3": "16th", "4": "eighth", "5": "quarter", "6": "half", "7": "whole" };
+
+function handleKey(store: Store, e: KeyboardEvent) {
+  const t = e.target as HTMLElement;
+  if (t.closest("input, select, textarea, [contenteditable]")) return;
+  const mod = e.ctrlKey || e.metaKey;
+  const k = e.key;
+  const done = () => e.preventDefault();
+
+  if (mod && (k === "z" || k === "Z") && !e.shiftKey) return done(), store.undo();
+  if (mod && (k === "y" || ((k === "z" || k === "Z") && e.shiftKey))) return done(), store.redo();
+  if (mod && (k === "s" || k === "S")) return done(), void store.saveNow();
+  if (mod && (k === "a" || k === "A")) return done(), store.selectAllInVoice();
+  if (mod) {
+    if (k === "ArrowUp") return done(), store.shiftSelection(12);
+    if (k === "ArrowDown") return done(), store.shiftSelection(-12);
+    return;
+  }
+  if (k === " ") return done(), void store.togglePlay();
+  if (k === "Escape") {
+    if (store.state.playing) return store.stop();
+    if (store.state.inputMode) return store.toggleInputMode(false);
+    return store.clearSelection();
+  }
+  if (k === "n" || k === "N") return done(), store.toggleInputMode();
+  const letter = k.toUpperCase();
+  if (/^[A-G]$/.test(letter)) return done(), store.enterLetter(letter as Step, e.shiftKey);
+  if (DUR_KEYS[k]) return done(), store.setDuration(DUR_KEYS[k]);
+  if (k === ".") return done(), store.toggleDot();
+  if (k === "0") return done(), store.enterRest();
+  if (k === "Delete" || k === "Backspace") return done(), store.deleteSelection();
+  if (k === "ArrowUp") return done(), store.shiftSelection(1);
+  if (k === "ArrowDown") return done(), store.shiftSelection(-1);
+  if (k === "ArrowRight") return done(), store.move(1, e.shiftKey);
+  if (k === "ArrowLeft") return done(), store.move(-1, e.shiftKey);
+  if (k === "+" ) return done(), store.setAlter(1);
+  if (k === "-") return done(), store.setAlter(-1);
+  if (k === "=") return done(), store.setAlter(0);
+}

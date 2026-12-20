@@ -10,12 +10,16 @@
 | M0 | 개발 환경, 요구사항 추적표 | 완료 |
 | M1 | Score Model (데이터·시간축·편집 명령·Undo·저장 형식) | 완료 |
 | M1.5 | 렌더러 비교, 기본 MusicXML 내보내기 | 완료: Verovio 권장 ([보고서](docs/renderer-spike.md)) |
-| M2 | 기본 작곡 웹앱 (화면·입력·재생·내보내기) | 예정 |
+| M2 | 기본 작곡 웹앱 (화면·입력·재생·저장·내보내기) | 완료: 8.3 체크리스트 10/10 자동 시험 통과 (데스크톱 Chromium) |
 
-아직 화면이 있는 앱은 없습니다. 현재 버전은 악보 데이터 엔진만 제공합니다.
+웹앱에서 악보를 만들고, 입력·편집·재생·저장·내보내기를 할 수 있습니다.
+작품은 이 브라우저의 저장소(IndexedDB)에만 저장되며 서버로 보내지 않습니다.
+재생 소리는 임시 합성음입니다. AI, Studio, 커뮤니티는 아직 없습니다.
+실제 iPhone Safari에서는 아직 시험하지 않았습니다.
 
 - 설계: [docs/score-model.md](docs/score-model.md)
 - 요구사항 진행: [docs/requirements-trace.md](docs/requirements-trace.md)
+- 라이선스 정책: [docs/licenses.md](docs/licenses.md)
 
 ## 실행
 
@@ -26,7 +30,18 @@ pnpm install
 pnpm test        # 단위·속성 테스트
 pnpm typecheck   # 타입 검사
 scripts/validate-musicxml.sh   # MusicXML 4.1 XSD 검증 (xmllint·네트워크 필요)
+pnpm license-check   # 배포물 라이선스 점검
+pnpm --filter @composer-ai/web dev   # 웹앱 개발 서버 (http://localhost:5173)
+pnpm build           # 웹앱 빌드 → apps/web/dist
 ```
+
+8.3 체크리스트 자동 시험에는 Playwright(전역 설치)와 Chromium, xmllint가 필요합니다.
+
+```bash
+pnpm e2e   # 결과: docs/m2-e2e/results.json, 스크린숏
+```
+
+키보드: N 입력 모드 · A–G 음 · Shift+A–G 화음 · 2–7 음길이(32분~온음표) · . 점 · 0 쉼표 · ↑↓ 반음 · Ctrl+↑↓ 옥타브 · +/−/= 임시표 · Delete 삭제 · Shift+클릭 범위 선택 · Ctrl+A 성부 전체 · Ctrl+Z/Y · Ctrl+S · Space 재생
 
 렌더러 비교를 다시 실행하려면 Playwright와 Chromium이 필요합니다.
 
@@ -39,8 +54,11 @@ cd apps/renderer-spike && node run-spike.mjs results 3
 
 ```
 packages/score-model   악보 데이터 모델 (UI 비의존)
-packages/io            MusicXML 내보내기, 표준 테스트 악보
+packages/io            MusicXML·MIDI 내보내기, 표준 테스트 악보
+packages/editor        편집 동작 → Score Model 명령 변환 (UI 비의존)
+packages/audio         재생 일정 계산, Web Audio 재생기 (임시 합성음)
+apps/web               웹앱 (React + Vite + Verovio)
 apps/renderer-spike    렌더러 비교 하네스 (VexFlow·OSMD·Verovio)
 docs/                  설계서·추적표·예시 데이터
-scripts/               예시 데이터 생성 스크립트
+scripts/               예시 데이터 생성, XSD 검증, 라이선스 점검 스크립트
 ```

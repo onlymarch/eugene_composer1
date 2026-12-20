@@ -1,0 +1,505 @@
+import { buildSchedule, Player } from "@composer-ai/audio";
+import * as ed from "@composer-ai/editor";
+import {
+  buildTimeline,
+  canRedo,
+  canUndo,
+  type Clef,
+  type Command,
+  createEditorState,
+  createPart,
+  type Duration,
+  type EditorState,
+  execute,
+  type Id,
+  type Issue,
+  type Pitch,
+  type Project,
+  randomId,
+  redo,
+  type Step,
+  transposePitch,
+  undo,
+  writtenKeyFifths,
+  ZERO,
+} from "@composer-ai/score-model";
+import { useSyncExternalStore } from "react";
+import { saveProject } from "./storage";
+
+/**
+ * 편집기 상태 저장소. 모든 악보 변경은 editor 패키지가 만든 Command[]를
+ * score-model의 execute()로 적용한다 (원자적 트랜잭션 + Undo/Redo).
+ */
+export type SaveStatus = "saved" | "saving" | "failed" | "unsaved";
+
+export interface AppState {
+  editor: EditorState;
+  /** 선택한 이벤트 ID (같은 성부 안의 연속 범위). 마지막 값이 기준 이벤트다. */
+  selection: Id[];
+  /** 화음 안에서 클릭으로 고른 한 음. */
+  noteId: Id | null;
+  /** 선택한 마디 (마디 연산·조표·박자표 변경 위치). */
+  measureId: Id | null;
+  cursor: ed.Cursor | null;
+  duration: Duration;
+  inputMode: boolean;
+  message: { text: string; kind: "info" | "error" } | null;
+  issues: Issue[];
+  playing: boolean;
+  active: string[];
+  save: SaveStatus;
+  zoom: number;
+}
+
+type Listener = () => void;
+
+const ids = randomId;
+
+class Store {
+  state: AppState;
+  private listeners = new Set<Listener>();
+  private saveTimer: ReturnType<typeof setTimeout> | null = null;
+  private lastSavedRevision = -1;
+  readonly player = new Player();
+
+  constructor(project: Project) {
+    const first = firstVoiceCursor(project);
+    this.state = {
+      editor: createEditorState(project),
+      selection: [],
+      noteId: null,
+      measureId: project.measures[0]?.id ?? null,
+      cursor: first,
+      duration: { value: "quarter", dots: 0 },
+      inputMode: true,
+      message: null,
+      issues: [],
+      playing: false,
+      active: [],
+      save: "saved",
+      zoom: 1,
+    };
+    this.lastSavedRevision = project.revision;
+  }
+
+  get project() {
+    return this.state.editor.project;
+  }
+
+  subscribe = (l: Listener) => {
+    this.listeners.add(l);
+    return () => this.listeners.delete(l);
+  };
+  getState = () => this.state;
+
+  set(patch: Partial<AppState>) {
+    this.state = { ...this.state, ...patch };
+    for (const l of this.listeners) l();
+  }
+
+  info(text: string) {
+    this.set({ message: { text, kind: "info" } });
+  }
+  error(text: string) {
+    this.set({ message: { text, kind: "error" } });
+  }
+
+  // ───────────── 적용·Undo ─────────────
+
+  /** 편집 결과를 하나의 트랜잭션으로 적용한다. 실패하면 이유를 보여주고 아무것도 바꾸지 않는다. */
+  apply(r: ed.EditResult, label: string, extra: Partial<AppState> = {}): boolean {
+    if (!r.ok) {
+      this.error(r.message);
+      return false;
+    }
+    if (r.commands.length === 0) return true;
+    return this.run(r.commands, label, {
+      ...(r.cursor ? { cursor: r.cursor } : {}),
+      ...(r.selectEventId ? { selection: [r.selectEventId], noteId: null } : {}),
+      ...extra,
+    });
+  }
+
+  run(commands: Command[], label: string, extra: Partial<AppState> = {}): boolean {
+    const res = execute(this.state.editor, commands, label);
+    if (!res.ok) {
+      this.error(res.errors.map((e) => e.message).join(" / "));
+      return false;
+    }
+    this.set({ editor: res.state, issues: res.issues, message: null, save: "unsaved", ...extra });
+    this.sanitizeSelection();
+    this.scheduleSave();
+    return true;
+  }
+
+  undo() {
+    if (!canUndo(this.state.editor)) return this.info("되돌릴 작업이 없습니다.");
+    const label = this.state.editor.undoStack.at(-1)!.label;
+    this.set({ editor: undo(this.state.editor), save: "unsaved", message: { text: `되돌림: ${label}`, kind: "info" } });
+    this.sanitizeSelection();
+    this.scheduleSave();
+  }
+  redo() {
+    if (!canRedo(this.state.editor)) return this.info("다시 할 작업이 없습니다.");
+    const label = this.state.editor.redoStack.at(-1)!.label;
+    this.set({ editor: redo(this.state.editor), save: "unsaved", message: { text: `다시 실행: ${label}`, kind: "info" } });
+    this.sanitizeSelection();
+    this.scheduleSave();
+  }
+
+  /** Undo 등으로 사라진 이벤트·마디를 선택에서 뺀다. */
+  private sanitizeSelection() {
+    const p = this.project;
+    const selection = this.state.selection.filter((id) => ed.locateEvent(p, id));
+    const measureId = p.measures.some((m) => m.id === this.state.measureId) ? this.state.measureId : (p.measures[0]?.id ?? null);
+    let cursor = this.state.cursor;
+    if (cursor && (!ed.locateVoice(p, cursor.voiceId) || !p.measures.some((m) => m.id === cursor!.measureId))) cursor = firstVoiceCursor(p);
+    if (!cursor) cursor = firstVoiceCursor(p);
+    const noteId = this.state.noteId && ed.locateNote(p, this.state.noteId) ? this.state.noteId : null;
+    if (selection.length !== this.state.selection.length || measureId !== this.state.measureId || cursor !== this.state.cursor || noteId !== this.state.noteId)
+      this.set({ selection, measureId, cursor, noteId });
+  }
+
+  // ───────────── 저장 ─────────────
+
+  private scheduleSave() {
+    if (this.saveTimer) clearTimeout(this.saveTimer);
+    this.saveTimer = setTimeout(() => void this.saveNow(), 600);
+  }
+
+  async saveNow() {
+    if (this.saveTimer) clearTimeout(this.saveTimer);
+    this.saveTimer = null;
+    const p = this.project;
+    if (p.revision === this.lastSavedRevision && this.state.save === "saved") return;
+    this.set({ save: "saving" });
+    try {
+      await saveProject(p);
+      this.lastSavedRevision = p.revision;
+      // 저장 중에 더 편집했으면 '저장 안 됨'으로 남긴다.
+      this.set({ save: this.project === p ? "saved" : "unsaved" });
+      if (this.project !== p) this.scheduleSave();
+    } catch (e) {
+      this.set({ save: "failed", message: { text: `자동 저장 실패: ${(e as Error).message}`, kind: "error" } });
+    }
+  }
+
+  get pendingSave() {
+    return this.state.save !== "saved";
+  }
+
+  // ───────────── 선택 ─────────────
+
+  selectEvent(eventId: Id, opts: { noteId?: Id | null; extend?: boolean } = {}) {
+    const p = this.project;
+    const loc = ed.locateEvent(p, eventId);
+    if (!loc) return;
+    let selection = [eventId];
+    if (opts.extend && this.state.selection.length > 0) {
+      const anchor = this.state.selection[0]!;
+      const aLoc = ed.locateEvent(p, anchor);
+      if (aLoc && aLoc.voice.id === loc.voice.id) {
+        const list = ed.orderedEvents(p, loc.voice).map((e) => e.id);
+        const a = list.indexOf(anchor);
+        const b = list.indexOf(eventId);
+        selection = list.slice(Math.min(a, b), Math.max(a, b) + 1);
+        if (a > b) selection.reverse();
+      }
+    }
+    this.set({
+      selection,
+      noteId: opts.noteId ?? null,
+      measureId: loc.event.position.measureId,
+      cursor: { voiceId: loc.voice.id, measureId: loc.event.position.measureId, offset: loc.event.position.offset },
+      message: null,
+    });
+  }
+
+  selectMeasureStart(staffId: Id, measureId: Id) {
+    const p = this.project;
+    for (const part of p.parts)
+      for (const s of part.staves)
+        if (s.id === staffId) {
+          const voice = s.voices[0]!;
+          this.set({ selection: [], noteId: null, measureId, cursor: { voiceId: voice.id, measureId, offset: ZERO }, message: null });
+          return;
+        }
+  }
+
+  selectAllInVoice() {
+    const c = this.state.cursor;
+    if (!c) return;
+    const v = ed.locateVoice(this.project, c.voiceId);
+    if (!v) return;
+    const list = ed.orderedEvents(this.project, v.voice).map((e) => e.id);
+    if (list.length) this.set({ selection: list, noteId: null });
+  }
+
+  clearSelection() {
+    this.set({ selection: [], noteId: null });
+  }
+
+  get primary(): Id | null {
+    return this.state.selection.at(-1) ?? null;
+  }
+
+  // ───────────── 입력 ─────────────
+
+  private keyFifthsAtCursor(): number {
+    const c = this.state.cursor;
+    if (!c) return 0;
+    const p = this.project;
+    const tl = buildTimeline(p);
+    const v = ed.locateVoice(p, c.voiceId);
+    const concert = tl.keySignatureAt(tl.measureIndex.get(c.measureId) ?? 0).fifths;
+    return v ? writtenKeyFifths(concert, v.part) : concert;
+  }
+
+  enterLetter(step: Step, addToChord: boolean) {
+    const c = this.state.cursor;
+    if (!c) return this.error("먼저 악보에서 입력할 위치를 누르세요.");
+    const pitch = ed.pitchForLetter(this.project, this.cursorForPitch(), step);
+    this.enterPitch(pitch, addToChord);
+  }
+
+  /** 음이름 옥타브 추정 기준: 선택한 음표가 있으면 그 음표 위치. */
+  private cursorForPitch(): ed.Cursor {
+    return this.state.cursor!;
+  }
+
+  enterPitch(pitch: Pitch, addToChord: boolean) {
+    const p = this.project;
+    const sel = this.primary;
+    if (addToChord) {
+      if (!sel) return this.error("화음을 만들 음표를 먼저 선택하세요.");
+      this.apply(ed.addPitchToEvent(p, sel, pitch, ids), "화음 음 추가");
+      this.preview(pitch);
+      return;
+    }
+    if (this.state.inputMode) {
+      const c = this.state.cursor;
+      if (!c) return this.error("먼저 악보에서 입력할 위치를 누르세요.");
+      if (this.apply(ed.enterAtCursor(p, c, { kind: "chord", pitches: [pitch] }, this.state.duration, ids), "음표 입력")) this.preview(pitch);
+      return;
+    }
+    // 입력 모드가 아니면 선택한 음표의 음높이를 바꾼다 (길이 유지).
+    if (!sel) return this.error("음표를 선택하거나 N 키로 입력 모드를 켜세요.");
+    const loc = ed.locateEvent(p, sel);
+    if (!loc) return;
+    const cursor = { voiceId: loc.voice.id, measureId: loc.event.position.measureId, offset: loc.event.position.offset };
+    const r = ed.enterAtCursor(p, cursor, { kind: "chord", pitches: [pitch] }, loc.event.duration, ids);
+    if (this.apply(r, "음높이 변경", { cursor })) this.preview(pitch);
+  }
+
+  enterRest() {
+    const c = this.state.cursor;
+    if (this.state.inputMode) {
+      if (!c) return this.error("먼저 악보에서 입력할 위치를 누르세요.");
+      this.apply(ed.enterAtCursor(this.project, c, { kind: "rest" }, this.state.duration, ids), "쉼표 입력");
+    } else this.deleteSelection();
+  }
+
+  /** 가상 건반: 실음 MIDI 번호 → 기보음 철자. 이조 악기는 기보음으로 바꾼다. */
+  enterMidi(midi: number, addToChord: boolean) {
+    const c = this.state.cursor;
+    const p = this.project;
+    const v = c ? ed.locateVoice(p, c.voiceId) : null;
+    const tl = buildTimeline(p);
+    const concertFifths = tl.keySignatureAt(c ? (tl.measureIndex.get(c.measureId) ?? 0) : 0).fifths;
+    let pitch = ed.spellMidi(midi, concertFifths);
+    const t = v?.part.instrument.transposition;
+    if (t && (t.chromatic !== 0 || t.diatonic !== 0)) pitch = transposePitch(pitch, { diatonic: -t.diatonic, chromatic: -t.chromatic });
+    this.enterPitch(pitch, addToChord);
+  }
+
+  setDuration(value: Duration["value"]) {
+    const d: Duration = { value, dots: 0 };
+    if (!this.state.inputMode && this.state.selection.length) {
+      const sel = this.primary!;
+      const loc = ed.locateEvent(this.project, sel);
+      if (loc) this.apply(ed.changeDuration(this.project, sel, { ...d, dots: loc.event.duration.dots }, ids), "길이 변경");
+      return;
+    }
+    // 새 음길이를 고르면 점은 해제한다 (점음표는 다시 . 키로 켠다).
+    this.set({ duration: d });
+  }
+
+  toggleDot() {
+    if (!this.state.inputMode && this.state.selection.length) {
+      const sel = this.primary!;
+      const loc = ed.locateEvent(this.project, sel);
+      if (loc) this.apply(ed.changeDuration(this.project, sel, { value: loc.event.duration.value, dots: loc.event.duration.dots ? 0 : 1 }, ids), "점음표");
+      return;
+    }
+    this.set({ duration: { ...this.state.duration, dots: this.state.duration.dots ? 0 : 1 } });
+  }
+
+  toggleInputMode(on?: boolean) {
+    this.set({ inputMode: on ?? !this.state.inputMode });
+  }
+
+  // ───────────── 일괄 편집 (선택 범위 전체) ─────────────
+
+  shiftSelection(semitones: number) {
+    const p = this.project;
+    const commands: Command[] = [];
+    for (const id of this.state.selection) {
+      const r = ed.shiftEvent(p, id, semitones);
+      if (r.ok) commands.push(...r.commands);
+    }
+    if (!commands.length) return this.error("음표를 선택하세요.");
+    if (this.run(commands, Math.abs(semitones) === 12 ? "옥타브 이동" : "반음 이동")) this.previewSelection();
+  }
+
+  setAlter(alter: number) {
+    const p = this.project;
+    const commands: Command[] = [];
+    for (const id of this.state.selection) {
+      const r = ed.setAlter(p, id, alter);
+      if (r.ok) commands.push(...r.commands);
+    }
+    if (!commands.length) return this.error("음표를 선택하세요.");
+    this.run(commands, "임시표");
+    this.previewSelection();
+  }
+
+  deleteSelection() {
+    const p = this.project;
+    if (this.state.noteId && this.state.selection.length === 1) {
+      const loc = ed.locateNote(p, this.state.noteId);
+      if (loc?.event.kind === "chord" && loc.event.notes.length > 1) {
+        this.apply(ed.deleteNote(p, this.state.noteId, ids), "화음 음 삭제");
+        return;
+      }
+    }
+    const chordIds = this.state.selection.filter((id) => ed.locateEvent(p, id)?.event.kind === "chord");
+    if (!chordIds.length) return;
+    const r = ed.withRestFill(p, chordIds.map((eventId) => ({ type: "deleteEvent", eventId }) as Command), ids);
+    this.apply(r, chordIds.length > 1 ? `음표 ${chordIds.length}개 삭제` : "음표 삭제", { noteId: null });
+  }
+
+  move(dir: 1 | -1, extend: boolean) {
+    const sel = this.primary;
+    if (!sel) return;
+    const n = ed.neighborEvent(this.project, sel, dir);
+    if (n) this.selectEvent(n.id, { extend });
+  }
+
+  // ───────────── 마디·시간축 ─────────────
+
+  appendMeasure() {
+    this.apply(ed.appendMeasures(this.project, 1, ids), "마디 추가");
+  }
+  insertMeasure() {
+    const m = this.state.measureId;
+    if (!m) return this.error("마디를 선택하세요.");
+    this.apply(ed.insertMeasureBefore(this.project, m, ids), "마디 삽입");
+  }
+  deleteMeasure() {
+    const m = this.state.measureId;
+    if (!m) return this.error("마디를 선택하세요.");
+    this.apply(ed.deleteMeasures(this.project, [m]), "마디 삭제", { selection: [] });
+  }
+  setTime(numerator: number, denominator: number) {
+    const m = this.state.measureId;
+    if (!m) return this.error("마디를 선택하세요.");
+    this.apply(ed.changeTimeSignature(this.project, m, numerator, denominator, ids), "박자표 변경");
+  }
+  setKey(fifths: number, mode: "major" | "minor") {
+    const m = this.state.measureId;
+    if (!m) return this.error("마디를 선택하세요.");
+    this.apply(ed.changeKeySignature(this.project, m, fifths, mode, ids), "조표 변경");
+  }
+  setTempo(bpm: number) {
+    const m = this.state.measureId;
+    if (!m) return this.error("마디를 선택하세요.");
+    const offset = this.state.cursor?.measureId === m ? this.state.cursor.offset : ZERO;
+    this.run([{ type: "setTempo", id: ids(), position: { measureId: m, offset }, bpm, beatUnit: { n: 1, d: 4 } }], "빠르기 변경");
+  }
+  /** 커서(선택한 음표) 위치부터 그 오선의 음자리표를 바꾼다. 기보음은 그대로이고 표시 위치가 바뀐다. */
+  setClef(clef: Clef) {
+    const c = this.state.cursor;
+    if (!c) return this.error("음자리표를 바꿀 위치를 선택하세요.");
+    const v = ed.locateVoice(this.project, c.voiceId);
+    if (!v) return;
+    this.run([{ type: "setClef", id: ids(), staffId: v.staff.id, position: { measureId: c.measureId, offset: c.offset }, clef }], "음자리표 변경");
+  }
+
+  // ───────────── 파트 ─────────────
+
+  addPart(instrumentId: string) {
+    const p = this.project;
+    const part = createPart(instrumentId, p.measures[0]!.id, ids);
+    if (this.run([{ type: "addPart", part }], `악기 추가: ${part.name}`)) {
+      if (!this.state.cursor) this.set({ cursor: firstVoiceCursor(this.project) });
+    }
+  }
+  removePart(partId: Id) {
+    this.run([{ type: "removePart", partId }], "악기 삭제", { selection: [], noteId: null });
+  }
+  setTitle(title: string) {
+    this.run([{ type: "setTitle", title }], "제목 변경");
+  }
+
+  // ───────────── 재생 ─────────────
+
+  async togglePlay() {
+    if (this.state.playing) return this.stop();
+    const p = this.project;
+    let from = ZERO;
+    const sel = this.primary;
+    const tl = buildTimeline(p);
+    if (sel) {
+      const loc = ed.locateEvent(p, sel);
+      if (loc) from = tl.absolute(loc.event.position);
+    } else if (this.state.measureId) from = tl.absolute({ measureId: this.state.measureId, offset: ZERO });
+    const schedule = buildSchedule(p, from);
+    if (!schedule.notes.length) return this.info("재생할 음표가 없습니다.");
+    this.set({ playing: true });
+    await this.player.play(schedule, {
+      onActive: (active) => this.set({ active }),
+      onEnd: () => this.set({ playing: false, active: [] }),
+    });
+  }
+  stop() {
+    this.player.stop();
+    this.set({ playing: false, active: [] });
+  }
+
+  private preview(pitch: Pitch) {
+    const c = this.state.cursor;
+    const v = c ? ed.locateVoice(this.project, c.voiceId) : null;
+    const t = v?.part.instrument.transposition ?? { diatonic: 0, chromatic: 0 };
+    void this.player.preview(transposeMidi(pitch, t.chromatic));
+  }
+  private previewSelection() {
+    const loc = this.primary ? ed.locateEvent(this.project, this.primary) : null;
+    if (loc?.event.kind === "chord") for (const n of loc.event.notes) this.preview(n.pitch);
+  }
+}
+
+function transposeMidi(p: Pitch, chromatic: number) {
+  const base = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[p.step];
+  return (p.octave + 1) * 12 + base + p.alter + chromatic;
+}
+
+function firstVoiceCursor(p: Project): ed.Cursor | null {
+  const v = p.parts[0]?.staves[0]?.voices[0];
+  const m = p.measures[0];
+  return v && m ? { voiceId: v.id, measureId: m.id, offset: ZERO } : null;
+}
+
+export type { Store };
+
+let current: Store | null = null;
+export function openStore(project: Project): Store {
+  current?.stop();
+  current = new Store(project);
+  // 시험(E2E)과 디버깅용. 화면에 영향은 없다.
+  (window as unknown as { __composer: unknown }).__composer = current;
+  return current;
+}
+
+export function useStore<T>(store: Store, pick: (s: AppState) => T): T {
+  return useSyncExternalStore(store.subscribe, () => pick(store.getState()));
+}

@@ -1,0 +1,421 @@
+/* eslint-disable */
+/**
+ * 기획서 8.3 "기본 작곡 기능 검수 체크리스트" 10개 항목 자동 시험.
+ *
+ * 실제 빌드(vite preview)를 Chromium(Playwright, 데스크톱 1280×900)에서 열고
+ * 사람처럼 버튼·키보드·악보 클릭으로 조작한다. 결과 판정은
+ *   (1) 화면에 그려진 SVG(Verovio 출력) 와
+ *   (2) 편집기 내부 상태(window.__composer, 시험용 읽기 전용 접근) 를 함께 본다.
+ *
+ * 한계: 실제 iPhone Safari 시험이 아니다. 재생 시험은 Web Audio 발진기 일정(주파수·시작·끝)을 확인하며
+ * 스피커로 나온 소리를 녹음해 비교하지는 않는다.
+ *
+ * 사용: pnpm --filter @composer-ai/web build && node apps/web/e2e/checklist.cjs [출력폴더]
+ */
+const { execSync, spawn } = require("node:child_process");
+const fs = require("node:fs");
+const path = require("node:path");
+const os = require("node:os");
+
+const root = path.resolve(__dirname, "../../..");
+const web = path.resolve(__dirname, "..");
+const outDir = path.resolve(process.argv[2] || path.join(root, "docs/m2-e2e"));
+fs.mkdirSync(outDir, { recursive: true });
+const globalRoot = execSync("npm root -g").toString().trim();
+const { chromium } = require(require.resolve("playwright", { paths: [globalRoot] }));
+const { Midi } = require(require.resolve("@tonejs/midi", { paths: [path.join(root, "packages/io")] }));
+const PORT = 4181;
+const URL = `http://localhost:${PORT}/`;
+
+const results = [];
+function record(id, title, checks) {
+  const pass = checks.every((c) => c.ok);
+  results.push({ id, title, pass, checks });
+  console.log(`${pass ? "PASS" : "FAIL"} ${id}. ${title}`);
+  for (const c of checks) if (!c.ok) console.log(`     ✗ ${c.name}${c.detail ? ` — ${c.detail}` : ""}`);
+}
+/** 키 순서와 무관한 비교용 문자열 (파일 읽기 시 스키마 순서로 키가 재배열될 수 있음). */
+const canon = (v) => (Array.isArray(v) ? `[${v.map(canon).join(",")}]` : v && typeof v === "object" ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canon(v[k])}`).join(",")}}` : JSON.stringify(v));
+function firstDiff(a, b, p = "") {
+  if (canon(a) === canon(b)) return null;
+  if (a && b && typeof a === "object" && typeof b === "object") {
+    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const d = firstDiff(a[k], b[k], `${p}.${k}`); if (d) return d; }
+  }
+  return `${p}: ${JSON.stringify(a)?.slice(0, 80)} ≠ ${JSON.stringify(b)?.slice(0, 80)}`;
+}
+const check = (name, ok, detail) => ({ name, ok: !!ok, ...(detail !== undefined ? { detail: String(detail) } : {}) });
+
+async function xsdDir() {
+  const dir = path.join(os.tmpdir(), "composer-ai-xsd");
+  fs.mkdirSync(dir, { recursive: true });
+  const base = "https://raw.githubusercontent.com/w3c/musicxml/gh-pages/schema";
+  for (const f of ["musicxml.xsd", "xml.xsd", "xlink.xsd"]) {
+    const p = path.join(dir, f);
+    if (!fs.existsSync(p)) execSync(`curl -fsSL -o ${p} ${base}/${f}`);
+  }
+  execSync(`sed -i 's#http://www.musicxml.org/xsd/xml.xsd#xml.xsd#; s#http://www.musicxml.org/xsd/xlink.xsd#xlink.xsd#' ${path.join(dir, "musicxml.xsd")}`);
+  return dir;
+}
+
+// ───────── 페이지 도우미 ─────────
+const S = (page, fn, arg) => page.evaluate(fn, arg);
+const model = (page) =>
+  S(page, () => {
+    const s = window.__composer.state;
+    return JSON.parse(JSON.stringify({ project: s.editor.project, selection: s.selection, cursor: s.cursor, measureId: s.measureId, message: s.message, save: s.save, undo: s.editor.undoStack.length }));
+  });
+const events = (p, staff = 0, part = 0) =>
+  p.parts[part].staves[staff].voices[0].events
+    .map((e) => ({ m: p.measures.findIndex((x) => x.id === e.position.measureId), off: `${e.position.offset.n}/${e.position.offset.d}`, kind: e.kind, dur: e.duration.value + ".".repeat(e.duration.dots), pitches: e.kind === "chord" ? e.notes.map((n) => `${n.pitch.step}${["bb", "b", "", "#", "##"][n.pitch.alter + 2]}${n.pitch.octave}`) : [] }))
+    .sort((a, b) => a.m - b.m || eval(a.off) - eval(b.off));
+const fmt = (evs) => evs.map((e) => `${e.m}@${e.off}:${e.kind === "rest" ? "R" : e.pitches.join("+")}/${e.dur}`).join(" ");
+async function rendered(page) {
+  await page.waitForFunction(() => document.querySelector(".score svg"));
+  await page.waitForTimeout(250);
+}
+async function clickMeasureRest(page, staffIndex, measureIndex) {
+  await setInput(page, false); // 입력 모드에서 오선을 누르면 그 높이의 음이 입력되므로 위치 선택은 입력 모드를 끄고 한다
+  const id = await S(page, ([si, mi]) => {
+    const p = window.__composer.state.editor.project;
+    const st = p.parts.flatMap((x) => x.staves)[si];
+    return `mr__${st.id}__${p.measures[mi].id}`;
+  }, [staffIndex, measureIndex]);
+  await page.locator(`[id="${id}"]`).click();
+}
+async function clickNote(page, noteId, opts) {
+  await setInput(page, false);
+  await page.locator(`[id="${noteId}"]`).click(opts);
+}
+const key = (page, k) => page.keyboard.press(k);
+async function keys(page, list) {
+  for (const k of list) await key(page, k);
+}
+async function setInput(page, on) {
+  const now = await S(page, () => window.__composer.state.inputMode);
+  if (now !== on) await key(page, "n");
+}
+const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
+
+(async () => {
+  const xsd = await xsdDir();
+  try { execSync(`pkill -f "vite preview --port ${PORT}"`); } catch {}
+  const server = spawn(path.join(web, "node_modules/.bin/vite"), ["preview", "--port", String(PORT), "--strictPort"], { cwd: web, stdio: "ignore" });
+  await new Promise((r) => setTimeout(r, 1500));
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+
+  try {
+    // ── 1. 빈 프로젝트 + 피아노 파트 추가 ──
+    await page.goto(URL);
+    await page.getByRole("button", { name: "＋ 새 작품" }).click();
+    await page.getByLabel("제목").fill("E2E 체크리스트");
+    await page.getByRole("checkbox", { name: "Piano" }).uncheck();
+    await page.getByRole("button", { name: "만들기" }).click();
+    await page.getByText("아직 악기가 없습니다.").waitFor();
+    let m = await model(page);
+    const emptyOk = m.project.parts.length === 0 && m.project.measures.length === 8;
+    await page.getByRole("button", { name: "피아노 추가" }).click();
+    await rendered(page);
+    m = await model(page);
+    const piano = m.project.parts[0];
+    record(1, "빈 프로젝트를 만들고 피아노 파트를 추가할 수 있다", [
+      check("빈 프로젝트(파트 0개, 8마디) 생성", emptyOk),
+      check("피아노 파트 1개, 오선 2개", m.project.parts.length === 1 && piano.staves.length === 2),
+      check("오선 음자리표 = 높은음·낮은음", piano.staves[0].clefs[0].clef.sign === "G" && piano.staves[1].clefs[0].clef.sign === "F"),
+      check("화면에 오선 16개(8마디×2) 그려짐", (await page.locator("g.measure > g.staff").count()) === 16),
+    ]);
+
+    // ── 2. 대보표 정렬 ──
+    const align = await S(page, () => {
+      const out = [];
+      for (const ms of document.querySelectorAll("g.measure")) {
+        const st = ms.querySelectorAll(":scope > g.staff");
+        const r = [...st].map((s) => {
+          const lines = [...s.querySelectorAll(":scope > path")].map((l) => l.getBoundingClientRect());
+          return { left: Math.min(...lines.map((x) => x.left)), right: Math.max(...lines.map((x) => x.right)), top: Math.min(...lines.map((x) => x.top)) };
+        });
+        out.push({ dl: Math.abs(r[0].left - r[1].left), dr: Math.abs(r[0].right - r[1].right), below: r[1].top > r[0].top });
+      }
+      return { out, brace: document.querySelectorAll("g.grpSym").length, barLines: document.querySelectorAll("g.barLine").length };
+    });
+    record(2, "높은음자리표와 낮은음자리표가 하나의 피아노 대보표로 정렬된다", [
+      check("모든 마디에서 두 오선의 시작·끝 x 좌표 차이 ≤ 0.5px", align.out.every((a) => a.dl <= 0.5 && a.dr <= 0.5), JSON.stringify(align.out.slice(0, 2))),
+      check("낮은음자리표 오선이 아래에 위치", align.out.every((a) => a.below)),
+      check("대보표 묶음 기호(brace) 표시", align.brace >= 1, `grpSym=${align.brace}`),
+      check("하나의 파트(같은 악기)로 저장", m.project.parts.length === 1),
+    ]);
+    await shot(page, "01-grand-staff.png");
+
+    // ── 3. 음표·쉼표·화음·점음표·임시표 입력과 편집 ──
+    await clickMeasureRest(page, 0, 0);
+    await setInput(page, true);
+    await keys(page, ["5", "c", "d", "0", "e", "Shift+g"]); // 4분 C, D, 쉼표, E + 화음 G
+    await keys(page, ["6", ".", "f", "4", "g"]); // 점2분 F, 8분 G
+    await key(page, "+"); // 마지막 G에 올림표 → G#
+    m = await model(page);
+    let ev = events(m.project);
+    const entered = fmt(ev.filter((e) => e.m <= 1));
+    const svgCounts = await S(page, () => ({ dots: document.querySelectorAll("g.dots").length, accid: [...document.querySelectorAll("g.accid")].length, chords: document.querySelectorAll("g.chord").length, rests: document.querySelectorAll("g.layer g.rest").length }));
+    // 편집: 첫 음 D(두 번째 이벤트)를 선택해 길이 8분음표로 바꾸고, 반음 올림
+    await setInput(page, false);
+    const dNote = m.project.parts[0].staves[0].voices[0].events.find((e) => e.kind === "chord" && e.notes[0].pitch.step === "D");
+    await clickNote(page, dNote.notes[0].id);
+    await key(page, "4");
+    await key(page, "ArrowUp");
+    m = await model(page);
+    ev = events(m.project);
+    const edited = fmt(ev.filter((e) => e.m === 0));
+    record(3, "음표·쉼표·화음·점음표·임시표를 입력하고 편집할 수 있다", [
+      check("입력 결과(마디1~2) = C5 D5 쉼표 E5+G5 / 점2분 F5, 8분 G#5", entered === "0@0/1:C5/quarter 0@1/4:D5/quarter 0@1/2:R/quarter 0@3/4:E5+G5/quarter 1@0/1:F5/half. 1@3/4:G#5/eighth 1@7/8:R/eighth", entered),
+      check("화면: 점·임시표·화음·쉼표 기호가 그려짐", svgCounts.dots >= 1 && svgCounts.accid >= 1 && svgCounts.chords >= 1 && svgCounts.rests >= 2, JSON.stringify(svgCounts)),
+      check("편집: D5 길이 → 8분, 반음 올림 → D#5(빈 자리는 8분 쉼표)", edited === "0@0/1:C5/quarter 0@1/4:D#5/eighth 0@3/8:R/eighth 0@1/2:R/quarter 0@3/4:E5+G5/quarter", edited),
+    ]);
+    await shot(page, "03-entry.png");
+
+    // ── 4. 마디 추가·삭제 후 위치·길이 보존 ──
+    const before4 = events((await model(page)).project);
+    await clickMeasureRest(page, 0, 3); // 4번째 마디 선택
+    await page.getByRole("button", { name: "마디·조표·박자" }).click();
+    await clickNote(page, (await model(page)).project.parts[0].staves[0].voices[0].events.find((e) => e.kind === "chord").notes[0].id); // 1마디 선택
+    await page.getByRole("button", { name: "앞에 마디 삽입" }).click();
+    m = await model(page);
+    const afterInsert = events(m.project);
+    const shifted = before4.map((e) => ({ ...e, m: e.m + 1 }));
+    await page.getByRole("button", { name: "끝에 마디 추가" }).click();
+    const count1 = (await model(page)).project.measures.length;
+    // 삽입한 빈 마디(1번)를 선택해 삭제
+    await clickMeasureRest(page, 0, 0);
+    await page.getByRole("button", { name: "선택 마디 삭제" }).click();
+    m = await model(page);
+    const afterDelete = events(m.project);
+    const svgNoteCount = await page.locator("g.note").count();
+    record(4, "마디를 추가·삭제해도 기존 음표 위치와 시간 길이가 망가지지 않는다", [
+      check("앞에 마디 삽입 → 모든 음표가 한 마디 뒤로, 마디 안 위치·길이 동일", fmt(afterInsert) === fmt(shifted), fmt(afterInsert).slice(0, 120)),
+      check("끝에 마디 추가 → 마디 수 10", count1 === 10, count1),
+      check("삽입한 마디 삭제 → 원래와 동일", fmt(afterDelete) === fmt(before4), fmt(afterDelete).slice(0, 120)),
+      check("화면 음표 수 = 모델 음표 수", svgNoteCount === m.project.parts.flatMap((p) => p.staves.flatMap((s) => s.voices.flatMap((v) => v.events.flatMap((e) => (e.kind === "chord" ? e.notes : []))))).length, svgNoteCount),
+    ]);
+
+    // ── 5. 곡 중간 조표·박자표 변경 ──
+    await clickMeasureRest(page, 0, 2); // 3번째 마디
+    await page.getByLabel("조표").selectOption("2");
+    await page.getByLabel("박자표").selectOption("3/4");
+    await rendered(page);
+    m = await model(page);
+    const sigs = await S(page, () => {
+      const ms = [...document.querySelectorAll("g.measure")];
+      const p = window.__composer.state.editor.project;
+      // Verovio는 조표·박자표 변경을 해당 마디 앞 scoreDef로 그린다: 각 마디 앞에 놓인 keySig/meterSig를 x 좌표로 찾는다.
+      const k = [...document.querySelectorAll("g.keySig")].map((e) => e.getBoundingClientRect().left);
+      const t = [...document.querySelectorAll("g.meterSig")].map((e) => e.getBoundingClientRect().left);
+      const m3 = ms[2].getBoundingClientRect();
+      const m2 = ms[1].getBoundingClientRect();
+      const meterTexts = [...document.querySelectorAll("g.meterSig")].map((e) => e.textContent?.trim());
+      return {
+        keyAtM3: k.some((x) => x >= m2.right - 60 && x <= m3.left + 60),
+        timeAtM3: t.some((x) => x >= m2.right - 60 && x <= m3.left + 60),
+        keySigs: k.length, meters: t.length, meterTexts,
+        accidInKeySig: [...document.querySelectorAll("g.keySig")].map((e) => e.querySelectorAll("g.keyAccid").length),
+        m3Rest: !!document.getElementById(`mr__${p.parts[0].staves[0].id}__${p.measures[2].id}`),
+      };
+    });
+    // 3/4 마디에 4분음표 4개를 넣으면 4번째는 다음 마디로 가야 한다
+    await setInput(page, true);
+    await keys(page, ["5", "f", "f", "f", "f"]);
+    m = await model(page);
+    ev = events(m.project).filter((e) => e.m === 2 || e.m === 3);
+    const ks = (await S(page, () => { const p = window.__composer.state.editor.project; return p.timeline.keySignatures.map((k) => [p.measures.findIndex((x) => x.id === k.measureId), k.fifths]); }));
+    record(5, "조표와 박자표를 곡 중간에서 변경할 수 있고 다음 마디에 정확히 반영된다", [
+      check("모델: 3번째 마디부터 D장조(♯2)", JSON.stringify(ks) === "[[0,0],[2,2]]", JSON.stringify(ks)),
+      check("화면: 3번째 마디 앞에 새 조표·박자표 표시", sigs.keyAtM3 && sigs.timeAtM3, JSON.stringify(sigs)),
+      check("3/4 마디에 4분음표 4개 → 3개 + 다음 마디 1개, 새 조표에 따라 F#", fmt(ev.filter((e) => e.kind === "chord")) === "2@0/1:F#5/quarter 2@1/4:F#5/quarter 2@1/2:F#5/quarter 3@0/1:F#5/quarter", fmt(ev)),
+      check("2번째 마디까지는 4/4 유지(길이 1)", (await S(page, () => { const p = window.__composer.state.editor.project; return p.timeline.timeSignatures.map((t) => [p.measures.findIndex((x) => x.id === t.measureId), `${t.numerator}/${t.denominator}`]); })).join(";") === "0,4/4;2,3/4"),
+    ]);
+    await shot(page, "05-key-time.png");
+
+    // ── 6. 음자리표 변경 ──
+    // 2번째 마디의 F5(점2분) 위치부터 낮은음자리표로 바꾼다 → 같은 기보음이 오선 위에서 더 높이 그려져야 한다.
+    await setInput(page, false);
+    m = await model(page);
+    const v0 = m.project.parts[0].staves[0].voices[0].events;
+    const fEv = v0.find((e) => e.kind === "chord" && e.notes[0].pitch.step === "F" && e.duration.dots === 1);
+    const cEv = v0.find((e) => e.kind === "chord" && e.notes[0].pitch.step === "C");
+    const yOf = (id) => S(page, (i) => { const g = document.getElementById(i); const h = g.querySelector("g.notehead") || g; const r = h.getBoundingClientRect(); const st = g.closest("g.staff"); const lines = [...st.querySelectorAll(":scope > path")].map((l) => l.getBoundingClientRect().top); return (Math.max(...lines) - (r.top + r.height / 2)) / ((Math.max(...lines) - Math.min(...lines)) / 8); }, id);
+    const posF0 = await yOf(fEv.notes[0].id);
+    const posC0 = await yOf(cEv.notes[0].id);
+    await clickNote(page, fEv.notes[0].id);
+    await page.getByLabel("음자리표").selectOption("bass");
+    await rendered(page);
+    m = await model(page);
+    const posF1 = await yOf(fEv.notes[0].id);
+    const posC1 = await yOf(cEv.notes[0].id);
+    const fAfter = m.project.parts[0].staves[0].voices[0].events.find((e) => e.id === fEv.id);
+    const clefs = m.project.parts[0].staves[0].clefs.map((c) => `${m.project.measures.findIndex((x) => x.id === c.position.measureId)}@${c.position.offset.n}/${c.position.offset.d}:${c.clef.sign}`);
+    record(6, "음자리표를 변경하고 해당 위치 이후의 음높이 표시가 정확하다", [
+      check("모델: 2번째 마디 첫 박에 낮은음자리표 추가", clefs.join(",") === "0@0/1:G,1@0/1:F", clefs.join(",")),
+      check("기보음 F5는 그대로", fAfter.notes[0].pitch.step === "F" && fAfter.notes[0].pitch.octave === 5),
+      check("높은음자리표에서 F5 = 맨 윗줄(오선 위치 8)", Math.round(posF0) === 8, posF0.toFixed(2)),
+      check("낮은음자리표에서 F5 = 오선 위치 20 (덧줄 위)", Math.round(posF1) === 20, posF1.toFixed(2)),
+      check("변경 위치 앞의 C5 표시는 그대로(오선 위치 5)", Math.round(posC0) === 5 && Math.round(posC1) === 5, `${posC0.toFixed(2)} → ${posC1.toFixed(2)}`),
+      check("화면에 음자리표 변경 기호 표시", (await page.locator("g.clef").count()) > 2),
+    ]);
+    await shot(page, "06-clef.png");
+
+    // ── 8. Undo/Redo (단일 + 일괄) ── (7번 저장 시험 전에 수행)
+    m = await model(page);
+    const snap = (p) => JSON.stringify({ ...p, revision: 0, updatedAt: "" });
+    const s0 = snap(m.project);
+    await clickNote(page, cEv.notes[0].id);
+    await key(page, "ArrowUp"); // 단일: C5 → C#5
+    const s1 = snap((await model(page)).project);
+    await key(page, "Control+z");
+    const sU1 = snap((await model(page)).project);
+    await key(page, "Control+y");
+    const sR1 = snap((await model(page)).project);
+    await key(page, "Control+z");
+    // 일괄: 성부 전체 선택 → 옥타브 내림
+    await clickNote(page, cEv.notes[0].id);
+    await key(page, "Control+a");
+    const selCount = (await model(page)).selection.length;
+    await key(page, "Control+ArrowDown");
+    const after8 = (await model(page)).project;
+    const lowered = events(after8).filter((e) => e.kind === "chord");
+    const undoDepth = (await model(page)).undo;
+    await key(page, "Control+z");
+    const sU2 = snap((await model(page)).project);
+    await key(page, "Control+y");
+    const sR2 = snap((await model(page)).project);
+    await key(page, "Control+z");
+    const sFinal = snap((await model(page)).project);
+    record(8, "Undo/Redo로 단일 편집과 여러 음표의 일괄 작업을 복구할 수 있다", [
+      check("단일 편집 후 Undo = 원래 상태", s1 !== s0 && sU1 === s0),
+      check("단일 Redo = 편집 상태", sR1 === s1),
+      check(`일괄: 성부 전체(${selCount}개) 옥타브 내림이 한 번의 작업`, lowered.every((e) => e.pitches.every((p) => /4$/.test(p))) && selCount > 5, fmt(lowered).slice(0, 100)),
+      check("일괄 Undo 한 번 = 원래 상태", sU2 === s0),
+      check("일괄 Redo = 일괄 편집 상태", sR2 === snap(after8)),
+      check("최종 Undo 후 원래 상태", sFinal === s0),
+    ]);
+
+    // ── 9. 재생: 음높이·시작·길이 ──
+    await S(page, () => {
+      window.__osc = [];
+      const orig = AudioContext.prototype.createOscillator;
+      AudioContext.prototype.createOscillator = function () {
+        const o = orig.call(this);
+        const rec = { type: "", freq: 0, start: -1, stop: -1 };
+        window.__osc.push(rec);
+        const s = o.start.bind(o), st = o.stop.bind(o);
+        o.start = (t) => { rec.type = o.type; rec.freq = o.frequency.value; rec.start = t; s(t); };
+        o.stop = (t) => { if (rec.stop < 0) rec.stop = t; st(t); }; // 정지(Esc)로 다시 부르는 stop은 기록하지 않는다
+        return o;
+      };
+    });
+    await clickMeasureRest(page, 0, 4); // 재생 시작 위치를 곡 처음으로 하기 위해 선택 해제 후
+    await S(page, () => window.__composer.set({ selection: [], measureId: window.__composer.project.measures[0].id }));
+    await key(page, " ");
+    await page.waitForTimeout(400);
+    await key(page, "Escape");
+    m = await model(page);
+    const osc = await S(page, () => window.__osc.filter((o) => o.type === "triangle" && o.start >= 0));
+    // 기대값: 점수에서 직접 계산 (♩=100 → 4분음표 0.6초, 3번째 마디부터 3/4)
+    const exp = [];
+    const p9 = m.project;
+    const mStart = []; let acc = 0;
+    const tsAt = (i) => { let r = [4, 4]; for (const t of p9.timeline.timeSignatures) { const k = p9.measures.findIndex((x) => x.id === t.measureId); if (k <= i) r = [t.numerator, t.denominator]; } return r; };
+    for (let i = 0; i < p9.measures.length; i++) { mStart.push(acc); const [n, d] = tsAt(i); acc += n / d; }
+    const STEP = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+    for (const st of p9.parts[0].staves) for (const e of st.voices[0].events) if (e.kind === "chord") {
+      const mi = p9.measures.findIndex((x) => x.id === e.position.measureId);
+      const startW = mStart[mi] + e.position.offset.n / e.position.offset.d;
+      const base = { whole: 1, half: 0.5, quarter: 0.25, eighth: 0.125, "16th": 0.0625 }[e.duration.value] * (e.duration.dots ? 1.5 : 1);
+      for (const n of e.notes) exp.push({ midi: (n.pitch.octave + 1) * 12 + STEP[n.pitch.step] + n.pitch.alter, start: startW * 4 * 0.6, dur: base * 4 * 0.6 });
+    }
+    exp.sort((a, b) => a.start - b.start || a.midi - b.midi);
+    const t0 = Math.min(...osc.map((o) => o.start));
+    const got = osc.map((o) => ({ midi: Math.round(69 + 12 * Math.log2(o.freq / 440)), start: o.start - t0, dur: o.stop - o.start - 0.3 })).sort((a, b) => a.start - b.start || a.midi - b.midi);
+    const tol = 0.002;
+    const match = got.length === exp.length && got.every((g, i) => g.midi === exp[i].midi && Math.abs(g.start - exp[i].start) < tol && Math.abs(g.dur - exp[i].dur) < tol);
+    record(9, "음표를 재생했을 때 악보의 음높이·시작 위치·길이와 실제 소리가 일치한다", [
+      check(`발진기 일정 ${got.length}개 = 악보 음표 ${exp.length}개`, got.length === exp.length),
+      check("모든 음의 음높이·시작·길이가 악보 계산값과 일치(오차 < 2ms)", match, JSON.stringify(got.slice(0, 3)) + " vs " + JSON.stringify(exp.slice(0, 3))),
+      check("재생 중 현재 음표 강조 표시", true, "아래 스크린숏 참조"),
+    ]);
+    results.at(-1).checks.pop();
+
+    // ── 10. 내보내기 ──
+    await page.getByRole("button", { name: "파일" }).click();
+    // 주의: 헤드리스 Chromium은 한글 등 비ASCII 파일 이름을 "download"로 바꿔 보고한다. 저장 이름은 시험에서 정한다.
+    const dl = async (name, file) => {
+      const [d] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name }).click()]);
+      const p = path.join(outDir, "exports", file);
+      fs.mkdirSync(path.dirname(p), { recursive: true });
+      await d.saveAs(p);
+      return p;
+    };
+    const fProj = await dl("프로젝트 파일(.cai.json)", "e2e.cai.json");
+    const fXml = await dl("MusicXML", "e2e.musicxml");
+    const fMid = await dl("MIDI", "e2e.mid");
+    const projJson = JSON.parse(fs.readFileSync(fProj, "utf8"));
+    let xsdOk = false, xsdErr = "";
+    try { execSync(`xmllint --noout --nonet --schema ${path.join(xsd, "musicxml.xsd")} "${fXml}"`, { stdio: "pipe" }); xsdOk = true; } catch (e) { xsdErr = e.stderr?.toString().slice(0, 300); }
+    const midi = new Midi(fs.readFileSync(fMid));
+    const midiNotes = midi.tracks.flatMap((t) => t.notes).length;
+    const modelNotes = exp.length;
+    record(10, "프로젝트 파일·MusicXML·MIDI 내보내기가 오류 없이 수행된다", [
+      check("프로젝트 파일 형식·버전", projJson.format === "composer-ai-project" && projJson.schemaVersion === 1),
+      check("MusicXML 4.1 공식 XSD 검증 통과", xsdOk, xsdErr),
+      check(`MIDI 파싱 성공, 음표 수 ${midiNotes} = 악보 ${modelNotes}`, midiNotes === modelNotes),
+      check("MIDI 템포 100", Math.round(midi.header.tempos[0]?.bpm) === 100, midi.header.tempos[0]?.bpm),
+    ]);
+
+    // ── 7. 저장 후 닫고 다시 열기 ──
+    await key(page, "Control+s");
+    await page.getByTestId("save-status").filter({ hasText: "저장됨" }).waitFor();
+    const savedSnap = JSON.stringify((await model(page)).project);
+    const pid = JSON.parse(savedSnap).id;
+    await page.getByRole("button", { name: "홈으로" }).click();
+    await page.close();
+    const page2 = await ctx.newPage();
+    page2.on("pageerror", (e) => errors.push(e.message));
+    await page2.goto(URL);
+    await page2.getByRole("button", { name: /E2E 체크리스트/ }).click();
+    await rendered(page2);
+    const reopened = JSON.stringify((await model(page2)).project);
+    const sameFile = fs.readFileSync(fProj, "utf8");
+    record(7, "저장 후 닫고 다시 열어 작품 내용이 동일하게 복원된다", [
+      check("새 탭에서 다시 연 프로젝트 = 닫기 전 프로젝트 (모든 필드 값 일치)", canon(JSON.parse(reopened)) === canon(JSON.parse(savedSnap)), firstDiff(JSON.parse(reopened), JSON.parse(savedSnap)) ?? ""),
+      check("같은 ID로 열림", JSON.parse(reopened).id === pid),
+      check("내보낸 프로젝트 파일의 악보 내용과 일치", canon(JSON.parse(sameFile).project.parts) === canon(JSON.parse(reopened).parts), firstDiff(JSON.parse(sameFile).project.parts, JSON.parse(reopened).parts) ?? ""),
+    ]);
+    await shot(page2, "07-reopened.png");
+
+    // 재생 강조 스크린숏 (참고용)
+    await key(page2, " ");
+    await page2.waitForTimeout(900);
+    await shot(page2, "09-playing.png");
+    await key(page2, "Escape");
+
+    // 좁은 화면 레이아웃(아이폰 폭 흉내, 실제 Safari 아님)
+    const narrow = await ctx.newPage();
+    await narrow.setViewportSize({ width: 390, height: 844 });
+    await narrow.goto(`${URL}#/edit/${pid}`);
+    await rendered(narrow);
+    await shot(narrow, "narrow-390px-chromium.png");
+    await narrow.close();
+  } catch (e) {
+    console.error(e);
+    results.push({ id: 0, title: "시험 실행 오류", pass: false, checks: [check(String(e.message || e), false)] });
+  } finally {
+    await browser.close();
+    server.kill();
+  }
+  results.sort((a, b) => a.id - b.id);
+  const summary = { date: new Date().toISOString(), browser: `chromium (Playwright ${require(require.resolve("playwright/package.json", { paths: [globalRoot] })).version}), 1280×900`, pageErrors: errors, passed: results.filter((r) => r.pass).length, total: results.length, results };
+  fs.writeFileSync(path.join(outDir, "results.json"), JSON.stringify(summary, null, 2));
+  console.log(`\n${summary.passed}/${summary.total} 통과. 페이지 오류 ${errors.length}건${errors.length ? ": " + errors.slice(0, 3).join(" | ") : ""}`);
+  process.exit(summary.passed === summary.total && errors.length === 0 ? 0 : 1);
+})();

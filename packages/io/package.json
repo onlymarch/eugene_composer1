@@ -11,5 +11,8 @@
   },
   "dependencies": {
     "@composer-ai/score-model": "workspace:*"
+  },
+  "devDependencies": {
+    "@tonejs/midi": "2.0.28"
   }
 }

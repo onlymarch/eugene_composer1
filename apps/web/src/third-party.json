@@ -1,0 +1,42 @@
+{
+  "generatedBy": "scripts/license-check.mjs",
+  "packages": [
+    {
+      "name": "immer",
+      "version": "10.2.0",
+      "license": "MIT",
+      "homepage": "https://github.com/immerjs/immer#readme"
+    },
+    {
+      "name": "react",
+      "version": "19.3.1",
+      "license": "MIT",
+      "homepage": "https://react.dev/"
+    },
+    {
+      "name": "react-dom",
+      "version": "19.3.1",
+      "license": "MIT",
+      "homepage": "https://react.dev/"
+    },
+    {
+      "name": "scheduler",
+      "version": "0.28.0",
+      "license": "MIT",
+      "homepage": "https://react.dev/"
+    },
+    {
+      "name": "verovio",
+      "version": "6.5.0",
+      "license": "LGPL-3.0-only",
+      "homepage": "https://www.verovio.org",
+      "note": "LGPL-3.0: 수정하지 않은 별도 파일(WASM·JS 모듈)로 불러옴. 라이선스 원문(GPL-3.0 + LGPL-3.0)과 소스 위치를 함께 배포. 사용자가 다른 버전으로 교체 가능. 내장 글꼴(Leipzig·Bravura·Tinos)은 SIL OFL 1.1 (Verovio fonts/README 기준)."
+    },
+    {
+      "name": "zod",
+      "version": "3.25.76",
+      "license": "MIT",
+      "homepage": "https://zod.dev"
+    }
+  ]
+}

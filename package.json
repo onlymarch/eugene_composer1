@@ -6,7 +6,10 @@
   "packageManager": "pnpm@10.28.0",
   "scripts": {
     "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "build": "pnpm --filter @composer-ai/web build",
+    "license-check": "node scripts/license-check.mjs",
+    "e2e": "pnpm build && node apps/web/e2e/checklist.cjs"
   },
   "devDependencies": {
     "typescript": "^5.9.0",
