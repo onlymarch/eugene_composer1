@@ -1,0 +1,220 @@
+{
+  "format": "composer-ai-project",
+  "schemaVersion": 1,
+  "project": {
+    "id": "id-3",
+    "title": "Example",
+    "composer": "",
+    "mode": "classical",
+    "skillLevel": "intermediate",
+    "revision": 1,
+    "createdAt": "2026-12-20T00:00:00.000Z",
+    "updatedAt": "2026-12-20T00:00:00.000Z",
+    "measures": [
+      {
+        "id": "id-1"
+      },
+      {
+        "id": "id-2"
+      }
+    ],
+    "timeline": {
+      "timeSignatures": [
+        {
+          "id": "id-4",
+          "measureId": "id-1",
+          "numerator": 4,
+          "denominator": 4
+        },
+        {
+          "id": "id-20",
+          "measureId": "id-2",
+          "numerator": 3,
+          "denominator": 4
+        }
+      ],
+      "keySignatures": [
+        {
+          "id": "id-5",
+          "measureId": "id-1",
+          "fifths": 1,
+          "mode": "major"
+        },
+        {
+          "id": "id-19",
+          "measureId": "id-2",
+          "fifths": -1,
+          "mode": "major"
+        }
+      ],
+      "tempos": [
+        {
+          "id": "id-6",
+          "position": {
+            "measureId": "id-1",
+            "offset": {
+              "n": 0,
+              "d": 1
+            }
+          },
+          "bpm": 100,
+          "beatUnit": {
+            "n": 1,
+            "d": 4
+          }
+        }
+      ]
+    },
+    "parts": [
+      {
+        "id": "id-7",
+        "name": "Piano",
+        "abbreviation": "Pno.",
+        "instrument": {
+          "id": "piano",
+          "name": "Piano",
+          "transposition": {
+            "diatonic": 0,
+            "chromatic": 0
+          },
+          "range": {
+            "lowest": 21,
+            "highest": 108
+          },
+          "midiProgram": 0
+        },
+        "staves": [
+          {
+            "id": "id-8",
+            "clefs": [
+              {
+                "id": "id-9",
+                "position": {
+                  "measureId": "id-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "G",
+                  "line": 2,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "id-10",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "id-14",
+                    "kind": "chord",
+                    "position": {
+                      "measureId": "id-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "half",
+                      "dots": 0
+                    },
+                    "notes": [
+                      {
+                        "id": "id-15",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 1,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "id-21",
+                    "kind": "rest",
+                    "position": {
+                      "measureId": "id-2",
+                      "offset": {
+                        "n": 1,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "id-11",
+            "clefs": [
+              {
+                "id": "id-12",
+                "position": {
+                  "measureId": "id-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "F",
+                  "line": 4,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "id-13",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "id-16",
+                    "kind": "chord",
+                    "position": {
+                      "measureId": "id-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "half",
+                      "dots": 0
+                    },
+                    "notes": [
+                      {
+                        "id": "id-17",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 2
+                        }
+                      },
+                      {
+                        "id": "id-18",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
