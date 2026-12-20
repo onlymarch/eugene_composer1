@@ -4,7 +4,7 @@
  *
  * 실제 빌드(vite preview)를 Chromium(Playwright, 데스크톱 1280×900)에서 열고
  * 사람처럼 버튼·키보드·악보 클릭으로 조작한다. 결과 판정은
- *   (1) 화면에 그려진 SVG(Verovio 출력) 와
+ *   (1) 화면에 그려진 SVG(OSMD 출력)와 렌더러 중립 배치 정보(window.__layout) 와
  *   (2) 편집기 내부 상태(window.__composer, 시험용 읽기 전용 접근) 를 함께 본다.
  *
  * 한계: 실제 iPhone Safari 시험이 아니다. 재생 시험은 Web Audio 발진기 일정(주파수·시작·끝)을 확인하며
@@ -69,9 +69,21 @@ const events = (p, staff = 0, part = 0) =>
     .map((e) => ({ m: p.measures.findIndex((x) => x.id === e.position.measureId), off: `${e.position.offset.n}/${e.position.offset.d}`, kind: e.kind, dur: e.duration.value + ".".repeat(e.duration.dots), pitches: e.kind === "chord" ? e.notes.map((n) => `${n.pitch.step}${["bb", "b", "", "#", "##"][n.pitch.alter + 2]}${n.pitch.octave}`) : [] }))
     .sort((a, b) => a.m - b.m || eval(a.off) - eval(b.off));
 const fmt = (evs) => evs.map((e) => `${e.m}@${e.off}:${e.kind === "rest" ? "R" : e.pitches.join("+")}/${e.dur}`).join(" ");
+/** 마지막 편집이 화면에 다시 그려질 때까지 기다린다 (렌더링은 비동기). */
 async function rendered(page) {
-  await page.waitForFunction(() => document.querySelector(".score svg"));
-  await page.waitForTimeout(250);
+  await page.waitForFunction(() => window.__layout && window.__layoutRevision === window.__composer.state.editor.project.revision, null, { timeout: 20000 });
+}
+/** Score Model ID(음표·쉼표·온마디 쉼표)가 그려진 자리의 화면 좌표. 렌더러 중립 배치 정보(window.__layout)를 쓴다. */
+async function centerOf(page, id) {
+  await rendered(page);
+  const c = await S(page, (i) => {
+    const el = window.__layout.noteHead(i) ?? window.__layout.elements(i)[0];
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }, id);
+  if (!c) throw new Error(`화면에서 찾을 수 없음: ${id}`);
+  return c;
 }
 async function clickMeasureRest(page, staffIndex, measureIndex) {
   await setInput(page, false); // 입력 모드에서 오선을 누르면 그 높이의 음이 입력되므로 위치 선택은 입력 모드를 끄고 한다
@@ -80,11 +92,15 @@ async function clickMeasureRest(page, staffIndex, measureIndex) {
     const st = p.parts.flatMap((x) => x.staves)[si];
     return `mr__${st.id}__${p.measures[mi].id}`;
   }, [staffIndex, measureIndex]);
-  await page.locator(`[id="${id}"]`).click();
+  const c = await centerOf(page, id);
+  await page.mouse.click(c.x, c.y);
 }
-async function clickNote(page, noteId, opts) {
+async function clickNote(page, noteId, opts = {}) {
   await setInput(page, false);
-  await page.locator(`[id="${noteId}"]`).click(opts);
+  const c = await centerOf(page, noteId);
+  if (opts.modifiers) for (const k of opts.modifiers) await page.keyboard.down(k);
+  await page.mouse.click(c.x, c.y);
+  if (opts.modifiers) for (const k of opts.modifiers) await page.keyboard.up(k);
 }
 const key = (page, k) => page.keyboard.press(k);
 async function keys(page, list) {
@@ -126,26 +142,24 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
       check("빈 프로젝트(파트 0개, 8마디) 생성", emptyOk),
       check("피아노 파트 1개, 오선 2개", m.project.parts.length === 1 && piano.staves.length === 2),
       check("오선 음자리표 = 높은음·낮은음", piano.staves[0].clefs[0].clef.sign === "G" && piano.staves[1].clefs[0].clef.sign === "F"),
-      check("화면에 오선 16개(8마디×2) 그려짐", (await page.locator("g.measure > g.staff").count()) === 16),
+      check("화면에 오선 16개(8마디×2) 그려짐", (await S(page, () => { const L = window.__layout; let n = 0; for (let mi = 0; mi < L.measureCount(); mi++) for (let si = 0; si < L.staffCount(); si++) if (L.staffBox(mi, si)?.lines === 5) n++; return n; })) === 16),
     ]);
 
     // ── 2. 대보표 정렬 ──
+    await rendered(page);
     const align = await S(page, () => {
+      const L = window.__layout;
       const out = [];
-      for (const ms of document.querySelectorAll("g.measure")) {
-        const st = ms.querySelectorAll(":scope > g.staff");
-        const r = [...st].map((s) => {
-          const lines = [...s.querySelectorAll(":scope > path")].map((l) => l.getBoundingClientRect());
-          return { left: Math.min(...lines.map((x) => x.left)), right: Math.max(...lines.map((x) => x.right)), top: Math.min(...lines.map((x) => x.top)) };
-        });
-        out.push({ dl: Math.abs(r[0].left - r[1].left), dr: Math.abs(r[0].right - r[1].right), below: r[1].top > r[0].top });
+      for (let mi = 0; mi < L.measureCount(); mi++) {
+        const a = L.staffBox(mi, 0), b = L.staffBox(mi, 1);
+        out.push({ dl: Math.abs(a.left - b.left), dr: Math.abs(a.right - b.right), below: b.top > a.bottom });
       }
-      return { out, brace: document.querySelectorAll("g.grpSym").length, barLines: document.querySelectorAll("g.barLine").length };
+      return { out, brace: document.querySelectorAll(".score .vf-brace").length };
     });
     record(2, "높은음자리표와 낮은음자리표가 하나의 피아노 대보표로 정렬된다", [
       check("모든 마디에서 두 오선의 시작·끝 x 좌표 차이 ≤ 0.5px", align.out.every((a) => a.dl <= 0.5 && a.dr <= 0.5), JSON.stringify(align.out.slice(0, 2))),
       check("낮은음자리표 오선이 아래에 위치", align.out.every((a) => a.below)),
-      check("대보표 묶음 기호(brace) 표시", align.brace >= 1, `grpSym=${align.brace}`),
+      check("대보표 묶음 기호(brace) 표시", align.brace >= 1, `vf-brace=${align.brace}`),
       check("하나의 파트(같은 악기)로 저장", m.project.parts.length === 1),
     ]);
     await shot(page, "01-grand-staff.png");
@@ -159,7 +173,23 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
     m = await model(page);
     let ev = events(m.project);
     const entered = fmt(ev.filter((e) => e.m <= 1));
-    const svgCounts = await S(page, () => ({ dots: document.querySelectorAll("g.dots").length, accid: [...document.querySelectorAll("g.accid")].length, chords: document.querySelectorAll("g.chord").length, rests: document.querySelectorAll("g.layer g.rest").length }));
+    await rendered(page);
+    // 화면 확인: 각 이벤트가 그려진 SVG 묶음을 찾아 그 안의 요소를 센다 (OSMD/VexFlow는 점·임시표를 vf-modifiers에 그린다)
+    const svgCounts = await S(page, () => {
+      const L = window.__layout, p = window.__composer.state.editor.project;
+      const evs = p.parts[0].staves[0].voices[0].events;
+      const g = (e) => L.elements(e.kind === "chord" ? e.notes[0].id : e.id)[0];
+      const chord = evs.find((e) => e.kind === "chord" && e.notes.length === 2);
+      const dotted = evs.find((e) => e.duration.dots === 1);
+      const sharp = evs.find((e) => e.kind === "chord" && e.notes[0].pitch.alter === 1);
+      return {
+        chordHeads: g(chord)?.querySelectorAll(".vf-notehead").length,
+        dotMods: g(dotted)?.querySelectorAll(".vf-modifiers > *").length,
+        accMods: g(sharp)?.querySelectorAll(".vf-modifiers > *").length,
+        rests: evs.filter((e) => e.kind === "rest" && g(e)).length,
+        restsModel: evs.filter((e) => e.kind === "rest").length,
+      };
+    });
     // 편집: 첫 음 D(두 번째 이벤트)를 선택해 길이 8분음표로 바꾸고, 반음 올림
     await setInput(page, false);
     const dNote = m.project.parts[0].staves[0].voices[0].events.find((e) => e.kind === "chord" && e.notes[0].pitch.step === "D");
@@ -171,7 +201,7 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
     const edited = fmt(ev.filter((e) => e.m === 0));
     record(3, "음표·쉼표·화음·점음표·임시표를 입력하고 편집할 수 있다", [
       check("입력 결과(마디1~2) = C5 D5 쉼표 E5+G5 / 점2분 F5, 8분 G#5", entered === "0@0/1:C5/quarter 0@1/4:D5/quarter 0@1/2:R/quarter 0@3/4:E5+G5/quarter 1@0/1:F5/half. 1@3/4:G#5/eighth 1@7/8:R/eighth", entered),
-      check("화면: 점·임시표·화음·쉼표 기호가 그려짐", svgCounts.dots >= 1 && svgCounts.accid >= 1 && svgCounts.chords >= 1 && svgCounts.rests >= 2, JSON.stringify(svgCounts)),
+      check("화면: 화음 음표머리 2개, 점음표·올림표 꾸밈 기호, 모든 쉼표가 그려짐", svgCounts.chordHeads === 2 && svgCounts.dotMods >= 1 && svgCounts.accMods >= 1 && svgCounts.rests === svgCounts.restsModel, JSON.stringify(svgCounts)),
       check("편집: D5 길이 → 8분, 반음 올림 → D#5(빈 자리는 8분 쉼표)", edited === "0@0/1:C5/quarter 0@1/4:D#5/eighth 0@3/8:R/eighth 0@1/2:R/quarter 0@3/4:E5+G5/quarter", edited),
     ]);
     await shot(page, "03-entry.png");
@@ -192,12 +222,21 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
     await page.getByRole("button", { name: "선택 마디 삭제" }).click();
     m = await model(page);
     const afterDelete = events(m.project);
-    const svgNoteCount = await page.locator("g.note").count();
+    await rendered(page);
+    // VexFlow는 쉼표 기호도 vf-notehead로 그린다: 화면 머리 수 = 음표 + 쉼표 + 빈 마디(온마디 쉼표)
+    const heads = await S(page, () => {
+      const L = window.__layout, p = window.__composer.state.editor.project;
+      const staves = p.parts.flatMap((x) => x.staves);
+      const notes = staves.flatMap((s) => s.voices[0].events.flatMap((e) => (e.kind === "chord" ? e.notes : [])));
+      const rests = staves.flatMap((s) => s.voices[0].events.filter((e) => e.kind === "rest")).length;
+      const empty = staves.reduce((n, s) => n + p.measures.filter((m) => !s.voices[0].events.some((e) => e.position.measureId === m.id)).length, 0);
+      return { drawn: document.querySelectorAll(".score .vf-notehead").length, expected: notes.length + rests + empty, notesWithHead: notes.filter((n) => L.noteHead(n.id)).length, notes: notes.length };
+    });
     record(4, "마디를 추가·삭제해도 기존 음표 위치와 시간 길이가 망가지지 않는다", [
       check("앞에 마디 삽입 → 모든 음표가 한 마디 뒤로, 마디 안 위치·길이 동일", fmt(afterInsert) === fmt(shifted), fmt(afterInsert).slice(0, 120)),
       check("끝에 마디 추가 → 마디 수 10", count1 === 10, count1),
       check("삽입한 마디 삭제 → 원래와 동일", fmt(afterDelete) === fmt(before4), fmt(afterDelete).slice(0, 120)),
-      check("화면 음표 수 = 모델 음표 수", svgNoteCount === m.project.parts.flatMap((p) => p.staves.flatMap((s) => s.voices.flatMap((v) => v.events.flatMap((e) => (e.kind === "chord" ? e.notes : []))))).length, svgNoteCount),
+      check("화면 머리 수 = 음표+쉼표+빈 마디, 모든 음표에 자기 음표머리 연결", heads.drawn === heads.expected && heads.notesWithHead === heads.notes, JSON.stringify(heads)),
     ]);
 
     // ── 5. 곡 중간 조표·박자표 변경 ──
@@ -206,22 +245,10 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
     await page.getByLabel("박자표").selectOption("3/4");
     await rendered(page);
     m = await model(page);
+    await rendered(page);
     const sigs = await S(page, () => {
-      const ms = [...document.querySelectorAll("g.measure")];
-      const p = window.__composer.state.editor.project;
-      // Verovio는 조표·박자표 변경을 해당 마디 앞 scoreDef로 그린다: 각 마디 앞에 놓인 keySig/meterSig를 x 좌표로 찾는다.
-      const k = [...document.querySelectorAll("g.keySig")].map((e) => e.getBoundingClientRect().left);
-      const t = [...document.querySelectorAll("g.meterSig")].map((e) => e.getBoundingClientRect().left);
-      const m3 = ms[2].getBoundingClientRect();
-      const m2 = ms[1].getBoundingClientRect();
-      const meterTexts = [...document.querySelectorAll("g.meterSig")].map((e) => e.textContent?.trim());
-      return {
-        keyAtM3: k.some((x) => x >= m2.right - 60 && x <= m3.left + 60),
-        timeAtM3: t.some((x) => x >= m2.right - 60 && x <= m3.left + 60),
-        keySigs: k.length, meters: t.length, meterTexts,
-        accidInKeySig: [...document.querySelectorAll("g.keySig")].map((e) => e.querySelectorAll("g.keyAccid").length),
-        m3Rest: !!document.getElementById(`mr__${p.parts[0].staves[0].id}__${p.measures[2].id}`),
-      };
+      const L = window.__layout;
+      return { m2: L.signatures(1), m3: L.signatures(2), m4: L.signatures(3) };
     });
     // 3/4 마디에 4분음표 4개를 넣으면 4번째는 다음 마디로 가야 한다
     await setInput(page, true);
@@ -231,7 +258,7 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
     const ks = (await S(page, () => { const p = window.__composer.state.editor.project; return p.timeline.keySignatures.map((k) => [p.measures.findIndex((x) => x.id === k.measureId), k.fifths]); }));
     record(5, "조표와 박자표를 곡 중간에서 변경할 수 있고 다음 마디에 정확히 반영된다", [
       check("모델: 3번째 마디부터 D장조(♯2)", JSON.stringify(ks) === "[[0,0],[2,2]]", JSON.stringify(ks)),
-      check("화면: 3번째 마디 앞에 새 조표·박자표 표시", sigs.keyAtM3 && sigs.timeAtM3, JSON.stringify(sigs)),
+      check("화면: 3번째 마디 첫머리에만 새 조표·박자표 표시 (두 오선 모두)", sigs.m3.every((x) => x.key && x.time) && sigs.m2.every((x) => !x.key && !x.time) && sigs.m4.every((x) => !x.key && !x.time), JSON.stringify(sigs)),
       check("3/4 마디에 4분음표 4개 → 3개 + 다음 마디 1개, 새 조표에 따라 F#", fmt(ev.filter((e) => e.kind === "chord")) === "2@0/1:F#5/quarter 2@1/4:F#5/quarter 2@1/2:F#5/quarter 3@0/1:F#5/quarter", fmt(ev)),
       check("2번째 마디까지는 4/4 유지(길이 1)", (await S(page, () => { const p = window.__composer.state.editor.project; return p.timeline.timeSignatures.map((t) => [p.measures.findIndex((x) => x.id === t.measureId), `${t.numerator}/${t.denominator}`]); })).join(";") === "0,4/4;2,3/4"),
     ]);
@@ -244,7 +271,7 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
     const v0 = m.project.parts[0].staves[0].voices[0].events;
     const fEv = v0.find((e) => e.kind === "chord" && e.notes[0].pitch.step === "F" && e.duration.dots === 1);
     const cEv = v0.find((e) => e.kind === "chord" && e.notes[0].pitch.step === "C");
-    const yOf = (id) => S(page, (i) => { const g = document.getElementById(i); const h = g.querySelector("g.notehead") || g; const r = h.getBoundingClientRect(); const st = g.closest("g.staff"); const lines = [...st.querySelectorAll(":scope > path")].map((l) => l.getBoundingClientRect().top); return (Math.max(...lines) - (r.top + r.height / 2)) / ((Math.max(...lines) - Math.min(...lines)) / 8); }, id);
+    const yOf = async (id) => { await rendered(page); return S(page, (i) => window.__layout.staffPositionOf(i), id); };
     const posF0 = await yOf(fEv.notes[0].id);
     const posC0 = await yOf(cEv.notes[0].id);
     await clickNote(page, fEv.notes[0].id);
@@ -261,7 +288,7 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
       check("높은음자리표에서 F5 = 맨 윗줄(오선 위치 8)", Math.round(posF0) === 8, posF0.toFixed(2)),
       check("낮은음자리표에서 F5 = 오선 위치 20 (덧줄 위)", Math.round(posF1) === 20, posF1.toFixed(2)),
       check("변경 위치 앞의 C5 표시는 그대로(오선 위치 5)", Math.round(posC0) === 5 && Math.round(posC1) === 5, `${posC0.toFixed(2)} → ${posC1.toFixed(2)}`),
-      check("화면에 음자리표 변경 기호 표시", (await page.locator("g.clef").count()) > 2),
+      check("화면에 음자리표 변경 기호 표시", (await page.locator(".score .vf-clef").count()) > 2),
     ]);
     await shot(page, "06-clef.png");
 
@@ -392,6 +419,31 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
       check("내보낸 프로젝트 파일의 악보 내용과 일치", canon(JSON.parse(sameFile).project.parts) === canon(JSON.parse(reopened).parts), firstDiff(JSON.parse(sameFile).project.parts, JSON.parse(reopened).parts) ?? ""),
     ]);
     await shot(page2, "07-reopened.png");
+
+    // ── 11. (추가) 마우스 입력과 화음 안의 한 음 선택 ── 기획서 8.3 밖의 항목. 렌더러 클릭 판정 검증용.
+    {
+      const p = page2;
+      // 6번째 마디(빈 마디)의 높은 오선 맨 윗줄을 입력 모드로 누른다. 2마디부터 낮은음자리표이므로 A3가 들어가야 한다.
+      await setInput(p, true);
+      await rendered(p);
+      const box = await S(p, () => window.__layout.staffBox(5, 0));
+      await p.mouse.click(box.left + (box.right - box.left) * 0.3, box.top);
+      await rendered(p);
+      let mm = await model(p);
+      const m6 = events(mm.project).filter((e) => e.m === 5 && e.kind === "chord");
+      // 맨 아랫줄 바로 아래 칸 = 오선 위치 -1 → 낮은음자리표 F2
+      await setInput(p, false);
+      const chord = mm.project.parts[0].staves[0].voices[0].events.find((e) => e.kind === "chord" && e.notes.length === 2);
+      const upper = chord.notes.reduce((a, b) => (a.pitch.octave * 7 + "CDEFGAB".indexOf(a.pitch.step) > b.pitch.octave * 7 + "CDEFGAB".indexOf(b.pitch.step) ? a : b));
+      await clickNote(p, upper.id);
+      mm = await model(p);
+      const picked = await S(p, () => window.__composer.state.noteId);
+      record(11, "(추가) 오선 클릭 음 입력과 화음 안의 한 음 선택", [
+        check("입력 모드에서 6마디 맨 윗줄 클릭 → 낮은음자리표 A3, 4분음표", fmt(m6) === "5@0/1:A3/quarter", fmt(m6)),
+        check("화음의 위 음표머리 클릭 → 그 음만 선택", picked === upper.id && mm.selection[0] === chord.id, `${picked} vs ${upper.id}`),
+      ]);
+      await key(p, "Control+z");
+    }
 
     // 재생 강조 스크린숏 (참고용)
     await key(page2, " ");

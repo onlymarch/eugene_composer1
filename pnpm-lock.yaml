@@ -51,15 +51,15 @@ importers:
       '@composer-ai/score-model':
         specifier: workspace:*
         version: link:../../packages/score-model
+      opensheetmusicdisplay:
+        specifier: 3.0.0
+        version: 3.0.0
       react:
         specifier: ^19.2.0
         version: 19.3.1
       react-dom:
         specifier: ^19.2.0
         version: 19.3.1(react@19.3.1)
-      verovio:
-        specifier: 6.5.0
-        version: 6.5.0
     devDependencies:
       '@types/react':
         specifier: ^19.2.0

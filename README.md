@@ -9,7 +9,7 @@
 |---|---|---|
 | M0 | 개발 환경, 요구사항 추적표 | 완료 |
 | M1 | Score Model (데이터·시간축·편집 명령·Undo·저장 형식) | 완료 |
-| M1.5 | 렌더러 비교, 기본 MusicXML 내보내기 | 완료: Verovio 권장 ([보고서](docs/renderer-spike.md)) |
+| M1.5 | 렌더러 비교, 기본 MusicXML 내보내기 | 완료 ([보고서](docs/renderer-spike.md)). 라이선스 결정으로 OSMD 채택 |
 | M2 | 기본 작곡 웹앱 (화면·입력·재생·저장·내보내기) | 완료: 8.3 체크리스트 10/10 자동 시험 통과 (데스크톱 Chromium) |
 
 웹앱에서 악보를 만들고, 입력·편집·재생·저장·내보내기를 할 수 있습니다.
@@ -57,7 +57,7 @@ packages/score-model   악보 데이터 모델 (UI 비의존)
 packages/io            MusicXML·MIDI 내보내기, 표준 테스트 악보
 packages/editor        편집 동작 → Score Model 명령 변환 (UI 비의존)
 packages/audio         재생 일정 계산, Web Audio 재생기 (임시 합성음)
-apps/web               웹앱 (React + Vite + Verovio)
+apps/web               웹앱 (React + Vite + OSMD)
 apps/renderer-spike    렌더러 비교 하네스 (VexFlow·OSMD·Verovio)
 docs/                  설계서·추적표·예시 데이터
 scripts/               예시 데이터 생성, XSD 검증, 라이선스 점검 스크립트

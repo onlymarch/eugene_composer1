@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-20T21:55:15.068Z",
+  "date": "2026-12-20T22:53:03.145Z",
   "browser": "chromium (Playwright 1.63.0), 1280×900",
   "pageErrors": [],
-  "passed": 10,
-  "total": 10,
+  "passed": 11,
+  "total": 11,
   "results": [
     {
       "id": 1,
@@ -45,7 +45,7 @@
         {
           "name": "대보표 묶음 기호(brace) 표시",
           "ok": true,
-          "detail": "grpSym=1"
+          "detail": "vf-brace=1"
         },
         {
           "name": "하나의 파트(같은 악기)로 저장",
@@ -64,9 +64,9 @@
           "detail": "0@0/1:C5/quarter 0@1/4:D5/quarter 0@1/2:R/quarter 0@3/4:E5+G5/quarter 1@0/1:F5/half. 1@3/4:G#5/eighth 1@7/8:R/eighth"
         },
         {
-          "name": "화면: 점·임시표·화음·쉼표 기호가 그려짐",
+          "name": "화면: 화음 음표머리 2개, 점음표·올림표 꾸밈 기호, 모든 쉼표가 그려짐",
           "ok": true,
-          "detail": "{\"dots\":1,\"accid\":1,\"chords\":1,\"rests\":2}"
+          "detail": "{\"chordHeads\":2,\"dotMods\":1,\"accMods\":1,\"rests\":2,\"restsModel\":2}"
         },
         {
           "name": "편집: D5 길이 → 8분, 반음 올림 → D#5(빈 자리는 8분 쉼표)",
@@ -96,9 +96,9 @@
           "detail": "0@0/1:C5/quarter 0@1/4:D#5/eighth 0@3/8:R/eighth 0@1/2:R/quarter 0@3/4:E5+G5/quarter 1@0/1:F5/half. 1@3/4:G#5/eighth 1@7"
         },
         {
-          "name": "화면 음표 수 = 모델 음표 수",
+          "name": "화면 머리 수 = 음표+쉼표+빈 마디, 모든 음표에 자기 음표머리 연결",
           "ok": true,
-          "detail": "6"
+          "detail": "{\"drawn\":25,\"expected\":25,\"notesWithHead\":6,\"notes\":6}"
         }
       ]
     },
@@ -113,9 +113,9 @@
           "detail": "[[0,0],[2,2]]"
         },
         {
-          "name": "화면: 3번째 마디 앞에 새 조표·박자표 표시",
+          "name": "화면: 3번째 마디 첫머리에만 새 조표·박자표 표시 (두 오선 모두)",
           "ok": true,
-          "detail": "{\"keyAtM3\":true,\"timeAtM3\":true,\"keySigs\":4,\"meters\":4,\"meterTexts\":[\"\",\"\",\"\",\"\"],\"accidInKeySig\":[0,0,2,2],\"m3Rest\":true}"
+          "detail": "{\"m2\":[{\"key\":false,\"time\":false},{\"key\":false,\"time\":false}],\"m3\":[{\"key\":true,\"time\":true},{\"key\":true,\"time\":true}],\"m4\":[{\"key\":false,\"time\":false},{\"key\":false,\"time\":false}]}"
         },
         {
           "name": "3/4 마디에 4분음표 4개 → 3개 + 다음 마디 1개, 새 조표에 따라 F#",
@@ -145,12 +145,12 @@
         {
           "name": "높은음자리표에서 F5 = 맨 윗줄(오선 위치 8)",
           "ok": true,
-          "detail": "8.02"
+          "detail": "8.00"
         },
         {
           "name": "낮은음자리표에서 F5 = 오선 위치 20 (덧줄 위)",
           "ok": true,
-          "detail": "20.02"
+          "detail": "20.00"
         },
         {
           "name": "변경 위치 앞의 C5 표시는 그대로(오선 위치 5)",
@@ -228,7 +228,7 @@
         {
           "name": "모든 음의 음높이·시작·길이가 악보 계산값과 일치(오차 < 2ms)",
           "ok": true,
-          "detail": "[{\"midi\":72,\"start\":0,\"dur\":0.5999999999999999},{\"midi\":75,\"start\":0.6000000000000001,\"dur\":0.29999999999999966},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.6000000000000003}] vs [{\"midi\":72,\"start\":0,\"dur\":0.6},{\"midi\":75,\"start\":0.6,\"dur\":0.3},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.6}]"
+          "detail": "[{\"midi\":72,\"start\":0,\"dur\":0.6000000000000001},{\"midi\":75,\"start\":0.6000000000000001,\"dur\":0.29999999999999966},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.5999999999999999}] vs [{\"midi\":72,\"start\":0,\"dur\":0.6},{\"midi\":75,\"start\":0.6,\"dur\":0.3},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.6}]"
         }
       ]
     },
@@ -254,6 +254,23 @@
           "name": "MIDI 템포 100",
           "ok": true,
           "detail": "100"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "(추가) 오선 클릭 음 입력과 화음 안의 한 음 선택",
+      "pass": true,
+      "checks": [
+        {
+          "name": "입력 모드에서 6마디 맨 윗줄 클릭 → 낮은음자리표 A3, 4분음표",
+          "ok": true,
+          "detail": "5@0/1:A3/quarter"
+        },
+        {
+          "name": "화음의 위 음표머리 클릭 → 그 음만 선택",
+          "ok": true,
+          "detail": "n24e3ea4acc4a4ec vs n24e3ea4acc4a4ec"
         }
       ]
     }

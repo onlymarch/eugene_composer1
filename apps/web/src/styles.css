@@ -61,13 +61,10 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
 .score-area { flex: 1; overflow: auto; background: #fff; }
 .score-wrap { padding: 8px 0; }
 .score { width: 100%; min-height: 200px; cursor: crosshair; }
-.score svg { display: block; margin: 0 auto; }
-/* 빈 음표머리 가운데를 눌러도 음표가 잡히도록 (지원하지 않는 브라우저는 좌표 계산으로 대체) */
-.score g.note, .score g.rest, .score g.mRest { pointer-events: bounding-box; }
+.score svg { display: block; }
 .score .sel, .score .sel * { fill: var(--sel); stroke: var(--sel); color: var(--sel); }
 .score .selnote, .score .selnote * { fill: #8b0000; }
-.score .cur > rect, .score g.cur { outline: none; }
-.score g.cur use, .score g.cur path { fill: var(--accent); }
+.score .cur, .score .cur * { fill: var(--accent); stroke: var(--accent); }
 .score .play, .score .play * { fill: var(--play); stroke: var(--play); }
 .empty { padding: 32px; text-align: center; }
 .bottom { border-top: 1px solid var(--line); background: #f4f2ec; padding: 6px 10px; }

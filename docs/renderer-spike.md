@@ -1,5 +1,7 @@
 # M1.5 렌더러 비교 보고서
 
+> **2026-12-20 결정 변경:** 재배포·상업 사용에 조건이 붙지 않는 라이선스만 쓰기로 정해, 이 보고서가 권장한 Verovio(LGPL-3.0) 대신 2순위인 **OSMD(BSD-3-Clause)** 를 웹앱 렌더러로 채택했다. OSMD의 음표 ID 간접 매핑과 클릭 판정은 `apps/web/src/render/osmd.ts`에 있고, 기획서 8.3 자동 시험을 OSMD로 다시 통과했다.
+
 - 측정일: 2026-12-20
 - 측정 환경: 클라우드 컨테이너의 헤드리스 Chromium (Playwright), 뷰포트 1200×900
 - 원자료: [renderer-spike/results.json](renderer-spike/results.json), 재현 코드: `apps/renderer-spike`

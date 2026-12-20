@@ -15,11 +15,7 @@ export function Licenses({ go }: { go: (hash: string) => void }) {
     <div className="licenses">
       <button onClick={() => go("#/")}>← 홈</button>
       <h1>오픈소스 라이선스</h1>
-      <p>COMPOSER AI 웹앱에 포함된 외부 구성요소입니다. 모두 재배포와 상업적 사용이 허용된 라이선스입니다.</p>
-      <p>
-        Verovio는 LGPL-3.0입니다. 앱 코드와 분리된 별도 파일(WASM·JS 모듈)로 불러오며 수정하지 않았습니다. 소스 코드는{" "}
-        <a href="https://github.com/rism-digital/verovio" target="_blank" rel="noreferrer">github.com/rism-digital/verovio</a>에서 받을 수 있고, 사용자는 해당 파일을 다른 버전으로 바꿀 수 있습니다.
-      </p>
+      <p>COMPOSER AI 웹앱에 포함된 외부 구성요소입니다. 모두 재배포와 상업적 사용이 허용된 라이선스(MIT, BSD, ISC, Zlib 등)입니다. 두 라이선스 중 고를 수 있는 구성요소(JSZip: MIT 또는 GPL-3.0)는 MIT를 선택해 사용합니다.</p>
       <table>
         <thead>
           <tr><th>구성요소</th><th>버전</th><th>라이선스</th></tr>
