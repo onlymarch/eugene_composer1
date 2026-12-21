@@ -125,6 +125,7 @@ export function Editor({ store, onHome }: { store: Store; onHome: () => void }) 
         ))}
         <button className={s.duration.dots ? "on" : ""} onClick={() => store.toggleDot()} title="점음표 (.)" aria-label="점음표">•</button>
         <button onClick={() => store.enterRest()} title="쉼표 (0)">쉼표</button>
+        <button onClick={() => store.toggleTie()} title="붙임줄 (T)" aria-label="붙임줄">⁀</button>
         <span className="sep" />
         <button onClick={() => store.setAlter(1)} title="올림표 (+)" aria-label="올림표">♯</button>
         <button onClick={() => store.setAlter(0)} title="제자리표 (=)" aria-label="제자리표">♮</button>
@@ -192,7 +193,7 @@ export function Editor({ store, onHome }: { store: Store; onHome: () => void }) 
       <footer className="bottom">
         <Piano onKey={(midi, chord) => store.enterMidi(midi, chord)} />
         <div className="hint small">
-          N 입력 모드 · A–G 음 입력 · Shift+A–G 화음 · 2–7 음길이 · . 점 · 0 쉼표 · ↑↓ 반음 · Ctrl+↑↓ 옥타브 · +/− 임시표 · Shift+클릭 범위 선택 · Ctrl+A 성부 전체 · Space 재생 · 소리: 임시 합성음
+          N 입력 모드 · A–G 음 입력 · Shift+A–G 화음 · 2–7 음길이 · . 점 · 0 쉼표 · T 붙임줄 · ↑↓ 반음 · Ctrl+↑↓ 옥타브 · +/− 임시표 · Shift+클릭 범위 선택 · Ctrl+A 성부 전체 · Space 재생 · 소리: 임시 합성음
         </div>
       </footer>
     </div>
@@ -278,6 +279,7 @@ function handleKey(store: Store, e: KeyboardEvent) {
     return store.clearSelection();
   }
   if (k === "n" || k === "N") return done(), store.toggleInputMode();
+  if (k === "t" || k === "T") return done(), store.toggleTie();
   const letter = k.toUpperCase();
   if (/^[A-G]$/.test(letter)) return done(), store.enterLetter(letter as Step, e.shiftKey);
   if (DUR_KEYS[k]) return done(), store.setDuration(DUR_KEYS[k]);

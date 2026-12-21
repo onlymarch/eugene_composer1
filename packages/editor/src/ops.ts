@@ -19,6 +19,7 @@ import {
   lt,
   type NoteValue,
   type Part,
+  type Note,
   type Pitch,
   pitchAtStaffPosition,
   type Project,
@@ -34,6 +35,7 @@ import {
   ZERO,
   diatonicNumber,
 } from "@composer-ai/score-model";
+import { ensureMeasures, eventsFromPieces, measureLengthFn, rebarCommands, splitAcrossBarlines, tieCleanup } from "./ties.js";
 
 /**
  * 편집기 동작 → Score Model 명령(Command[]) 변환.
@@ -202,7 +204,7 @@ export function withRestFill(p: Project, commands: Command[], ids: IdGenerator):
     throw e;
   }
   try {
-    return { ok: true, commands: [...commands, ...restFill(tentative, ids)] };
+    return { ok: true, commands: [...commands, ...restFill(tentative, ids), ...tieCleanup(tentative)] };
   } catch {
     // 시간축이 깨진 경우(검증 단계에서 거부됨) 정리 없이 넘긴다.
     return { ok: true, commands };
@@ -264,7 +266,41 @@ function measureLength(p: Project, measureId: Id): Fraction {
   return tl.measureLengths[tl.measureIndex.get(measureId)!]!;
 }
 
-/** 커서 위치에 음표(화음) 또는 쉼표를 넣고 커서를 다음 위치로 옮긴다. 마지막 마디를 채우면 마디를 하나 추가한다. */
+/**
+ * 이벤트를 (마디 번호, 오프셋)에 덮어써 넣는 명령. 마디선을 넘으면 나누고 붙임줄로 잇는다.
+ * 넣은 뒤의 다음 위치(마디를 꽉 채우면 다음 마디 시작, 없으면 마디 추가)를 함께 돌려준다.
+ */
+function placeEvent(
+  p: Project,
+  voiceId: Id,
+  measureIndex: number,
+  offset: Fraction,
+  content: { kind: "rest" } | { kind: "chord"; notes: Omit<Note, "id">[]; noteIds?: Id[] },
+  duration: Duration,
+  firstId: Id,
+  ids: IdGenerator,
+): { ok: true; commands: Command[]; next: Cursor; lastId: Id } | { ok: false; message: string } {
+  const tl = buildTimeline(p);
+  const lengthOf = measureLengthFn(p, tl);
+  const pieces = splitAcrossBarlines(measureIndex, offset, duration, lengthOf);
+  if (!pieces) return { ok: false, message: "잇단음표는 마디선을 넘을 수 없습니다. 남은 길이 안에 넣으세요." };
+  const last = pieces[pieces.length - 1]!;
+  let endIndex = last.measureIndex;
+  let endOffset = add(last.offset, durationLength(last.duration));
+  if (cmp(endOffset, lengthOf(endIndex)) === 0) {
+    endIndex++;
+    endOffset = ZERO;
+  }
+  const { commands, measureIds } = ensureMeasures(p, endIndex, ids);
+  const events = eventsFromPieces(pieces, measureIds, content, firstId, ids);
+  for (const event of events) commands.push({ type: "insertEvent", voiceId, event });
+  return { ok: true, commands, next: { voiceId, measureId: measureIds[endIndex]!, offset: endOffset }, lastId: events.at(-1)!.id };
+}
+
+/**
+ * 커서 위치에 음표(화음) 또는 쉼표를 넣고 커서를 다음 위치로 옮긴다.
+ * 마디에 남은 길이보다 길면 다음 마디로 넘겨 붙임줄로 잇는다. 마지막 마디를 넘으면 마디를 추가한다.
+ */
 export function enterAtCursor(
   p: Project,
   cursor: Cursor,
@@ -272,29 +308,71 @@ export function enterAtCursor(
   duration: Duration,
   ids: IdGenerator,
 ): EditResult {
-  const L = measureLength(p, cursor.measureId);
-  const len = durationLength(duration);
-  const end = add(cursor.offset, len);
-  if (gt(end, L)) return fail(`마디에 남은 길이보다 긴 음표입니다. 남은 길이: 온음표의 ${sub(L, cursor.offset).n}/${sub(L, cursor.offset).d}`);
+  const mi = p.measures.findIndex((m) => m.id === cursor.measureId);
+  if (mi < 0) return fail("마디를 찾을 수 없습니다.");
   const id = ids();
-  const event: VoiceEvent =
-    content.kind === "rest"
-      ? { id, kind: "rest", position: { measureId: cursor.measureId, offset: cursor.offset }, duration }
-      : { id, kind: "chord", position: { measureId: cursor.measureId, offset: cursor.offset }, duration, notes: content.pitches.map((pitch) => ({ id: ids(), pitch })) };
-  const commands: Command[] = [{ type: "insertEvent", voiceId: cursor.voiceId, event }];
-  let next: Cursor = { ...cursor, offset: end };
-  if (cmp(end, L) === 0) {
-    const mi = p.measures.findIndex((m) => m.id === cursor.measureId);
-    let nextId = p.measures[mi + 1]?.id;
-    if (!nextId) {
-      nextId = ids();
-      commands.push({ type: "insertMeasures", index: p.measures.length, measures: [{ id: nextId }] });
-    }
-    next = { ...cursor, measureId: nextId, offset: ZERO };
-  }
-  const r = withRestFill(p, commands, ids);
+  const placed = placeEvent(
+    p,
+    cursor.voiceId,
+    mi,
+    cursor.offset,
+    content.kind === "rest" ? content : { kind: "chord", notes: content.pitches.map((pitch) => ({ pitch })) },
+    duration,
+    id,
+    ids,
+  );
+  if (!placed.ok) return placed;
+  const r = withRestFill(p, placed.commands, ids);
   if (!r.ok) return r;
-  return { ok: true, commands: r.commands, cursor: next, selectEventId: id };
+  // 나뉘었으면 마지막 조각을 선택한다: 이어서 T를 누르면 그 끝에서 붙임줄이 이어진다.
+  return { ok: true, commands: r.commands, cursor: placed.next, selectEventId: placed.lastId };
+}
+
+/**
+ * 붙임줄 켜기·끄기 (T 키).
+ *  - 대상 음(noteId가 없으면 화음 전체) 중 하나라도 붙임줄이 있으면 모두 끈다.
+ *  - 바로 다음 이벤트에 같은 음이 있으면 그 음들에 붙임줄을 단다.
+ *  - 없으면 바로 뒤에 같은 음을 inputDuration 길이로 덮어써 넣고 잇는다(마디선을 넘으면 나눈다).
+ */
+export function toggleTie(p: Project, eventId: Id, noteId: Id | null, inputDuration: Duration, ids: IdGenerator): EditResult {
+  const loc = locateEvent(p, eventId);
+  if (!loc || loc.event.kind !== "chord") return fail("붙임줄을 달 음표를 선택하세요.");
+  const event = loc.event;
+  const targets = noteId ? event.notes.filter((n) => n.id === noteId) : event.notes;
+  if (targets.length === 0) return fail("선택한 음을 찾을 수 없습니다.");
+  if (targets.some((n) => n.tieToNext)) {
+    return {
+      ok: true,
+      commands: targets.filter((n) => n.tieToNext).map((n) => ({ type: "updateNote", noteId: n.id, patch: { tieToNext: false } })),
+      selectEventId: eventId,
+    };
+  }
+  const tl = buildTimeline(p);
+  const endAbs = add(tl.absolute(event.position), durationLength(event.duration));
+  const next = orderedEvents(p, loc.voice).find((e) => cmp(tl.absolute(e.position), endAbs) === 0);
+  if (next?.kind === "chord") {
+    const matched = targets.filter((n) => next.notes.some((m) => toMidi(m.pitch) === toMidi(n.pitch)));
+    if (matched.length > 0)
+      return {
+        ok: true,
+        commands: matched.map((n) => ({ type: "updateNote", noteId: n.id, patch: { tieToNext: true } })),
+        selectEventId: eventId,
+      };
+  }
+  // 다음 음을 새로 만든다.
+  let mi = tl.measureIndex.get(event.position.measureId)!;
+  let offset = add(event.position.offset, durationLength(event.duration));
+  if (cmp(offset, tl.measureLengths[mi]!) === 0) {
+    mi++;
+    offset = ZERO;
+  }
+  const id = ids();
+  const placed = placeEvent(p, loc.voice.id, mi, offset, { kind: "chord", notes: targets.map((n) => ({ pitch: n.pitch })) }, inputDuration, id, ids);
+  if (!placed.ok) return placed;
+  const ties: Command[] = targets.map((n) => ({ type: "updateNote", noteId: n.id, patch: { tieToNext: true } }));
+  const r = withRestFill(p, [...placed.commands, ...ties], ids);
+  if (!r.ok) return r;
+  return { ok: true, commands: r.commands, cursor: placed.next, selectEventId: placed.lastId };
 }
 
 /** 선택한 이벤트에 음을 더해 화음으로 만든다. 쉼표면 음표가 된다. */
@@ -307,16 +385,22 @@ export function addPitchToEvent(p: Project, eventId: Id, pitch: Pitch, ids: IdGe
   return r.ok ? { ...r, selectEventId: eventId } : r;
 }
 
-/** 길이 변경. 길어지면 뒤 음표를 덮어쓰고, 짧아지면 남는 시간을 쉼표로 채운다. 잇단음표 정보는 지운다. */
+/**
+ * 길이 변경. 길어지면 뒤 음표를 덮어쓰고, 짧아지면 남는 시간을 쉼표로 채운다. 잇단음표 정보는 지운다.
+ * 마디선을 넘으면 다음 마디로 나누어 붙임줄로 잇는다.
+ */
 export function changeDuration(p: Project, eventId: Id, duration: Duration, ids: IdGenerator): EditResult {
   const loc = locateEvent(p, eventId);
   if (!loc) return fail("선택한 음표를 찾을 수 없습니다.");
-  const L = measureLength(p, loc.event.position.measureId);
-  if (gt(add(loc.event.position.offset, durationLength(duration)), L)) return fail("마디 길이를 넘는 길이입니다.");
-  const { tupletGroupId: _t, ...rest } = loc.event;
-  void _t;
-  const event = { ...rest, duration } as VoiceEvent;
-  const r = withRestFill(p, [{ type: "deleteEvent", eventId, remove: true }, { type: "insertEvent", voiceId: loc.voice.id, event }], ids);
+  const e = loc.event;
+  const mi = p.measures.findIndex((m) => m.id === e.position.measureId);
+  const content =
+    e.kind === "rest"
+      ? ({ kind: "rest" } as const)
+      : { kind: "chord" as const, notes: e.notes.map(({ id: _id, ...n }) => n), noteIds: e.notes.map((n) => n.id) };
+  const placed = placeEvent(p, loc.voice.id, mi, e.position.offset, content, duration, eventId, ids);
+  if (!placed.ok) return placed;
+  const r = withRestFill(p, [{ type: "deleteEvent", eventId, remove: true }, ...placed.commands], ids);
   return r.ok ? { ...r, selectEventId: eventId } : r;
 }
 
@@ -337,13 +421,12 @@ export function deleteNote(p: Project, noteId: Id, ids: IdGenerator): EditResult
   return r.ok ? { ...r, selectEventId: loc.event.id } : r;
 }
 
-/** 선택한 이벤트의 모든 음을 반음 또는 옥타브 단위로 옮긴다. */
-export function shiftEvent(p: Project, eventId: Id, semitones: number): EditResult {
+function shiftCommands(p: Project, eventId: Id, semitones: number): Command[] | null {
   const loc = locateEvent(p, eventId);
-  if (!loc || loc.event.kind !== "chord") return fail("음표를 선택하세요.");
+  if (!loc || loc.event.kind !== "chord") return null;
   const tl = buildTimeline(p);
   const fifths = writtenKeyFifths(tl.keySignatureAt(tl.measureIndex.get(loc.event.position.measureId)!).fifths, loc.part);
-  const commands: Command[] = loc.event.notes.map((n) => ({
+  return loc.event.notes.map((n) => ({
     type: "updateNote",
     noteId: n.id,
     patch: {
@@ -353,18 +436,44 @@ export function shiftEvent(p: Project, eventId: Id, semitones: number): EditResu
           : shiftSemitone(n.pitch, semitones, fifths),
     },
   }));
-  return { ok: true, commands, selectEventId: eventId };
 }
 
-/** 임시표 지정: 선택한 이벤트의 모든 음의 변화량을 바꾼다 (-2~2). */
+/**
+ * 선택한 이벤트들의 모든 음을 반음 또는 옥타브 단위로 옮긴다.
+ * 붙임줄로 이어진 두 음을 함께 옮기면 붙임줄이 유지되고, 한쪽만 옮기면 붙임줄이 지워진다.
+ */
+export function shiftEvents(p: Project, eventIds: Id[], semitones: number): EditResult {
+  const commands = eventIds.flatMap((id) => shiftCommands(p, id, semitones) ?? []);
+  if (!commands.length) return fail("음표를 선택하세요.");
+  return { ok: true, commands: [...commands, ...tieCleanupAfter(p, commands)], selectEventId: eventIds.at(-1)! };
+}
+
+export function shiftEvent(p: Project, eventId: Id, semitones: number): EditResult {
+  return shiftEvents(p, [eventId], semitones);
+}
+
+/** 음높이만 바꾸는 명령 뒤에 끊어진 붙임줄 정리 명령을 덧붙인다 (쉼표는 바뀌지 않으므로 채우지 않는다). */
+function tieCleanupAfter(p: Project, commands: Command[]): Command[] {
+  const tentative = produce(p, (d) => {
+    for (const c of commands) applyCommand(d, c);
+  });
+  return tieCleanup(tentative);
+}
+
+/** 임시표 지정: 선택한 이벤트들의 모든 음의 변화량을 바꾼다 (-2~2). */
+export function setAlterMany(p: Project, eventIds: Id[], alter: number): EditResult {
+  const commands: Command[] = [];
+  for (const id of eventIds) {
+    const loc = locateEvent(p, id);
+    if (loc?.event.kind === "chord")
+      for (const n of loc.event.notes) commands.push({ type: "updateNote", noteId: n.id, patch: { pitch: { ...n.pitch, alter } } });
+  }
+  if (!commands.length) return fail("음표를 선택하세요.");
+  return { ok: true, commands: [...commands, ...tieCleanupAfter(p, commands)], selectEventId: eventIds.at(-1)! };
+}
+
 export function setAlter(p: Project, eventId: Id, alter: number): EditResult {
-  const loc = locateEvent(p, eventId);
-  if (!loc || loc.event.kind !== "chord") return fail("음표를 선택하세요.");
-  return {
-    ok: true,
-    commands: loc.event.notes.map((n) => ({ type: "updateNote", noteId: n.id, patch: { pitch: { ...n.pitch, alter } } })),
-    selectEventId: eventId,
-  };
+  return setAlterMany(p, [eventId], alter);
 }
 
 /** 같은 성부의 이전·다음 이벤트. */
@@ -394,7 +503,10 @@ export function deleteMeasures(p: Project, measureIds: Id[]): EditResult {
 }
 
 export function changeTimeSignature(p: Project, measureId: Id, numerator: number, denominator: number, ids: IdGenerator): EditResult {
-  return withRestFill(p, [{ type: "setTimeSignature", id: ids(), measureId, numerator, denominator }], ids);
+  const set = { type: "setTimeSignature" as const, id: ids(), measureId, numerator, denominator };
+  const rebar = rebarCommands(p, set, ids);
+  if (!rebar.ok) return rebar;
+  return withRestFill(p, rebar.commands.length ? rebar.commands : [set], ids);
 }
 
 export function changeKeySignature(p: Project, measureId: Id, fifths: number, mode: "major" | "minor", ids: IdGenerator): EditResult {

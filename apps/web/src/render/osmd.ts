@@ -53,6 +53,9 @@ export class OsmdRenderer {
         drawPartNames: true,
         drawPartAbbreviations: true,
         drawMeasureNumbers: true,
+        // OSMD 기본값은 2마디마다 마디 번호를 작게 찍는다. 이것이 붙임줄·잇단음표 숫자처럼 보여 혼동을 준다.
+        // 일반 사보 관행대로 각 줄(시스템) 첫 마디에만 번호를 붙인다.
+        drawMeasureNumbersOnlyAtSystemStart: true,
         autoBeam: false,
         followCursor: false,
       });

@@ -334,6 +334,13 @@ class Store {
     this.set({ duration: { ...this.state.duration, dots: this.state.duration.dots ? 0 : 1 } });
   }
 
+  /** 붙임줄 켜기·끄기 (T). 선택한 음(화음 안 한 음을 골랐으면 그 음만)에 적용한다. */
+  toggleTie() {
+    const sel = this.primary;
+    if (!sel) return this.error("붙임줄을 달 음표를 먼저 선택하세요.");
+    this.apply(ed.toggleTie(this.project, sel, this.state.noteId, this.state.duration, ids), "붙임줄");
+  }
+
   toggleInputMode(on?: boolean) {
     this.set({ inputMode: on ?? !this.state.inputMode });
   }
@@ -341,26 +348,15 @@ class Store {
   // ───────────── 일괄 편집 (선택 범위 전체) ─────────────
 
   shiftSelection(semitones: number) {
-    const p = this.project;
-    const commands: Command[] = [];
-    for (const id of this.state.selection) {
-      const r = ed.shiftEvent(p, id, semitones);
-      if (r.ok) commands.push(...r.commands);
-    }
-    if (!commands.length) return this.error("음표를 선택하세요.");
-    if (this.run(commands, Math.abs(semitones) === 12 ? "옥타브 이동" : "반음 이동")) this.previewSelection();
+    const r = ed.shiftEvents(this.project, this.state.selection, semitones);
+    if (!r.ok) return this.error(r.message);
+    if (this.run(r.commands, Math.abs(semitones) === 12 ? "옥타브 이동" : "반음 이동")) this.previewSelection();
   }
 
   setAlter(alter: number) {
-    const p = this.project;
-    const commands: Command[] = [];
-    for (const id of this.state.selection) {
-      const r = ed.setAlter(p, id, alter);
-      if (r.ok) commands.push(...r.commands);
-    }
-    if (!commands.length) return this.error("음표를 선택하세요.");
-    this.run(commands, "임시표");
-    this.previewSelection();
+    const r = ed.setAlterMany(this.project, this.state.selection, alter);
+    if (!r.ok) return this.error(r.message);
+    if (this.run(r.commands, "임시표")) this.previewSelection();
   }
 
   deleteSelection() {

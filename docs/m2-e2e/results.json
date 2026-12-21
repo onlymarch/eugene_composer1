@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-20T22:53:03.145Z",
+  "date": "2026-12-21T00:24:49.540Z",
   "browser": "chromium (Playwright 1.63.0), 1280×900",
   "pageErrors": [],
-  "passed": 11,
-  "total": 11,
+  "passed": 12,
+  "total": 12,
   "results": [
     {
       "id": 1,
@@ -228,7 +228,7 @@
         {
           "name": "모든 음의 음높이·시작·길이가 악보 계산값과 일치(오차 < 2ms)",
           "ok": true,
-          "detail": "[{\"midi\":72,\"start\":0,\"dur\":0.6000000000000001},{\"midi\":75,\"start\":0.6000000000000001,\"dur\":0.29999999999999966},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.5999999999999999}] vs [{\"midi\":72,\"start\":0,\"dur\":0.6},{\"midi\":75,\"start\":0.6,\"dur\":0.3},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.6}]"
+          "detail": "[{\"midi\":72,\"start\":0,\"dur\":0.5999999999999999},{\"midi\":75,\"start\":0.6000000000000001,\"dur\":0.29999999999999966},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.5999999999999999}] vs [{\"midi\":72,\"start\":0,\"dur\":0.6},{\"midi\":75,\"start\":0.6,\"dur\":0.3},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.6}]"
         }
       ]
     },
@@ -270,7 +270,44 @@
         {
           "name": "화음의 위 음표머리 클릭 → 그 음만 선택",
           "ok": true,
-          "detail": "n24e3ea4acc4a4ec vs n24e3ea4acc4a4ec"
+          "detail": "nad66ce18f2cd416 vs nad66ce18f2cd416"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "(M3-a) 마디선 넘김 자동 분할·붙임줄·재마디화",
+      "pass": true,
+      "checks": [
+        {
+          "name": "3/4 마디에 2분음표 두 개 → 두 번째는 4분(붙임줄) + 다음 마디 4분",
+          "ok": true,
+          "detail": "4@0/1:C/half 4@1/2:C/quarter 5@0/1:C/quarter 5@1/4:R/quarter 5@1/2:R/quarter"
+        },
+        {
+          "name": "모델 붙임줄: 나뉜 첫 조각만 연결",
+          "ok": true,
+          "detail": "{\"4@0/1\":false,\"4@1/2\":true,\"5@0/1\":false}"
+        },
+        {
+          "name": "화면에 붙임줄 곡선이 늘어남",
+          "ok": true,
+          "detail": "0 → 1"
+        },
+        {
+          "name": "T → 같은 음 2분음표를 이어 넣고 붙임줄 연결",
+          "ok": true,
+          "detail": "4@0/1:C/half 4@1/2:C/quarter 5@0/1:C/quarter 5@1/4:C/half {\"4@0/1\":false,\"4@1/2\":true,\"5@0/1\":true,\"5@1/4\":false}"
+        },
+        {
+          "name": "4/4로 바꾸면 새 마디선에 맞춰 재배치(위치·붙임줄 유지)",
+          "ok": true,
+          "detail": "4@0/1:C/half 4@1/2:C/quarter 4@3/4:C/quarter 5@0/1:C/half 5@1/2:R/half {\"4@0/1\":false,\"4@1/2\":true,\"4@3/4\":true,\"5@0/1\":false}"
+        },
+        {
+          "name": "검증 오류 0건",
+          "ok": true,
+          "detail": "0"
         }
       ]
     }

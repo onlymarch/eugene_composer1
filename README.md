@@ -42,7 +42,7 @@ pnpm build           # 웹앱 빌드 → apps/web/dist
 pnpm e2e   # 결과: docs/m2-e2e/results.json, 스크린숏
 ```
 
-키보드: N 입력 모드 · A–G 음 · Shift+A–G 화음 · 2–7 음길이(32분~온음표) · . 점 · 0 쉼표 · ↑↓ 반음 · Ctrl+↑↓ 옥타브 · +/−/= 임시표 · Delete 삭제 · Shift+클릭 범위 선택 · Ctrl+A 성부 전체 · Ctrl+Z/Y · Ctrl+S · Space 재생
+키보드: N 입력 모드 · A–G 음 · Shift+A–G 화음 · 2–7 음길이(32분~온음표) · . 점 · 0 쉼표 · T 붙임줄 · ↑↓ 반음 · Ctrl+↑↓ 옥타브 · +/−/= 임시표 · Delete 삭제 · Shift+클릭 범위 선택 · Ctrl+A 성부 전체 · Ctrl+Z/Y · Ctrl+S · Space 재생
 
 렌더러 비교를 다시 실행하려면 Playwright와 Chromium이 필요합니다.
 

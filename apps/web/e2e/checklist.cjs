@@ -445,6 +445,62 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
       await key(p, "Control+z");
     }
 
+    // ── 12. (M3-a) 마디선을 넘는 음표의 자동 분할·붙임줄(T)·박자 변경 재마디화 ──
+    {
+      const p = page2;
+      await rendered(p);
+      let mm = await model(p);
+      // 낮은 오선(성부 1)에서 연속으로 비어 있는 두 마디를 찾는다.
+      const lower = mm.project.parts[0].staves[1].voices[0].events;
+      const used = new Set(lower.map((e) => mm.project.measures.findIndex((x) => x.id === e.position.measureId)));
+      let i = 4;
+      while (used.has(i) || used.has(i + 1)) i++;
+      const tieCount = () => S(p, () => document.querySelectorAll(".score .vf-stavetie, .score [class*='tie']").length);
+      const ties0 = await tieCount();
+      await clickMeasureRest(p, 1, i);
+      await setInput(p, true);
+      await keys(p, ["6", "c", "c"]); // 3/4 마디: 2분 C + 2분 C(넘침 → 4분 + 다음 마디 4분, 붙임줄)
+      await rendered(p);
+      mm = await model(p);
+      const tieMap = (proj) => {
+        const out = {};
+        for (const e of proj.parts[0].staves[1].voices[0].events)
+          if (e.kind === "chord") out[`${proj.measures.findIndex((x) => x.id === e.position.measureId)}@${e.position.offset.n}/${e.position.offset.d}`] = e.notes.some((n) => n.tieToNext);
+        return out;
+      };
+      const seg = (proj) => fmt(events(proj, 1).filter((e) => e.m === i || e.m === i + 1)).replace(/[A-G][#b]*\d/g, "C");
+      const split = seg(mm.project);
+      const tiesA = tieMap(mm.project);
+      const ties1 = await tieCount();
+      // T: 선택(마지막 조각)에서 같은 음을 현재 길이(2분)로 이어 붙인다.
+      await key(p, "t");
+      await rendered(p);
+      mm = await model(p);
+      const afterT = seg(mm.project);
+      const tiesB = tieMap(mm.project);
+      // 박자 변경 3/4 → 4/4 (i번째 마디부터): 붙임줄로 이어진 음이 새 마디선에 맞춰 다시 배치된다.
+      await setInput(p, false);
+      const first = mm.project.parts[0].staves[1].voices[0].events.find((e) => e.kind === "chord" && mm.project.measures.findIndex((x) => x.id === e.position.measureId) === i && e.position.offset.n === 0);
+      await clickNote(p, first.notes[0].id);
+      if (!(await p.getByLabel("박자표").isVisible())) await p.getByRole("button", { name: "마디·조표·박자" }).click();
+      await p.getByLabel("박자표").selectOption("4/4");
+      await rendered(p);
+      mm = await model(p);
+      const rebar = seg(mm.project);
+      const tiesC = tieMap(mm.project);
+      const errs = await S(p, () => window.__composer.state.issues.filter((x) => x.severity === "error").length);
+      await shot(p, "12-ties-rebar.png");
+      const I = i, J = i + 1;
+      record(12, "(M3-a) 마디선 넘김 자동 분할·붙임줄·재마디화", [
+        check("3/4 마디에 2분음표 두 개 → 두 번째는 4분(붙임줄) + 다음 마디 4분", split === `${I}@0/1:C/half ${I}@1/2:C/quarter ${J}@0/1:C/quarter ${J}@1/4:R/quarter ${J}@1/2:R/quarter`, split),
+        check("모델 붙임줄: 나뉜 첫 조각만 연결", tiesA[`${I}@1/2`] === true && tiesA[`${J}@0/1`] === false && tiesA[`${I}@0/1`] === false, JSON.stringify(tiesA)),
+        check("화면에 붙임줄 곡선이 늘어남", ties1 > ties0, `${ties0} → ${ties1}`),
+        check("T → 같은 음 2분음표를 이어 넣고 붙임줄 연결", afterT === `${I}@0/1:C/half ${I}@1/2:C/quarter ${J}@0/1:C/quarter ${J}@1/4:C/half` && tiesB[`${J}@0/1`] === true && tiesB[`${J}@1/4`] === false, `${afterT} ${JSON.stringify(tiesB)}`),
+        check("4/4로 바꾸면 새 마디선에 맞춰 재배치(위치·붙임줄 유지)", rebar === `${I}@0/1:C/half ${I}@1/2:C/quarter ${I}@3/4:C/quarter ${J}@0/1:C/half ${J}@1/2:R/half` && tiesC[`${I}@1/2`] && tiesC[`${I}@3/4`] && !tiesC[`${J}@0/1`] && !tiesC[`${I}@0/1`], `${rebar} ${JSON.stringify(tiesC)}`),
+        check("검증 오류 0건", errs === 0, errs),
+      ]);
+    }
+
     // 재생 강조 스크린숏 (참고용)
     await key(page2, " ");
     await page2.waitForTimeout(900);

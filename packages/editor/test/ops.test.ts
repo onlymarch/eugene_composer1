@@ -25,6 +25,9 @@ import {
   pitchForLetter,
   shiftEvent,
   shiftSemitone,
+  shiftEvents,
+  notateLength,
+  toggleTie,
 } from "../src/index.js";
 
 function setup(measures = 2, keyFifths = 0) {
@@ -50,7 +53,7 @@ const voiceEvents = (s: EditorState, staff = 0) =>
       : s.project.measures.findIndex((m) => m.id === a.position.measureId) - s.project.measures.findIndex((m) => m.id === b.position.measureId),
   );
 const describeEv = (e: VoiceEvent) =>
-  `${e.kind === "rest" ? "r" : e.notes.map((n) => `${n.pitch.step}${n.pitch.alter === 1 ? "#" : n.pitch.alter === -1 ? "b" : ""}${n.pitch.octave}`).join("+")}:${e.duration.value}${".".repeat(e.duration.dots)}`;
+  `${e.kind === "rest" ? "r" : e.notes.map((n) => `${n.pitch.step}${n.pitch.alter === 1 ? "#" : n.pitch.alter === -1 ? "b" : ""}${n.pitch.octave}`).join("+")}:${e.duration.value}${".".repeat(e.duration.dots)}${e.kind === "chord" && e.notes.some((n) => n.tieToNext) ? "~" : ""}`;
 
 describe("쉼표 분해", () => {
   it("박 경계에 맞춰 나눈다: 1/4~1 → 4분 + 2분", () => {
@@ -83,9 +86,28 @@ describe("음표 입력 (기획서 3.3·8.3)", () => {
     expect(voiceEvents(state).map(describeEv)).toEqual(["C5:quarter", "D5:quarter", "E5:quarter", "F5:quarter"]);
   });
 
-  it("마디 남은 길이보다 긴 음표는 거부한다", () => {
+  it("마디 남은 길이보다 긴 음표는 다음 마디로 나누어 붙임줄로 잇는다", () => {
+    let { state, ids, rh, m } = setup(1);
+    const r = enterAtCursor(state.project, { voiceId: rh, measureId: m(0), offset: frac(3, 4) }, { kind: "chord", pitches: [parsePitch("C5")] }, dur("half"), ids);
+    state = apply(state, r);
+    expect(state.project.measures).toHaveLength(2); // 마디가 추가됨
+    expect(voiceEvents(state).map(describeEv)).toEqual(["r:half", "r:quarter", "C5:quarter~", "C5:quarter", "r:quarter", "r:half"]);
+    expect(r.ok && r.cursor).toEqual({ voiceId: rh, measureId: state.project.measures[1]!.id, offset: frac(1, 4) });
+    expect(validateProject(state.project).filter((i) => i.severity === "error")).toEqual([]);
+  });
+
+  it("마디를 넘는 쉼표는 붙임줄 없이 나눈다", () => {
+    let { state, ids, rh, m } = setup(2);
+    state = apply(state, enterAtCursor(state.project, { voiceId: rh, measureId: m(0), offset: ZERO }, { kind: "chord", pitches: [parsePitch("C5")] }, dur("half", 1), ids));
+    state = apply(state, enterAtCursor(state.project, { voiceId: rh, measureId: m(1), offset: frac(1, 4) }, { kind: "chord", pitches: [parsePitch("D5")] }, dur("quarter"), ids));
+    // 3/4 위치에 2분쉼표: 1/4는 1마디, 1/4는 2마디 (2마디의 D5를 덮어씀)
+    state = apply(state, enterAtCursor(state.project, { voiceId: rh, measureId: m(0), offset: frac(3, 4) }, { kind: "rest" }, dur("half"), ids));
+    expect(voiceEvents(state).map(describeEv)).toEqual(["C5:half.", "r:quarter", "r:quarter", "D5:quarter", "r:half"]);
+  });
+
+  it("잇단음표는 마디선을 넘겨 나누지 않고 거부한다", () => {
     const { state, ids, rh, m } = setup();
-    const r = enterAtCursor(state.project, { voiceId: rh, measureId: m(0), offset: frac(3, 4) }, { kind: "rest" }, dur("half"), ids);
+    const r = enterAtCursor(state.project, { voiceId: rh, measureId: m(0), offset: frac(7, 8) }, { kind: "rest" }, dur("quarter", 0, { actual: 3, normal: 2 }), ids);
     expect(r.ok).toBe(false);
   });
 
@@ -148,12 +170,103 @@ describe("박자 변경과 쉼표 정리", () => {
     expect(voiceEvents(state).map(describeEv)).toEqual(["C5:quarter", "r:quarter", "r:quarter"]); // 박 경계 정렬
   });
 
-  it("음표가 넘치는 박자 변경은 거부된다", () => {
-    let { state, ids, rh, m } = setup();
+  it("음표가 넘치는 박자 변경은 새 마디선에 맞춰 다시 배치한다(재마디화)", () => {
+    let { state, ids, rh, m } = setup(2);
     state = apply(state, enterAtCursor(state.project, { voiceId: rh, measureId: m(0), offset: ZERO }, { kind: "chord", pitches: [parsePitch("C5")] }, dur("whole"), ids));
-    const r = changeTimeSignature(state.project, m(0), 3, 4, ids);
-    expect(r.ok).toBe(true);
-    if (r.ok) expect(execute(state, r.commands, "t").ok).toBe(false);
+    state = apply(state, enterAtCursor(state.project, { voiceId: rh, measureId: m(1), offset: ZERO }, { kind: "chord", pitches: [parsePitch("D5")] }, dur("whole"), ids));
+    const before = state.project.parts[0]!.staves[0]!.voices[0]!.events.find((e) => e.kind === "chord")!.id;
+    state = apply(state, changeTimeSignature(state.project, m(0), 3, 4, ids));
+    // 4/4 두 마디(온음표 2개) = 3/4 세 마디 남짓: C5 3/4 | C5 1/4 + D5 2/4 | D5 2/4 + 쉼표
+    expect(state.project.measures).toHaveLength(3);
+    expect(voiceEvents(state).map(describeEv)).toEqual(["C5:half.~", "C5:quarter", "D5:half~", "D5:half", "r:quarter"]);
+    expect(voiceEvents(state)[0]!.id).toBe(before); // 첫 조각은 원래 ID 유지
+    expect(validateProject(state.project).filter((i) => i.severity === "error")).toEqual([]);
+  });
+
+  it("박자를 되돌리면(3/4 → 4/4) 붙임줄로 나뉜 음은 나뉜 채 다시 배치된다", () => {
+    let { state, ids, rh, m } = setup(1);
+    state = apply(state, enterAtCursor(state.project, { voiceId: rh, measureId: m(0), offset: ZERO }, { kind: "chord", pitches: [parsePitch("C5")] }, dur("whole"), ids));
+    state = apply(state, changeTimeSignature(state.project, m(0), 3, 4, ids));
+    state = apply(state, changeTimeSignature(state.project, m(0), 4, 4, ids));
+    expect(voiceEvents(state).map(describeEv)).toEqual(["C5:half.~", "C5:quarter"]);
+    expect(validateProject(state.project).filter((i) => i.severity === "error")).toEqual([]);
+  });
+
+  it("뒤쪽 박자표가 있는 구간은 그 앞까지만 다시 배치하고 모자라면 그 앞에 마디를 넣는다", () => {
+    let { state, ids, rh, m } = setup(3);
+    state = apply(state, changeTimeSignature(state.project, m(2), 2, 4, ids));
+    state = apply(state, enterAtCursor(state.project, { voiceId: rh, measureId: m(1), offset: ZERO }, { kind: "chord", pitches: [parsePitch("E5")] }, dur("whole"), ids));
+    state = apply(state, enterAtCursor(state.project, { voiceId: rh, measureId: m(2), offset: ZERO }, { kind: "chord", pitches: [parsePitch("G5")] }, dur("half"), ids));
+    state = apply(state, changeTimeSignature(state.project, m(0), 3, 4, ids));
+    // G5 입력으로 끝에 마디 하나가 이미 붙어 4마디. 구간 = 1~2마디(8/4) → 3/4 마디 3개 필요 → 5마디.
+    expect(state.project.measures).toHaveLength(5);
+    expect(state.project.timeline.timeSignatures.find((t) => t.measureId === m(2))!.numerator).toBe(2);
+    expect(state.project.measures.findIndex((x) => x.id === m(2))).toBe(3);
+    const ev = voiceEvents(state).map(describeEv);
+    expect(ev.slice(-1)).toEqual(["G5:half"]);
+    expect(ev.filter((x) => x.startsWith("E5"))).toEqual(["E5:half~", "E5:half"]); // 절대 위치 1 = 3/4 마디 2의 1/4 지점
+  });
+});
+
+describe("붙임줄 (T)", () => {
+  it("다음 음이 같은 음이면 붙임줄만 단다. 다시 누르면 끈다", () => {
+    let { state, ids, rh, m } = setup();
+    const r1 = enterAtCursor(state.project, { voiceId: rh, measureId: m(0), offset: ZERO }, { kind: "chord", pitches: [parsePitch("C5"), parsePitch("E5")] }, dur("half"), ids);
+    state = apply(state, r1);
+    state = apply(state, enterAtCursor(state.project, { voiceId: rh, measureId: m(0), offset: frac(1, 2) }, { kind: "chord", pitches: [parsePitch("E5")] }, dur("half"), ids));
+    const id = r1.ok ? r1.selectEventId! : "";
+    state = apply(state, toggleTie(state.project, id, null, dur("quarter"), ids));
+    const first = () => voiceEvents(state)[0] as Extract<VoiceEvent, { kind: "chord" }>;
+    expect(first().notes.map((n) => !!n.tieToNext)).toEqual([false, true]); // E5만 연결
+    expect(voiceEvents(state)).toHaveLength(2);
+    state = apply(state, toggleTie(state.project, id, null, dur("quarter"), ids));
+    expect(first().notes.map((n) => !!n.tieToNext)).toEqual([false, false]);
+  });
+
+  it("다음이 쉼표면 같은 음을 입력 길이로 넣고 잇는다. 마디 끝이면 다음 마디에 넣는다", () => {
+    let { state, ids, rh, m } = setup(1);
+    const r1 = enterAtCursor(state.project, { voiceId: rh, measureId: m(0), offset: frac(1, 2) }, { kind: "chord", pitches: [parsePitch("G4")] }, dur("half"), ids);
+    state = apply(state, r1);
+    const r2 = toggleTie(state.project, r1.ok ? r1.selectEventId! : "", null, dur("quarter"), ids);
+    state = apply(state, r2);
+    expect(voiceEvents(state).map(describeEv)).toEqual(["r:half", "G4:half~", "G4:quarter", "r:quarter", "r:half"]);
+    expect(r2.ok && r2.cursor!.offset).toEqual(frac(1, 4));
+  });
+
+  it("붙임줄 뒤 음의 음높이를 바꾸거나 지우면 붙임줄이 정리된다", () => {
+    let { state, ids, rh, m } = setup();
+    const r1 = enterAtCursor(state.project, { voiceId: rh, measureId: m(0), offset: ZERO }, { kind: "chord", pitches: [parsePitch("C5")] }, dur("half"), ids);
+    state = apply(state, r1);
+    const r2 = toggleTie(state.project, r1.ok ? r1.selectEventId! : "", null, dur("half"), ids);
+    state = apply(state, r2);
+    expect(voiceEvents(state).map(describeEv)).toEqual(["C5:half~", "C5:half"]);
+    state = apply(state, shiftEvent(state.project, r2.ok ? r2.selectEventId! : "", 1));
+    expect(voiceEvents(state).map(describeEv)).toEqual(["C5:half", "C#5:half"]);
+    state = apply(state, toggleTie(state.project, r1.ok ? r1.selectEventId! : "", null, dur("half"), ids));
+    expect(voiceEvents(state).map(describeEv)).toEqual(["C5:half~", "C5:half"]); // C#5를 덮어씀
+    // 이어진 두 음을 함께 옮기면 붙임줄이 유지된다.
+    state = apply(state, shiftEvents(state.project, voiceEvents(state).map((e) => e.id), 2));
+    expect(voiceEvents(state).map(describeEv)).toEqual(["D5:half~", "D5:half"]);
+    state = apply(state, deleteEvent(state.project, voiceEvents(state)[1]!.id, ids));
+    expect(voiceEvents(state).map(describeEv)).toEqual(["D5:half", "r:half"]);
+  });
+});
+
+describe("길이 나누기", () => {
+  it("기보 가능한 길이로 나눈다", () => {
+    const show = (l: ReturnType<typeof frac>) => notateLength(l)?.map((d) => d.value + ".".repeat(d.dots)).join("+");
+    expect(show(frac(3, 4))).toBe("half.");
+    expect(show(frac(5, 8))).toBe("half+eighth");
+    expect(show(frac(7, 16))).toBe("quarter..");
+    expect(notateLength(frac(1, 3))).toBeNull();
+  });
+
+  it("길이 변경이 마디선을 넘으면 다음 마디로 나누어 잇는다", () => {
+    let { state, ids, rh, m } = setup(2);
+    const r = enterAtCursor(state.project, { voiceId: rh, measureId: m(0), offset: frac(1, 2) }, { kind: "chord", pitches: [parsePitch("A4")] }, dur("quarter"), ids);
+    state = apply(state, r);
+    state = apply(state, changeDuration(state.project, r.ok ? r.selectEventId! : "", dur("whole"), ids));
+    expect(voiceEvents(state).map(describeEv)).toEqual(["r:half", "A4:half~", "A4:half", "r:half"]);
   });
 });
 
