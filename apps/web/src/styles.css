@@ -105,3 +105,7 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
 .import-report table { border-collapse: collapse; margin: 6px 0; font-size: 0.9rem; }
 .import-report th, .import-report td { border-bottom: 1px solid #eadfb4; padding: 3px 10px 3px 0; text-align: left; }
 .import-report .error { color: #a12; }
+
+/* 인쇄용 출력 (M4) */
+.panel .sep { color: #bbb; margin: 0 4px; }
+.panel .page-range { width: 5.5em; }

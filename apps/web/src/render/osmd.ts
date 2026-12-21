@@ -41,30 +41,7 @@ export class OsmdRenderer {
 
   private async doRender(project: Project, zoom: number): Promise<ScoreLayout> {
     if (!this.osmd) {
-      const { OpenSheetMusicDisplay } = await import("opensheetmusicdisplay");
-      this.osmd = new OpenSheetMusicDisplay(this.container, {
-        backend: "svg",
-        autoResize: false,
-        pageFormat: "Endless",
-        drawTitle: false,
-        drawSubtitle: false,
-        drawComposer: false,
-        drawLyricist: false,
-        drawCredits: false,
-        drawPartNames: true,
-        drawPartAbbreviations: true,
-        drawMeasureNumbers: true,
-        // OSMD 기본값은 2마디마다 마디 번호를 작게 찍는다. 이것이 붙임줄·잇단음표 숫자처럼 보여 혼동을 준다.
-        // 일반 사보 관행대로 각 줄(시스템) 첫 마디에만 번호를 붙인다.
-        drawMeasureNumbersOnlyAtSystemStart: true,
-        autoBeam: false,
-        // 사용자가 지정한 줄바꿈(MusicXML <print new-system="yes">)을 따른다 (M3-c).
-        newSystemFromXML: true,
-        followCursor: false,
-      });
-      // 빈 마디 여러 개를 하나의 "여러 마디 쉼표"로 합치지 않는다: 편집기에서는 마디마다 눌러 선택할 수 있어야 한다.
-      this.osmd.EngravingRules.RenderMultipleRestMeasures = false;
-      this.osmd.EngravingRules.AutoGenerateMultipleRestMeasuresFromRestMeasures = false;
+      this.osmd = await createOsmd(this.container, "Endless");
       this.baseSpacing = this.osmd.EngravingRules.VoiceSpacingMultiplierVexflow;
     }
     // 음표 간격 배율 (작품 설정). 마디 폭이 이 비율로 줄거나 늘어난다.
@@ -101,6 +78,41 @@ function osmdDiatonic(gn: Any): number {
 }
 const modelDiatonic = (p: { step: string; octave: number }) => STEP_INDEX[p.step]! + 7 * p.octave;
 
+/**
+ * 편집 화면과 인쇄(PDF·PNG)가 같은 설정으로 그리도록 OSMD 인스턴스를 만든다.
+ * pageFormat "Endless"는 편집 화면(끝없는 한 페이지), "A4_P"·"Letter_P"는 인쇄용 페이지.
+ */
+export async function createOsmd(container: HTMLElement, pageFormat: string): Promise<Any> {
+  const { OpenSheetMusicDisplay } = await import("opensheetmusicdisplay");
+  const print = pageFormat !== "Endless";
+  const osmd = new OpenSheetMusicDisplay(container, {
+    backend: "svg",
+    autoResize: false,
+    pageFormat,
+    pageBackgroundColor: print ? "#FFFFFF" : undefined,
+    // 인쇄본에는 제목·작곡가를 넣는다. 편집 화면에는 제목 입력란이 따로 있다.
+    drawTitle: print,
+    drawSubtitle: false,
+    drawComposer: print,
+    drawLyricist: false,
+    drawCredits: false,
+    drawPartNames: true,
+    drawPartAbbreviations: true,
+    drawMeasureNumbers: true,
+    // OSMD 기본값은 2마디마다 마디 번호를 작게 찍는다. 이것이 붙임줄·잇단음표 숫자처럼 보여 혼동을 준다.
+    // 일반 사보 관행대로 각 줄(시스템) 첫 마디에만 번호를 붙인다.
+    drawMeasureNumbersOnlyAtSystemStart: true,
+    autoBeam: false,
+    // 사용자가 지정한 줄바꿈(MusicXML <print new-system="yes">)을 따른다 (M3-c).
+    newSystemFromXML: true,
+    followCursor: false,
+  });
+  // 빈 마디 여러 개를 하나의 "여러 마디 쉼표"로 합치지 않는다: 편집기에서는 마디마다 눌러 선택할 수 있어야 한다.
+  osmd.EngravingRules.RenderMultipleRestMeasures = false;
+  osmd.EngravingRules.AutoGenerateMultipleRestMeasuresFromRestMeasures = false;
+  return osmd;
+}
+
 function squeezeFactor(osmd: Any): number {
   let worst = 1;
   for (const row of osmd.GraphicSheet.MeasureList as Any[][])
@@ -113,7 +125,7 @@ function squeezeFactor(osmd: Any): number {
   return worst;
 }
 
-function buildLayout(osmd: Any, project: Project, container: HTMLElement): ScoreLayout {
+export function buildLayout(osmd: Any, project: Project, container: HTMLElement): ScoreLayout {
   const tl = buildTimeline(project);
   const staves = project.parts.flatMap((p) => p.staves);
   // (마디, 오선, 시간) → 이벤트

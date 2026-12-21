@@ -21,7 +21,9 @@ import {
   type Step,
 } from "@composer-ai/score-model";
 import { useEffect, useState } from "react";
+import { zipSync } from "fflate";
 import { download, safeFileName } from "../download";
+import { type Paper, pagesToPdf, pageToPng, parsePageRange, renderPages } from "../render/print";
 import { MARK_LABEL, type Store, useStore } from "../store";
 import { Piano } from "./Piano";
 import { ScoreView } from "./ScoreView";
@@ -97,6 +99,42 @@ export function Editor({ store, onHome }: { store: Store; onHome: () => void }) 
       store.info("파일을 만들었습니다. 브라우저의 다운로드 목록을 확인하세요.");
     } catch (e) {
       store.error(`내보내기 실패: ${(e as Error).message}`);
+    }
+  };
+
+  const [paper, setPaper] = useState<Paper>("A4");
+  const [pageText, setPageText] = useState("");
+  const [printing, setPrinting] = useState(false);
+  const exportPrint = async (kind: "pdf" | "png") => {
+    const name = safeFileName(p.title);
+    setPrinting(true);
+    store.info(kind === "pdf" ? "PDF를 만드는 중입니다…" : "PNG를 만드는 중입니다…");
+    let pages: Awaited<ReturnType<typeof renderPages>> | null = null;
+    try {
+      pages = await renderPages(p, paper);
+      const count = pages.svgs.length;
+      const pick = parsePageRange(pageText, count);
+      if (!pick) {
+        store.error(`페이지는 1~${count} 안에서 "1", "2-3", "1,3" 처럼 적으세요. 비우면 전체입니다.`);
+        return;
+      }
+      if (kind === "pdf") {
+        const all = pages.svgs;
+        pages.svgs = pick.map((i) => all[i - 1]!);
+        download(`${name}.pdf`, await pagesToPdf(pages), "application/pdf");
+      } else if (pick.length === 1) {
+        download(`${name}${count > 1 ? `-${pick[0]}` : ""}.png`, await pageToPng(pages.svgs[pick[0]! - 1]!, paper), "image/png");
+      } else {
+        const files: Record<string, Uint8Array> = {};
+        for (const i of pick) files[`${name}-${String(i).padStart(2, "0")}.png`] = await pageToPng(pages.svgs[i - 1]!, paper);
+        download(`${name}-png.zip`, zipSync(files, { level: 0 }), "application/zip");
+      }
+      store.info(`${kind.toUpperCase()} 파일을 만들었습니다 (${paper}, 전체 ${count}쪽 중 ${pick.length}쪽). 브라우저의 다운로드 목록을 확인하세요.`);
+    } catch (e) {
+      store.error(`내보내기 실패: ${(e as Error).message}`);
+    } finally {
+      pages?.dispose();
+      setPrinting(false);
     }
   };
 
@@ -214,6 +252,20 @@ export function Editor({ store, onHome }: { store: Store; onHome: () => void }) 
           <button onClick={() => exportFile("musicxml")}>MusicXML</button>
           <button onClick={() => exportFile("mxl")}>MusicXML 압축(.mxl)</button>
           <button onClick={() => exportFile("midi")}>MIDI</button>
+          <span className="sep" aria-hidden="true">|</span>
+          <label>
+            용지{" "}
+            <select aria-label="용지" value={paper} onChange={(e) => setPaper(e.target.value as Paper)}>
+              <option value="A4">A4 세로</option>
+              <option value="Letter">Letter 세로</option>
+            </select>
+          </label>
+          <label>
+            페이지{" "}
+            <input aria-label="페이지" className="page-range" placeholder="전체" value={pageText} onChange={(e) => setPageText(e.target.value)} />
+          </label>
+          <button disabled={printing} onClick={() => void exportPrint("pdf")}>PDF</button>
+          <button disabled={printing} onClick={() => void exportPrint("png")}>PNG</button>
         </div>
       )}
 

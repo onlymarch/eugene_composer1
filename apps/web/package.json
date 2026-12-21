@@ -14,9 +14,12 @@
     "@composer-ai/editor": "workspace:*",
     "@composer-ai/io": "workspace:*",
     "@composer-ai/score-model": "workspace:*",
+    "fflate": "0.8.4",
+    "jspdf": "4.2.1",
+    "opensheetmusicdisplay": "3.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "opensheetmusicdisplay": "3.0.0"
+    "svg2pdf.js": "2.9.0"
   },
   "devDependencies": {
     "@types/react": "^19.2.0",

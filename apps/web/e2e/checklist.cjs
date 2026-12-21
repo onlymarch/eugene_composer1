@@ -1011,6 +1011,68 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
       ]);
     }
 
+    // ── 22. (M4) PDF·PNG 내보내기: 인쇄용 페이지(A4·Letter), 한글 제목, 페이지 고르기 ──
+    {
+      const { unzipSync } = require(require.resolve("fflate", { paths: [path.join(root, "packages/io")] }));
+      const p = await ctx.newPage();
+      p.on("pageerror", (e) => errors.push(e.message));
+      await p.setViewportSize({ width: 1280, height: 900 });
+      await p.goto(URL);
+      await p.locator('input[type="file"]').setInputFiles(path.join(root, "docs/test-scores", "ensemble.cai.json"));
+      await rendered(p);
+      await p.getByLabel("작품 제목").fill("봄의 노래 합주");
+      await p.getByLabel("작품 제목").press("Enter");
+      await rendered(p);
+      await p.getByRole("button", { name: "파일" }).click();
+      const save = async (button, name) => {
+        const [d] = await Promise.all([p.waitForEvent("download", { timeout: 60000 }), p.getByRole("button", { name: button, exact: true }).click()]);
+        const f = path.join(outDir, "exports", name);
+        await d.saveAs(f);
+        await p.getByRole("button", { name: button, exact: true }).waitFor({ state: "visible" });
+        await p.waitForFunction(() => !document.querySelector(".panel button[disabled]"));
+        return fs.readFileSync(f);
+      };
+      const pdfInfo = (buf) => {
+        const t = buf.toString("latin1");
+        return {
+          head: t.slice(0, 5),
+          pages: (t.match(/\/Type \/Page\b(?!s)/g) ?? []).length,
+          media: /\/MediaBox \[([^\]]+)\]/.exec(t)?.[1].trim().split(/\s+/).map(Number) ?? [],
+          kr: t.includes("ComposerSansKR"),
+          fontFile: t.includes("/FontFile2"),
+        };
+      };
+      const pngSize = (buf) => ({ sig: buf.subarray(1, 4).toString("latin1"), w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) });
+      const t0 = Date.now();
+      const a4 = pdfInfo(await save("PDF", "e2e-print-a4.pdf"));
+      const pdfMs = Date.now() - t0;
+      const zip = unzipSync(new Uint8Array(await save("PNG", "e2e-print-pages.zip")));
+      const zipNames = Object.keys(zip).sort();
+      const zipSizes = zipNames.map((n) => pngSize(Buffer.from(zip[n])));
+      await p.getByLabel("페이지").fill("2");
+      const one = pdfInfo(await save("PDF", "e2e-print-page2.pdf"));
+      const png2 = pngSize(await save("PNG", "e2e-print-page2.png"));
+      await p.getByLabel("페이지").fill("9");
+      await p.getByRole("button", { name: "PDF", exact: true }).click();
+      await p.waitForFunction(() => document.querySelector("[data-testid=message]")?.textContent?.includes("페이지는"));
+      const badRange = await p.getByTestId("message").innerText();
+      await p.getByLabel("페이지").fill("");
+      await p.getByLabel("용지").selectOption("Letter");
+      const letter = pdfInfo(await save("PDF", "e2e-print-letter.pdf"));
+      const leftovers = await S(p, () => document.querySelectorAll("body > div[aria-hidden=true]").length);
+      await p.close();
+      const near = (a, b) => Math.abs(a - b) < 0.5;
+      record(22, "(M4) PDF·PNG 내보내기", [
+        check(`A4 PDF: ${a4.pages}쪽, 용지 ${a4.media.slice(2).map(Math.round).join("×")}pt, ${pdfMs}ms`, a4.head === "%PDF-" && a4.pages === 2 && near(a4.media[2], 595.28) && near(a4.media[3], 841.89)),
+        check("한글 글꼴을 넣음(제목 '봄의 노래 합주')", a4.kr && a4.fontFile),
+        check(`여러 쪽 PNG는 zip (${zipNames.join(", ")})`, zipNames.length === 2 && zipSizes.every((z) => z.sig === "PNG" && z.w === 1654 && z.h === 2339), JSON.stringify(zipSizes)),
+        check(`페이지 "2": PDF ${one.pages}쪽, PNG ${png2.w}×${png2.h}`, one.pages === 1 && png2.sig === "PNG" && png2.w === 1654),
+        check("없는 페이지는 안내 메시지", badRange.includes("1~2")),
+        check(`Letter PDF: 용지 ${letter.media.slice(2).map(Math.round).join("×")}pt`, letter.pages >= 1 && near(letter.media[2], 612) && near(letter.media[3], 792)),
+        check(`임시 그리기 상자 정리 (${leftovers}개 남음)`, leftovers === 0),
+      ]);
+    }
+
     // 재생 강조 스크린숏 (참고용)
     await key(page2, " ");
     await page2.waitForTimeout(900);

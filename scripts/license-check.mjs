@@ -38,6 +38,14 @@ const BUNDLED = [
     note: "opensheetmusicdisplay 파일 안에 포함됨. 악보 기호는 VexFlow에 들어 있는 Gonville 글꼴 윤곽 데이터.",
     licenseFiles: ["docs/licenses/vexflow-1.2.93-LICENSE.txt"],
   },
+  {
+    name: "Noto Sans KR (부분 글꼴 Composer Sans KR)",
+    version: "google/fonts main 2026-12-21",
+    license: "OFL-1.1",
+    homepage: "https://github.com/google/fonts/tree/main/ofl/notosanskr",
+    note: "PDF 내보내기용. 굵기 400 고정, 라틴·한글 음절·자모만 남긴 수정본이라 이름을 바꿨다. 파일 apps/web/public/fonts/",
+    licenseFiles: ["apps/web/public/fonts/ComposerSansKR-OFL.txt"],
+  },
 ];
 
 /** SPDX 식 판정: "A OR B"는 하나라도 허용이면 통과, "A AND B"는 모두 허용이어야 통과. */

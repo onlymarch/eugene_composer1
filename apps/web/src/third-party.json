@@ -2,10 +2,34 @@
   "generatedBy": "scripts/license-check.mjs",
   "packages": [
     {
+      "name": "@babel/runtime",
+      "version": "7.29.20",
+      "license": "MIT",
+      "homepage": "https://babel.dev/docs/en/next/babel-runtime"
+    },
+    {
       "name": "@tonejs/midi",
       "version": "2.0.28",
       "license": "MIT",
       "homepage": "https://tonejs.github.com/Midi/"
+    },
+    {
+      "name": "@types/pako",
+      "version": "2.0.4",
+      "license": "MIT",
+      "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/pako"
+    },
+    {
+      "name": "@types/raf",
+      "version": "3.4.3",
+      "license": "MIT",
+      "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/raf"
+    },
+    {
+      "name": "@types/trusted-types",
+      "version": "2.0.7",
+      "license": "MIT",
+      "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/trusted-types"
     },
     {
       "name": "@types/vexflow",
@@ -20,16 +44,71 @@
       "homepage": "https://github.com/blakeembrey/array-flatten"
     },
     {
+      "name": "base64-arraybuffer",
+      "version": "1.0.2",
+      "license": "MIT",
+      "homepage": "https://github.com/niklasvh/base64-arraybuffer"
+    },
+    {
+      "name": "canvg",
+      "version": "3.0.11",
+      "license": "MIT",
+      "homepage": "https://github.com/canvg/canvg#readme"
+    },
+    {
+      "name": "core-js",
+      "version": "3.52.0",
+      "license": "MIT",
+      "homepage": "https://core-js.io"
+    },
+    {
       "name": "core-util-is",
       "version": "1.0.3",
       "license": "MIT",
       "homepage": "https://github.com/isaacs/core-util-is#readme"
     },
     {
+      "name": "css-line-break",
+      "version": "2.1.0",
+      "license": "MIT",
+      "homepage": "https://github.com/niklasvh/css-line-break#readme"
+    },
+    {
+      "name": "cssesc",
+      "version": "3.0.0",
+      "license": "MIT",
+      "homepage": "https://mths.be/cssesc"
+    },
+    {
+      "name": "dompurify",
+      "version": "3.5.2",
+      "license": "(MPL-2.0 OR Apache-2.0)",
+      "homepage": "https://github.com/cure53/DOMPurify",
+      "note": "Apache-2.0 조건으로 사용 (선택 가능한 라이선스 중 허용형 선택)"
+    },
+    {
+      "name": "fast-png",
+      "version": "6.4.0",
+      "license": "MIT",
+      "homepage": "https://github.com/image-js/fast-png#readme"
+    },
+    {
       "name": "fflate",
       "version": "0.8.4",
       "license": "MIT",
       "homepage": "https://101arrowz.github.io/fflate"
+    },
+    {
+      "name": "font-family-papandreou",
+      "version": "0.2.0-patch2",
+      "license": "MIT",
+      "homepage": "https://github.com/hanamura/font-family"
+    },
+    {
+      "name": "html2canvas",
+      "version": "1.4.1",
+      "license": "MIT",
+      "homepage": "https://html2canvas.hertzen.com"
     },
     {
       "name": "immediate",
@@ -50,10 +129,22 @@
       "homepage": "https://github.com/isaacs/inherits#readme"
     },
     {
+      "name": "iobuffer",
+      "version": "5.4.0",
+      "license": "MIT",
+      "homepage": "https://github.com/image-js/iobuffer#readme"
+    },
+    {
       "name": "isarray",
       "version": "1.0.0",
       "license": "MIT",
       "homepage": "https://github.com/juliangruber/isarray"
+    },
+    {
+      "name": "jspdf",
+      "version": "4.2.1",
+      "license": "MIT",
+      "homepage": "https://github.com/parallax/jsPDF"
     },
     {
       "name": "jszip",
@@ -75,6 +166,13 @@
       "homepage": "https://github.com/carter-thaxton/midi-file#readme"
     },
     {
+      "name": "Noto Sans KR (부분 글꼴 Composer Sans KR)",
+      "version": "google/fonts main 2026-12-21",
+      "license": "OFL-1.1",
+      "homepage": "https://github.com/google/fonts/tree/main/ofl/notosanskr",
+      "note": "PDF 내보내기용. 굵기 400 고정, 라틴·한글 음절·자모만 남긴 수정본이라 이름을 바꿨다. 파일 apps/web/public/fonts/"
+    },
+    {
       "name": "opensheetmusicdisplay",
       "version": "3.0.0",
       "license": "BSD-3-Clause",
@@ -84,13 +182,31 @@
       "name": "pako",
       "version": "1.0.11",
       "license": "(MIT AND Zlib)",
-      "homepage": "https://github.com/nodeca/pako"
+      "homepage": "https://github.com/nodeca/pako#readme"
+    },
+    {
+      "name": "pako",
+      "version": "2.2.0",
+      "license": "(MIT AND Zlib)",
+      "homepage": "https://github.com/nodeca/pako#readme"
+    },
+    {
+      "name": "performance-now",
+      "version": "2.1.0",
+      "license": "MIT",
+      "homepage": "https://github.com/braveg1rl/performance-now"
     },
     {
       "name": "process-nextick-args",
       "version": "2.0.1",
       "license": "MIT",
       "homepage": "https://github.com/calvinmetcalf/process-nextick-args"
+    },
+    {
+      "name": "raf",
+      "version": "3.4.1",
+      "license": "MIT",
+      "homepage": "https://github.com/chrisdickinson/raf#readme"
     },
     {
       "name": "react",
@@ -111,6 +227,18 @@
       "homepage": "https://github.com/nodejs/readable-stream#readme"
     },
     {
+      "name": "regenerator-runtime",
+      "version": "0.13.11",
+      "license": "MIT",
+      "homepage": "https://github.com/facebook/regenerator/tree/main#readme"
+    },
+    {
+      "name": "rgbcolor",
+      "version": "1.0.1",
+      "license": "MIT",
+      "homepage": "https://github.com/yetzt/node-rgbcolor#readme"
+    },
+    {
       "name": "safe-buffer",
       "version": "5.1.2",
       "license": "MIT",
@@ -129,10 +257,46 @@
       "homepage": "https://github.com/YuzuJS/setImmediate#readme"
     },
     {
+      "name": "specificity",
+      "version": "0.4.1",
+      "license": "MIT",
+      "homepage": "https://github.com/keeganstreet/specificity"
+    },
+    {
+      "name": "stackblur-canvas",
+      "version": "2.7.0",
+      "license": "MIT",
+      "homepage": "http://www.quasimondo.com/StackBlurForCanvas/StackBlurDemo.html"
+    },
+    {
       "name": "string_decoder",
       "version": "1.1.1",
       "license": "MIT",
       "homepage": "https://github.com/nodejs/string_decoder"
+    },
+    {
+      "name": "svg-pathdata",
+      "version": "6.0.3",
+      "license": "MIT",
+      "homepage": "https://github.com/nfroidure/svg-pathdata#readme"
+    },
+    {
+      "name": "svg2pdf.js",
+      "version": "2.9.0",
+      "license": "MIT",
+      "homepage": "https://github.com/yWorks/svg2pdf.js#readme"
+    },
+    {
+      "name": "svgpath",
+      "version": "2.7.3",
+      "license": "MIT",
+      "homepage": "https://github.com/fontello/svgpath#readme"
+    },
+    {
+      "name": "text-segmentation",
+      "version": "1.0.3",
+      "license": "MIT",
+      "homepage": "https://github.com/niklasvh/text-segmentation"
     },
     {
       "name": "typescript-collections",
@@ -145,6 +309,12 @@
       "version": "1.0.2",
       "license": "MIT",
       "homepage": "https://github.com/TooTallNate/util-deprecate"
+    },
+    {
+      "name": "utrie",
+      "version": "1.0.2",
+      "license": "MIT",
+      "homepage": "https://github.com/niklasvh/utrie"
     },
     {
       "name": "vexflow",
