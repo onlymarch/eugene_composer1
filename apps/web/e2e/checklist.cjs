@@ -1073,6 +1073,126 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
       ]);
     }
 
+    // ── 23. (M4) 작품 관리: 폴더·태그·검색·휴지통·버전 기록·전체 백업과 복원 ──
+    {
+      const { unzipSync, strFromU8 } = require(require.resolve("fflate", { paths: [path.join(root, "packages/io")] }));
+      const c = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true }); // 빈 저장소
+      const p = await c.newPage();
+      p.on("pageerror", (e) => errors.push(e.message));
+      const answers = [];
+      const dialogs = [];
+      p.on("dialog", (d) => {
+        dialogs.push(d.message());
+        void d.accept(d.type() === "prompt" ? (answers.shift() ?? "") : undefined);
+      });
+      const titles = async () => (await p.locator("[data-testid=project-list] li").evaluateAll((ls) => ls.map((l) => l.dataset.title))).sort();
+      const row = (title) => p.locator(`[data-testid=project-list] li[data-title="${title}"]`);
+      const home = async () => {
+        await p.goto(URL);
+        await p.getByLabel("보기").waitFor();
+      };
+      // 작품 두 개 가져오기
+      for (const f of ["piano8", "chamber"]) {
+        await p.goto(URL);
+        await p.locator('input[type="file"]').setInputFiles(path.join(root, "docs/test-scores", `${f}.cai.json`));
+        await rendered(p);
+      }
+      await home();
+      const all = await titles();
+      const [piano, chamber] = [all.find((t) => t.includes("Piano")), all.find((t) => t.includes("Chamber"))];
+      // 폴더·태그
+      answers.push("학교 숙제");
+      await row(piano).getByRole("button", { name: "폴더" }).click();
+      await p.waitForTimeout(200);
+      answers.push("#피아노, 연습 , 피아노");
+      await row(piano).getByRole("button", { name: "태그" }).click();
+      await p.waitForTimeout(200);
+      const rowText = await row(piano).innerText();
+      await p.getByLabel("보기").selectOption("f:학교 숙제");
+      const inFolder = await titles();
+      await p.getByLabel("보기").selectOption("all");
+      await p.locator(".tag-bar").getByRole("button", { name: /#피아노/ }).click();
+      const byTag = await titles();
+      await p.getByLabel("작품 검색").fill("숙제");
+      const bySearch = await titles();
+      await p.getByLabel("작품 검색").fill("");
+      // 휴지통: 삭제 → 목록에서 빠짐 → 휴지통에 있음 → 되살리기
+      await row(chamber).getByRole("button", { name: "삭제" }).click();
+      await p.getByTestId("home-notice").waitFor();
+      const afterTrash = await titles();
+      await p.getByLabel("보기").selectOption("trash");
+      const inTrash = await titles();
+      await row(chamber).getByRole("button", { name: "되살리기" }).click();
+      await p.getByText("휴지통이 비어 있습니다.").waitFor();
+      await p.getByLabel("보기").selectOption("all");
+      const restoredFromTrash = (await titles()).length;
+
+      // 버전 기록: 열 때 자동 기록 → 저장 지점 → 제목 바꾸기 → 저장 지점으로 되돌리기
+      await row(piano).locator("button.open").click();
+      await rendered(p);
+      await p.getByRole("button", { name: "버전", exact: true }).click();
+      await p.getByTestId("versions").locator("li").first().waitFor();
+      const autoOnOpen = await p.getByTestId("versions").locator("li[data-kind=auto]").count();
+      await p.getByLabel("버전 이름").fill("첫 버전");
+      await p.getByRole("button", { name: "지금 버전 저장" }).click();
+      await p.getByTestId("versions").locator("li[data-kind=manual]").waitFor();
+      await p.getByLabel("작품 제목").fill("바뀐 제목");
+      await p.getByLabel("작품 제목").press("Enter");
+      await rendered(p);
+      await p.getByTestId("versions").locator("li[data-kind=manual]").getByRole("button", { name: "이 버전으로 되돌리기" }).click();
+      await p.waitForFunction(() => { const i = document.querySelector('[aria-label="작품 제목"]'); return !!i && i.value !== "바뀐 제목"; }, null, { timeout: 20000 });
+      await rendered(p);
+      const titleAfter = await p.getByLabel("작품 제목").inputValue();
+      const undoDisabled = await p.getByTitle("되돌리기 (Ctrl+Z)").isDisabled();
+      await p.getByRole("button", { name: "버전", exact: true }).click();
+      await p.getByTestId("versions").locator("li[data-kind=before-restore]").waitFor();
+      const kinds = await p.getByTestId("versions").locator("li").evaluateAll((ls) => ls.map((l) => l.dataset.kind));
+      await shot(p, "23-versions.png");
+
+      // 전체 백업
+      await home();
+      const [d] = await Promise.all([p.waitForEvent("download"), p.getByRole("button", { name: "전체 백업" }).click()]);
+      const zipPath = path.join(outDir, "exports", "e2e-backup.zip");
+      await d.saveAs(zipPath);
+      const z = unzipSync(new Uint8Array(fs.readFileSync(zipPath)));
+      const manifest = JSON.parse(strFromU8(z["manifest.json"]));
+      const pm = manifest.projects.find((x) => x.title === piano);
+      await c.close();
+
+      // 다른 브라우저(빈 저장소)에 복원 → 두 번째 복원은 모두 건너뜀
+      const c2 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      const p2 = await c2.newPage();
+      p2.on("pageerror", (e) => errors.push(e.message));
+      p2.on("dialog", (dd) => void dd.accept());
+      await p2.goto(URL);
+      await p2.locator('input[type="file"]').setInputFiles(zipPath);
+      await p2.getByTestId("home-notice").waitFor();
+      const first = await p2.getByTestId("home-notice").innerText();
+      const restoredTitles = (await p2.locator("[data-testid=project-list] li").evaluateAll((ls) => ls.map((l) => l.dataset.title))).sort();
+      const folderShown = await p2.locator(`[data-testid=project-list] li[data-title="${piano}"]`).innerText();
+      await p2.locator('input[type="file"]').setInputFiles(zipPath);
+      await p2.waitForFunction(() => document.querySelector("[data-testid=home-notice]")?.textContent?.includes("건너뜀 2개"), null, { timeout: 10000 }).catch(() => undefined);
+      const second = await p2.getByTestId("home-notice").innerText();
+      await p2.locator(`[data-testid=project-list] li[data-title="${piano}"] button.open`).click();
+      await rendered(p2);
+      await p2.getByRole("button", { name: "버전", exact: true }).click();
+      await p2.getByTestId("versions").locator("li").first().waitFor();
+      const versionsAfterRestore = await p2.getByTestId("versions").locator("li").count();
+      await c2.close();
+
+      record(23, "(M4) 작품 관리: 폴더·태그·휴지통·버전·전체 백업", [
+        check(`폴더·태그 표시 (${rowText.replace(/\s+/g, " ").slice(0, 60)})`, rowText.includes("학교 숙제") && rowText.includes("#피아노 #연습") && !rowText.includes("#피아노 #연습 #피아노")),
+        check(`폴더 보기 ${inFolder.length}개, 태그 ${byTag.length}개, 검색 '숙제' ${bySearch.length}개`, [inFolder, byTag, bySearch].every((x) => x.length === 1 && x[0] === piano)),
+        check("삭제하면 휴지통으로, 되살리기", !afterTrash.includes(chamber) && inTrash.length === 1 && inTrash[0] === chamber && restoredFromTrash === 2),
+        check(`버전: 열 때 자동 ${autoOnOpen}개, 되돌린 제목 '${titleAfter}', 실행 취소 비움 ${undoDisabled}`, autoOnOpen === 1 && titleAfter === piano && undoDisabled),
+        check(`버전 종류 [${kinds.join(", ")}]`, kinds.slice(0, 2).includes("before-restore") && kinds.includes("manual") && kinds.includes("auto")),
+        check(`전체 백업: 작품 ${manifest.projects.length}개, 버전 ${manifest.versions.length}개, 폴더·태그 보존`, manifest.projects.length === 2 && manifest.versions.length >= 3 && pm?.folder === "학교 숙제" && JSON.stringify(pm?.tags) === JSON.stringify(["피아노", "연습"]) && !!z[pm.file]),
+        check(`빈 브라우저에 복원 (${first})`, first.includes("새로 추가 2개") && JSON.stringify(restoredTitles) === JSON.stringify([...all]) && folderShown.includes("학교 숙제")),
+        check(`같은 백업 다시 복원은 덮어쓰지 않음 (${second})`, second.includes("건너뜀 2개") && second.includes("새로 추가 0개")),
+        check(`복원한 작품의 버전 기록 ${versionsAfterRestore}개`, versionsAfterRestore === manifest.versions.filter((v) => v.projectId === pm.id).length),
+      ]);
+    }
+
     // 재생 강조 스크린숏 (참고용)
     await key(page2, " ");
     await page2.waitForTimeout(900);

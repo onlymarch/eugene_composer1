@@ -31,7 +31,7 @@ import {
   type Part,
 } from "@composer-ai/score-model";
 import { useSyncExternalStore } from "react";
-import { saveProject } from "./storage";
+import { maybeAutoVersion, saveProject } from "./storage";
 
 /** 음표 기호의 한국어 이름 (버튼·되돌리기 목록 표시). */
 export const MARK_LABEL: Record<EventMark, string> = {
@@ -203,6 +203,8 @@ class Store {
     try {
       await saveProject(p);
       this.lastSavedRevision = p.revision;
+      // 버전 기록: 마지막 기록 뒤 10분이 지났고 내용이 바뀌었으면 자동으로 남긴다. 실패해도 저장은 성공으로 둔다.
+      void maybeAutoVersion(p).catch(() => undefined);
       // 저장 중에 더 편집했으면 '저장 안 됨'으로 남긴다.
       this.set({ save: this.project === p ? "saved" : "unsaved" });
       if (this.project !== p) this.scheduleSave();

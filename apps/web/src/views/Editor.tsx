@@ -22,6 +22,7 @@ import {
 } from "@composer-ai/score-model";
 import { useEffect, useState } from "react";
 import { zipSync } from "fflate";
+import { VersionsPanel } from "./Versions";
 import { download, safeFileName } from "../download";
 import { type Paper, pagesToPdf, pageToPng, parsePageRange, renderPages } from "../render/print";
 import { MARK_LABEL, type Store, useStore } from "../store";
@@ -67,11 +68,11 @@ const CLEF_OPTIONS: { key: keyof typeof CLEFS; label: string }[] = [
 
 const SAVE_LABEL = { saved: "저장됨", saving: "저장 중…", failed: "저장 실패", unsaved: "저장 대기" } as const;
 
-export function Editor({ store, onHome }: { store: Store; onHome: () => void }) {
+export function Editor({ store, onHome, onReopen, onOpenProject }: { store: Store; onHome: () => void; onReopen: () => void; onOpenProject: (id: string) => void }) {
   const s = useStore(store, (x) => x);
   const hideRests = (() => { const c = s.cursor; return !!(c && ed.locateVoice(s.editor.project, c.voiceId)?.voice.hideRests); })();
   const p = s.editor.project;
-  const [panel, setPanel] = useState<"none" | "score" | "parts" | "file" | "marks">("none");
+  const [panel, setPanel] = useState<"none" | "score" | "parts" | "file" | "marks" | "versions">("none");
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => handleKey(store, e);
@@ -161,6 +162,7 @@ export function Editor({ store, onHome }: { store: Store; onHome: () => void }) 
         <button onClick={() => store.undo()} disabled={!canUndo(s.editor)} title="되돌리기 (Ctrl+Z)">↶</button>
         <button onClick={() => store.redo()} disabled={!canRedo(s.editor)} title="다시 실행 (Ctrl+Y)">↷</button>
         <button className={s.playing ? "on" : ""} onClick={() => void store.togglePlay()} title="재생/정지 (Space)">{s.playing ? "■ 정지" : "▶ 재생"}</button>
+        <button className={panel === "versions" ? "on" : ""} onClick={() => setPanel(panel === "versions" ? "none" : "versions")}>버전</button>
         <button onClick={() => setPanel(panel === "file" ? "none" : "file")}>파일</button>
       </header>
 
@@ -268,6 +270,8 @@ export function Editor({ store, onHome }: { store: Store; onHome: () => void }) 
           <button disabled={printing} onClick={() => void exportPrint("png")}>PNG</button>
         </div>
       )}
+
+      {panel === "versions" && <VersionsPanel store={store} onReopen={onReopen} onOpenCopy={onOpenProject} />}
 
       {s.message && (
         <div className={`banner ${s.message.kind}`} role={s.message.kind === "error" ? "alert" : "status"} data-testid="message">

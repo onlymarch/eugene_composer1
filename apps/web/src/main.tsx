@@ -1,6 +1,6 @@
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { loadProject } from "./storage";
+import { loadProject, maybeAutoVersion } from "./storage";
 import { openStore, type Store } from "./store";
 import "./styles.css";
 import { Editor } from "./views/Editor";
@@ -21,19 +21,24 @@ function useHash() {
 function EditorRoute({ id, go }: { id: string; go: (h: string) => void }) {
   const [store, setStore] = useState<Store | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** 버전 되돌리기 뒤 저장소에서 작품을 다시 연다. */
+  const [generation, setGeneration] = useState(0);
   useEffect(() => {
     let alive = true;
+    setStore(null);
     loadProject(id)
-      .then((p) => {
+      .then(async (p) => {
         if (!alive) return;
-        if (!p) setError("작품을 찾을 수 없습니다.");
-        else setStore(openStore(p));
+        if (!p) return setError("작품을 찾을 수 없습니다.");
+        // 연 시점의 상태를 버전 기록에 남긴다 (마지막 기록과 내용이 같으면 남기지 않는다).
+        await maybeAutoVersion(p, { onOpen: true }).catch(() => undefined);
+        if (alive) setStore(openStore(p));
       })
       .catch((e: Error) => alive && setError(`작품을 열 수 없습니다: ${e.message}`));
     return () => {
       alive = false;
     };
-  }, [id]);
+  }, [id, generation]);
   if (error)
     return (
       <div className="home">
@@ -42,7 +47,7 @@ function EditorRoute({ id, go }: { id: string; go: (h: string) => void }) {
       </div>
     );
   if (!store) return <div className="loading">작품을 여는 중…</div>;
-  return <Editor store={store} onHome={() => go("#/")} />;
+  return <Editor key={generation} store={store} onHome={() => go("#/")} onReopen={() => setGeneration((g) => g + 1)} onOpenProject={(pid) => go(`#/edit/${encodeURIComponent(pid)}`)} />;
 }
 
 function App() {

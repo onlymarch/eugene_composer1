@@ -109,3 +109,26 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
 /* 인쇄용 출력 (M4) */
 .panel .sep { color: #bbb; margin: 0 4px; }
 .panel .page-range { width: 5.5em; }
+
+/* 버전 기록 (M4) */
+.panel.versions { flex-direction: column; align-items: stretch; }
+.versions-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.versions-head input { min-width: 16em; }
+.version-list { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow: auto; }
+.version-list li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 4px 0; border-top: 1px solid var(--line); }
+.version-list .when { min-width: 12em; font-variant-numeric: tabular-nums; }
+.version-list .kind { font-size: 12px; padding: 1px 6px; border-radius: 8px; background: #e8e4da; }
+.version-list .kind.manual { background: #d9ecd9; }
+.version-list .kind.before-restore { background: #f4e0c8; }
+.version-list .label { flex: 1; }
+.version-list .rev { color: #888; font-size: 12px; }
+
+/* 작품 관리 (M4) */
+.library-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.library-bar .search { flex: 1; min-width: 14em; margin: 0; }
+.tag-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.tag { border-radius: 12px; padding: 2px 10px; font-size: 13px; }
+.tag.on { background: #2f5d50; color: #fff; }
+.tag small { opacity: 0.7; }
+.row-tags { color: #2f5d50; font-size: 12px; }
+.project-list .open.trashed { color: #777; cursor: default; }
