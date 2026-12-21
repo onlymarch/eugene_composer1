@@ -124,7 +124,11 @@ export interface Instrument {
   range?: { lowest: number; highest: number };
   /** 재생용 General MIDI 프로그램 번호 (0~127). 음원 엔진이 정해지면 대체될 수 있다. */
   midiProgram: number;
+  /** 악기 계열. 총보에서 같은 계열이 이어지면 꺾쇠(bracket)로 묶는다. */
+  family?: InstrumentFamily;
 }
+
+export type InstrumentFamily = "woodwind" | "brass" | "percussion" | "keyboard" | "plucked" | "voice" | "strings";
 
 export interface Part {
   id: Id;

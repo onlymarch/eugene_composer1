@@ -92,3 +92,9 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
 .marks-panel .group { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .marks-panel .glabel { font-weight: 600; min-width: 6.5em; color: #4a4a4a; }
 .marks-panel .glyph { display: inline-block; min-width: 1.1em; font-weight: 700; text-align: center; }
+
+/* 악기 패널 (M3-c) */
+.parts-panel { flex-direction: column; align-items: stretch; }
+.parts-panel .part-list { margin: 0; padding-left: 1.6em; display: flex; flex-direction: column; gap: 3px; }
+.parts-panel .part-list li { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.toolbar button[aria-pressed="true"] { background: #e8eef9; }

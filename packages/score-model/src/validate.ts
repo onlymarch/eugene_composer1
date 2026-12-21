@@ -127,6 +127,7 @@ export function validateProject(p: Project): Issue[] {
   // 3) 파트·오선·성부
   for (const part of p.parts) {
     if (part.staves.length === 0) err("part-without-staff", `${part.name}에 오선이 없습니다.`, part.id);
+    if (!part.name.trim()) warn("empty-part-name", "파트 이름이 비어 있습니다.", part.id);
     for (const st of part.staves) {
       const hasInitialClef = st.clefs.some(
         (c) => c.position.measureId === firstId && isZero(c.position.offset),

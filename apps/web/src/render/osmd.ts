@@ -57,6 +57,8 @@ export class OsmdRenderer {
         // 일반 사보 관행대로 각 줄(시스템) 첫 마디에만 번호를 붙인다.
         drawMeasureNumbersOnlyAtSystemStart: true,
         autoBeam: false,
+        // 사용자가 지정한 줄바꿈(MusicXML <print new-system="yes">)을 따른다 (M3-c).
+        newSystemFromXML: true,
         followCursor: false,
       });
       // 빈 마디 여러 개를 하나의 "여러 마디 쉼표"로 합치지 않는다: 편집기에서는 마디마다 눌러 선택할 수 있어야 한다.

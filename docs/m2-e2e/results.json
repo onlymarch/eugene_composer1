@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-21T00:52:33.180Z",
+  "date": "2026-12-21T01:00:22.751Z",
   "browser": "chromium (Playwright 1.63.0), 1280×900",
   "pageErrors": [],
-  "passed": 16,
-  "total": 16,
+  "passed": 17,
+  "total": 17,
   "results": [
     {
       "id": 1,
@@ -228,7 +228,7 @@
         {
           "name": "모든 음의 음높이·시작·길이가 악보 계산값과 일치(오차 < 2ms)",
           "ok": true,
-          "detail": "[{\"midi\":72,\"start\":0,\"dur\":0.5999999999999996},{\"midi\":75,\"start\":0.5999999999999999,\"dur\":0.29999999999999966},{\"midi\":76,\"start\":1.8,\"dur\":0.5999999999999999}] vs [{\"midi\":72,\"start\":0,\"dur\":0.6},{\"midi\":75,\"start\":0.6,\"dur\":0.3},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.6}]"
+          "detail": "[{\"midi\":72,\"start\":0,\"dur\":0.5999999999999999},{\"midi\":75,\"start\":0.6000000000000001,\"dur\":0.29999999999999966},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.5999999999999999}] vs [{\"midi\":72,\"start\":0,\"dur\":0.6},{\"midi\":75,\"start\":0.6,\"dur\":0.3},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.6}]"
         }
       ]
     },
@@ -270,7 +270,7 @@
         {
           "name": "화음의 위 음표머리 클릭 → 그 음만 선택",
           "ok": true,
-          "detail": "n768791b7bbbb40b vs n768791b7bbbb40b"
+          "detail": "n3346a147b7a4439 vs n3346a147b7a4439"
         }
       ]
     },
@@ -430,12 +430,12 @@
         {
           "name": "범위 선택 후 S → 성부 1 이음줄 (끝 = 넷째 음 시작 3/8)",
           "ok": true,
-          "detail": "{\"id\":\"nabcdf45f00b5473\",\"kind\":\"slur\",\"voice\":1,\"start\":{\"measureId\":\"n05a7715fdd8940b\",\"offset\":{\"n\":0,\"d\":1}},\"end\":{\"measureId\":\"n05a7715fdd8940b\",\"offset\":{\"n\":3,\"d\":8}}}"
+          "detail": "{\"id\":\"n079ae89dc66e4f9\",\"kind\":\"slur\",\"voice\":1,\"start\":{\"measureId\":\"nf900d07d69484d7\",\"offset\":{\"n\":0,\"d\":1}},\"end\":{\"measureId\":\"nf900d07d69484d7\",\"offset\":{\"n\":3,\"d\":8}}}"
         },
         {
           "name": "크레셴도: 선택 시작 ~ 넷째 음 끝(1/2)",
           "ok": true,
-          "detail": "{\"id\":\"nd60319be57fd4d7\",\"kind\":\"hairpin\",\"type\":\"crescendo\",\"start\":{\"measureId\":\"n05a7715fdd8940b\",\"offset\":{\"n\":0,\"d\":1}},\"end\":{\"measureId\":\"n05a7715fdd8940b\",\"offset\":{\"n\":1,\"d\":2}}}"
+          "detail": "{\"id\":\"n65fa91ec50de469\",\"kind\":\"hairpin\",\"type\":\"crescendo\",\"start\":{\"measureId\":\"nf900d07d69484d7\",\"offset\":{\"n\":0,\"d\":1}},\"end\":{\"measureId\":\"nf900d07d69484d7\",\"offset\":{\"n\":1,\"d\":2}}}"
         },
         {
           "name": "스타카토 버튼 → 첫 음 marks=[staccato]",
@@ -445,7 +445,7 @@
         {
           "name": "셈여림 mf → 첫 음 위치",
           "ok": true,
-          "detail": "{\"id\":\"ncb1bc936b1b74df\",\"kind\":\"dynamic\",\"position\":{\"measureId\":\"n05a7715fdd8940b\",\"offset\":{\"n\":0,\"d\":1}},\"value\":\"mf\"}"
+          "detail": "{\"id\":\"n7f6a1717468f4fb\",\"kind\":\"dynamic\",\"position\":{\"measureId\":\"nf900d07d69484d7\",\"offset\":{\"n\":0,\"d\":1}},\"value\":\"mf\"}"
         },
         {
           "name": "패널에 선택 범위 기호 표시",
@@ -481,6 +481,48 @@
           "name": "Redo 4번 → 모두 복구",
           "ok": true,
           "detail": "dynamic,hairpin,slur|true"
+        },
+        {
+          "name": "검증 오류 0건",
+          "ok": true,
+          "detail": "0"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "title": "(M3-c) 편성·파트 순서·이름·실음 보기·줄바꿈",
+      "pass": true,
+      "checks": [
+        {
+          "name": "악기를 고른 순서와 무관하게 총보 순서로 들어간다 (합창 SATB 4파트 포함)",
+          "ok": true,
+          "detail": "Clarinet in B♭,Piano,Soprano,Alto,Tenor,Bass,Violin"
+        },
+        {
+          "name": "파트 이름·약칭 바꾸기",
+          "ok": true,
+          "detail": "Violin I/Vln. I"
+        },
+        {
+          "name": "Piano 아래로 → 순서 바뀜, Undo로 복구",
+          "ok": true,
+          "detail": "Clarinet in B♭,Soprano,Piano,Alto,Tenor,Bass,Violin I | Clarinet in B♭,Piano,Soprano,Alto,Tenor,Bass,Violin I"
+        },
+        {
+          "name": "실음 보기: 클라리넷 음이 한 칸 낮게 그려지고 저장 음은 그대로",
+          "ok": true,
+          "detail": "5.997000071717513 → 4.99700159762203, {\"step\":\"D\",\"alter\":0,\"octave\":5}"
+        },
+        {
+          "name": "실음 보기에서 E 입력 → 저장은 기보음 F♯, 화면은 E 자리",
+          "ok": true,
+          "detail": "{\"step\":\"F\",\"alter\":1,\"octave\":5} pos 6.996998545812994"
+        },
+        {
+          "name": "3마디 줄바꿈 → 3마디가 아래 줄로",
+          "ok": true,
+          "detail": "[345.498291015625,345.498291015625] → [345.49908447265625,1026.4931640625]"
         },
         {
           "name": "검증 오류 0건",

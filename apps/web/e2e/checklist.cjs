@@ -741,6 +741,91 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
       ]);
     }
 
+    // ── 17. (M3-c) 편성: 악기 추가(총보 순서)·합창 SATB·이름 바꾸기·순서 바꾸기, 실음 보기, 줄바꿈 ──
+    {
+      const p = await ctx.newPage();
+      p.on("pageerror", (e) => errors.push(e.message));
+      await p.goto(URL);
+      await p.getByRole("button", { name: "＋ 새 작품" }).click();
+      await p.getByLabel("제목").fill("E2E 편성");
+      await p.getByRole("checkbox", { name: "Piano" }).uncheck();
+      await p.getByRole("button", { name: "만들기" }).click();
+      await p.getByText("아직 악기가 없습니다.").waitFor();
+      await p.getByRole("button", { name: "악기", exact: true }).click();
+      for (const id of ["violin", "clarinet-bb", "choir-satb", "piano"]) {
+        await p.getByLabel("추가할 악기").selectOption(id);
+        await rendered(p);
+      }
+      let mm = await model(p);
+      const names = (proj) => proj.parts.map((x) => x.name).join(",");
+      const order1 = names(mm.project);
+      const groups = (await S(p, () => window.__composer.state.editor.project.parts.length)) && null;
+      void groups;
+      // 이름 바꾸기
+      await p.getByLabel("파트 이름 Violin").fill("Violin I");
+      await p.getByLabel("약칭 Violin").fill("Vln. I");
+      await p.getByLabel("약칭 Violin").press("Enter");
+      await rendered(p);
+      mm = await model(p);
+      const vln = mm.project.parts.find((x) => x.instrument.id === "violin");
+      // 순서: 피아노 아래로 → Undo
+      await p.getByRole("button", { name: "Piano 아래로" }).click();
+      await rendered(p);
+      mm = await model(p);
+      const order2 = names(mm.project);
+      await key(p, "Control+z");
+      await rendered(p);
+      mm = await model(p);
+      const order3 = names(mm.project);
+      // 클라리넷 첫 마디에 음 입력(기보음 보기) → 실음 보기로 바꾸면 화면 높이만 바뀐다
+      await clickMeasureRest(p, 0, 0);
+      await setInput(p, true);
+      await key(p, "d");
+      await setInput(p, false);
+      await rendered(p);
+      mm = await model(p);
+      const cl = mm.project.parts[0];
+      const n1 = cl.staves[0].voices[0].events.find((e) => e.kind === "chord").notes[0];
+      const pos0 = await S(p, (i) => window.__layout.staffPositionOf(i), n1.id);
+      await p.getByRole("button", { name: "기보음 보기" }).click();
+      await rendered(p);
+      const pos1 = await S(p, (i) => window.__layout.staffPositionOf(i), n1.id);
+      mm = await model(p);
+      const stored = mm.project.parts[0].staves[0].voices[0].events.find((e) => e.kind === "chord").notes[0].pitch;
+      // 실음 보기에서 E 입력 → 실음 E, 저장은 기보음 F♯
+      await setInput(p, true);
+      await key(p, "e");
+      await setInput(p, false);
+      await rendered(p);
+      mm = await model(p);
+      const chords = mm.project.parts[0].staves[0].voices[0].events.filter((e) => e.kind === "chord").sort((a, b) => a.position.offset.n / a.position.offset.d - b.position.offset.n / b.position.offset.d);
+      const second = chords[1] && chords[1].notes[0].pitch;
+      const shownE = chords[1] ? await S(p, (i) => window.__layout.staffPositionOf(i), chords[1].notes[0].id) : null;
+      await p.getByRole("button", { name: "실음 보기" }).click();
+      await rendered(p);
+      // 줄바꿈: 3마디에서 새 줄
+      await p.getByRole("button", { name: "마디·조표·박자" }).click();
+      await clickMeasureRest(p, 0, 2);
+      const yBefore = await S(p, () => [window.__layout.staffBox(1, 0).top, window.__layout.staffBox(2, 0).top]);
+      await p.getByLabel("이 마디에서 줄바꿈").check();
+      await rendered(p);
+      const yAfter = await S(p, () => [window.__layout.staffBox(1, 0).top, window.__layout.staffBox(2, 0).top]);
+      mm = await model(p);
+      const brk = !!mm.project.measures[2].systemBreak;
+      const errs = await S(p, () => window.__composer.state.issues.filter((x) => x.severity === "error").length);
+      await shot(p, "17-ensemble.png");
+      record(17, "(M3-c) 편성·파트 순서·이름·실음 보기·줄바꿈", [
+        check("악기를 고른 순서와 무관하게 총보 순서로 들어간다 (합창 SATB 4파트 포함)", order1 === "Clarinet in B♭,Piano,Soprano,Alto,Tenor,Bass,Violin", order1),
+        check("파트 이름·약칭 바꾸기", vln && vln.name === "Violin I" && vln.abbreviation === "Vln. I", vln && `${vln.name}/${vln.abbreviation}`),
+        check("Piano 아래로 → 순서 바뀜, Undo로 복구", order2 === "Clarinet in B♭,Soprano,Piano,Alto,Tenor,Bass,Violin I" && order3 === "Clarinet in B♭,Piano,Soprano,Alto,Tenor,Bass,Violin I", `${order2} | ${order3}`),
+        check("실음 보기: 클라리넷 음이 한 칸 낮게 그려지고 저장 음은 그대로", Math.round(pos1) === Math.round(pos0) - 1 && stored.step === n1.pitch.step && stored.octave === n1.pitch.octave, `${pos0} → ${pos1}, ${JSON.stringify(stored)}`),
+        check("실음 보기에서 E 입력 → 저장은 기보음 F♯, 화면은 E 자리", second && second.step === "F" && second.alter === 1 && shownE !== null, `${JSON.stringify(second)} pos ${shownE}`),
+        check("3마디 줄바꿈 → 3마디가 아래 줄로", brk && Math.abs(yBefore[0] - yBefore[1]) < 1 && yAfter[1] > yAfter[0] + 20, `${JSON.stringify(yBefore)} → ${JSON.stringify(yAfter)}`),
+        check("검증 오류 0건", errs === 0, errs),
+      ]);
+      await p.close();
+    }
+
     // 재생 강조 스크린숏 (참고용)
     await key(page2, " ");
     await page2.waitForTimeout(900);

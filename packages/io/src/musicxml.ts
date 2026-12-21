@@ -24,6 +24,7 @@ import {
   type EventMark,
   JUMP_TEXT,
   type Measure,
+  INSTRUMENTS,
   type Position,
   markPositions,
   type Staff,
@@ -122,6 +123,8 @@ function eventMarksXml(marks: readonly EventMark[] | undefined): string {
   return (o ? `<ornaments>${o}</ornaments>` : "") + (a ? `<articulations>${a}</articulations>` : "") + (marks.includes("fermata") ? `<fermata type="upright"/>` : "");
 }
 
+const BRACKETED = new Set(["woodwind", "brass", "percussion", "voice", "strings"]);
+
 const BAR_STYLE = { regular: "regular", double: "light-light", final: "light-heavy", dashed: "dashed", heavy: "heavy" } as const;
 
 /** 빈 마디 온쉼표의 id. 편집기가 클릭 위치(오선·마디)를 되찾는 데 쓴다. */
@@ -152,8 +155,35 @@ export function exportMusicXML(p: Project): string {
   if (p.composer) out.push(`<creator type="composer">${esc(p.composer)}</creator>`);
   out.push(`<encoding><software>COMPOSER AI</software></encoding></identification>`);
   out.push(`<part-list>`);
+  // 같은 계열(목관·금관·타악기·성악·현)이 둘 이상 이어지면 꺾쇠로 묶는다.
+  const familyOf = (i: number) => {
+    const part = p.parts[i];
+    return part ? (part.instrument.family ?? INSTRUMENTS[part.instrument.id]?.family) : undefined;
+  };
+  const groupStart = new Map<number, { number: number; family: string }>();
+  const groupStop = new Map<number, number>();
+  {
+    let gno = 0;
+    for (let i = 0; i < p.parts.length; ) {
+      const f = familyOf(i);
+      let j = i;
+      while (j + 1 < p.parts.length && familyOf(j + 1) === f) j++;
+      if (f && BRACKETED.has(f) && j > i) {
+        gno++;
+        groupStart.set(i, { number: gno, family: f });
+        groupStop.set(j, gno);
+      }
+      i = j + 1;
+    }
+  }
   p.parts.forEach((part, i) => {
     const pid = `P${i + 1}`;
+    const g = groupStart.get(i);
+    if (g)
+      out.push(
+        `<part-group type="start" number="${g.number}"><group-symbol>bracket</group-symbol>` +
+          `<group-barline>${g.family === "voice" ? "no" : "yes"}</group-barline></part-group>`,
+      );
     out.push(
       `<score-part id="${pid}"><part-name>${esc(part.name)}</part-name>` +
         `<part-abbreviation>${esc(part.abbreviation)}</part-abbreviation>` +
@@ -161,6 +191,8 @@ export function exportMusicXML(p: Project): string {
         `<midi-instrument id="${pid}-I1"><midi-channel>${(i % 15) + (i >= 9 ? 2 : 1)}</midi-channel>` +
         `<midi-program>${part.instrument.midiProgram + 1}</midi-program></midi-instrument></score-part>`,
     );
+    const stop = groupStop.get(i);
+    if (stop !== undefined) out.push(`<part-group type="stop" number="${stop}"/>`);
   });
   out.push(`</part-list>`);
 
@@ -194,6 +226,7 @@ export function exportMusicXML(p: Project): string {
       const number = pickup ? mi : mi + 1;
       const implicit = pickup && mi === 0 ? ` implicit="yes"` : "";
       out.push(`<measure number="${number}"${implicit}>`);
+      if (m.systemBreak && mi > 0) out.push(`<print new-system="yes"/>`);
       const mLen = tl.measureLengths[mi]!;
       const endingKey = (x: Measure | undefined) => (x?.ending?.length ? x.ending.join(", ") : "");
       const ending = endingKey(m);

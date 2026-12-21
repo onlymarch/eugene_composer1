@@ -11,7 +11,9 @@ import {
   type DynamicValue,
   EVENT_MARKS,
   INSTRUMENTS,
+  type InstrumentFamily,
   type Jump,
+  type Part,
   JUMP_TEXT,
   JUMPS,
   type NoteValue,
@@ -103,12 +105,6 @@ export function Editor({ store, onHome }: { store: Store; onHome: () => void }) 
     onHome();
   };
 
-  const selectedPart = (() => {
-    const c = s.cursor;
-    if (!c) return null;
-    return p.parts.find((part) => part.staves.some((st) => st.voices.some((v) => v.id === c.voiceId))) ?? null;
-  })();
-
   return (
     <div className="editor">
       <header className="topbar">
@@ -196,33 +192,20 @@ export function Editor({ store, onHome }: { store: Store; onHome: () => void }) 
         <button onClick={() => setPanel(panel === "score" ? "none" : "score")}>마디·조표·박자</button>
         <button onClick={() => setPanel(panel === "parts" ? "none" : "parts")}>악기</button>
         <span className="sep" />
+        <button
+          onClick={() => store.toggleConcertPitch()}
+          aria-pressed={s.concertPitch}
+          title="이조 악기를 실제 소리 높이로 보기 / 기보음으로 보기"
+        >
+          {s.concertPitch ? "실음 보기" : "기보음 보기"}
+        </button>
         <button onClick={() => store.set({ zoom: Math.max(0.6, s.zoom - 0.15) })} aria-label="축소">−</button>
         <button onClick={() => store.set({ zoom: Math.min(2, s.zoom + 0.15) })} aria-label="확대">＋</button>
       </div>
 
       {panel === "score" && <ScorePanel store={store} />}
       {panel === "marks" && <MarksPanel store={store} />}
-      {panel === "parts" && (
-        <div className="panel">
-          <label>
-            악기 추가{" "}
-            <select aria-label="추가할 악기" value="" onChange={(e) => e.target.value && store.addPart(e.target.value)}>
-              <option value="">선택…</option>
-              {Object.values(INSTRUMENTS).map((i) => (
-                <option key={i.id} value={i.id}>{i.name}</option>
-              ))}
-            </select>
-          </label>
-          {selectedPart && (
-            <button
-              onClick={() => confirm(`${selectedPart.name} 파트를 지울까요? 되돌리기(Ctrl+Z)로 복구할 수 있습니다.`) && store.removePart(selectedPart.id)}
-            >
-              선택한 악기({selectedPart.name}) 삭제
-            </button>
-          )}
-          <span className="hint">악기 순서 바꾸기는 다음 단계에서 추가합니다.</span>
-        </div>
-      )}
+      {panel === "parts" && <PartsPanel store={store} />}
       {panel === "file" && (
         <div className="panel">
           <button onClick={() => void store.saveNow()}>지금 저장 (Ctrl+S)</button>
@@ -385,6 +368,71 @@ function MarksPanel({ store }: { store: Store }) {
 }
 const MARK_KIND = { hairpin: "헤어핀", pedal: "페달", octave: "옥타브 선", slur: "이음줄" } as const;
 
+const FAMILY_LABEL: Record<InstrumentFamily, string> = {
+  woodwind: "목관",
+  brass: "금관",
+  percussion: "타악기",
+  plucked: "발현",
+  keyboard: "건반",
+  voice: "성악",
+  strings: "현",
+};
+
+function PartsPanel({ store }: { store: Store }) {
+  const p = useStore(store, (s) => s.editor.project);
+  const byFamily = new Map<InstrumentFamily, (typeof INSTRUMENTS)[string][]>();
+  for (const i of Object.values(INSTRUMENTS)) {
+    const f = i.family ?? "keyboard";
+    byFamily.set(f, [...(byFamily.get(f) ?? []), i]);
+  }
+  return (
+    <div className="panel parts-panel" data-testid="parts-panel">
+      <label>
+        악기 추가{" "}
+        <select aria-label="추가할 악기" value="" onChange={(e) => e.target.value && store.addPart(e.target.value)}>
+          <option value="">선택… (총보 순서 자리에 들어갑니다)</option>
+          {[...byFamily].map(([f, list]) => (
+            <optgroup key={f} label={FAMILY_LABEL[f]}>
+              {list.map((i) => (
+                <option key={i.id} value={i.id}>{i.name}</option>
+              ))}
+              {f === "voice" && <option value="choir-satb">합창 SATB (4파트)</option>}
+            </optgroup>
+          ))}
+        </select>
+      </label>
+      <ol className="part-list">
+        {p.parts.map((part, i) => (
+          <PartRow key={part.id} store={store} part={part} first={i === 0} last={i === p.parts.length - 1} />
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function PartRow({ store, part, first, last }: { store: Store; part: Part; first: boolean; last: boolean }) {
+  const [name, setName] = useState(part.name);
+  const [abbr, setAbbr] = useState(part.abbreviation);
+  useEffect(() => {
+    setName(part.name);
+    setAbbr(part.abbreviation);
+  }, [part.name, part.abbreviation]);
+  const commit = () => store.renamePart(part.id, name, abbr);
+  const t = part.instrument.transposition;
+  return (
+    <li data-testid="part-row">
+      <input aria-label={`파트 이름 ${part.name}`} value={name} onChange={(e) => setName(e.target.value)} onBlur={commit} onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()} />
+      <input aria-label={`약칭 ${part.name}`} value={abbr} onChange={(e) => setAbbr(e.target.value)} onBlur={commit} onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()} style={{ width: "5em" }} />
+      <span className="hint small">{part.instrument.name}{t.chromatic !== 0 ? " · 이조" : ""}</span>
+      <button disabled={first} onClick={() => store.movePart(part.id, -1)} aria-label={`${part.name} 위로`}>↑</button>
+      <button disabled={last} onClick={() => store.movePart(part.id, 1)} aria-label={`${part.name} 아래로`}>↓</button>
+      <button onClick={() => confirm(`${part.name} 파트를 지울까요? 되돌리기(Ctrl+Z)로 복구할 수 있습니다.`) && store.removePart(part.id)} aria-label={`${part.name} 삭제`}>
+        삭제
+      </button>
+    </li>
+  );
+}
+
 function ScorePanel({ store }: { store: Store }) {
   const measureId = useStore(store, (s) => s.measureId);
   const p = useStore(store, (s) => s.editor.project);
@@ -396,6 +444,16 @@ function ScorePanel({ store }: { store: Store }) {
       <button onClick={() => store.insertMeasure()}>앞에 마디 삽입</button>
       <button onClick={() => store.appendMeasure()}>끝에 마디 추가</button>
       <button onClick={() => store.deleteMeasure()}>선택 마디 삭제</button>
+      <label title="이 마디에서 새 줄을 시작합니다">
+        <input
+          type="checkbox"
+          aria-label="이 마디에서 줄바꿈"
+          disabled={idx <= 0}
+          checked={!!p.measures[idx]?.systemBreak}
+          onChange={(e) => store.setMeasureStructure({ systemBreak: e.target.checked }, e.target.checked ? "줄바꿈" : "줄바꿈 해제")}
+        />{" "}
+        이 마디에서 줄바꿈
+      </label>
       <label>
         조표{" "}
         <select aria-label="조표" value="" onChange={(e) => e.target.value !== "" && store.setKey(Number(e.target.value), "major")}>

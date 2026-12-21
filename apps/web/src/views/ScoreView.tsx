@@ -13,6 +13,7 @@ import { type Store, useStore } from "../store";
 export function ScoreView({ store }: { store: Store }) {
   const project = useStore(store, (s) => s.editor.project);
   const zoom = useStore(store, (s) => s.zoom);
+  const concertPitch = useStore(store, (s) => s.concertPitch);
   const selection = useStore(store, (s) => s.selection);
   const noteId = useStore(store, (s) => s.noteId);
   const cursor = useStore(store, (s) => s.cursor);
@@ -41,7 +42,7 @@ export function ScoreView({ store }: { store: Store }) {
     if (!width || !renderer.current) return;
     let cancelled = false;
     renderer.current
-      .render(project, zoom)
+      .render(concertPitch ? store.viewProject : project, zoom)
       .then((l) => {
         if (cancelled) return;
         setLayout(l);
@@ -53,7 +54,7 @@ export function ScoreView({ store }: { store: Store }) {
     return () => {
       cancelled = true;
     };
-  }, [project, width, zoom]);
+  }, [project, width, zoom, concertPitch]);
 
   // 선택·커서·재생 표시
   useEffect(() => {
@@ -111,10 +112,11 @@ export function ScoreView({ store }: { store: Store }) {
       const tl = buildTimeline(project);
       const clef = clefAt(staff, { measureId: cursor.measureId, offset: cursor.offset }, tl).clef;
       const { step, octave } = pitchAtStaffPosition(h.staffPos, clef);
-      const part = project.parts.find((p) => p.staves.includes(staff))!;
-      const fifths = writtenKeyFifths(tl.keySignatureAt(tl.measureIndex.get(cursor.measureId)!).fifths, part);
+      // 보이는 파트(실음 보기면 실음 기준)의 조표로 철자를 정하고, 저장할 때 기보음으로 바꾼다.
+      const shown = store.viewProject.parts.find((p) => p.staves.some((x) => x.id === staff.id))!;
+      const fifths = writtenKeyFifths(tl.keySignatureAt(tl.measureIndex.get(cursor.measureId)!).fifths, shown);
       store.set({ cursor, measureId: cursor.measureId });
-      store.enterPitch({ step, octave, alter: keySignatureAlter(fifths, step) }, ev.shiftKey && s.selection.length > 0);
+      store.enterDisplayedPitch({ step, octave, alter: keySignatureAlter(fifths, step) }, ev.shiftKey && s.selection.length > 0);
       return;
     }
 

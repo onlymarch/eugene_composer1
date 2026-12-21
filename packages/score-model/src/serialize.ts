@@ -78,6 +78,7 @@ const MeasureS = z.object({
   segno: z.boolean().optional(),
   coda: z.boolean().optional(),
   jump: z.enum(JUMPS).optional(),
+  systemBreak: z.boolean().optional(),
 });
 
 export const ProjectSchema = z.object({
@@ -112,6 +113,7 @@ export const ProjectSchema = z.object({
         transposition: IntervalS,
         range: z.object({ lowest: z.number().int(), highest: z.number().int() }).optional(),
         midiProgram: z.number().int().min(0).max(127),
+        family: z.enum(["woodwind", "brass", "percussion", "keyboard", "plucked", "voice", "strings"]).optional(),
       }),
       staves: z.array(
         z.object({

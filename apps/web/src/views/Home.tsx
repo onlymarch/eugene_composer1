@@ -55,7 +55,7 @@ export function Home({ go }: { go: (hash: string) => void }) {
     <div className="home">
       <header className="home-head">
         <h1>COMPOSER AI</h1>
-        <span className="badge">M2 · 기본 악보 편집기</span>
+        <span className="badge">M3 · 사보 (리듬·표현 기호·편성)</span>
       </header>
       <div className="home-actions">
         <button className="primary" onClick={() => go("#/new")}>＋ 새 작품</button>

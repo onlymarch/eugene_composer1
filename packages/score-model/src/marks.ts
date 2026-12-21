@@ -74,6 +74,8 @@ export interface MeasureStructure {
   coda?: boolean;
   /** 마디 끝 지시. */
   jump?: Jump;
+  /** 레이아웃 (M3-c): 이 마디에서 새 줄을 시작한다. */
+  systemBreak?: boolean;
 }
 
 /** 범위 기호의 시작·끝 위치 목록 (마디 삭제·재마디화에서 쓴다). */

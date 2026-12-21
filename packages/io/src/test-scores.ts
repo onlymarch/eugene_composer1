@@ -294,6 +294,33 @@ export function expressions(ids: IdGenerator = randomId): Project {
   return b.build();
 }
 
+/** 9. 편성: 목관·금관·성악(SATB)·현 13파트, 이조 악기(B♭ 클라리넷·F 호른·B♭ 트럼펫·콘트라베이스), 3마디에서 줄바꿈. */
+export function ensemble(ids: IdGenerator = randomId): Project {
+  const p = base("Test 9 · Ensemble", 4, { bpm: 80 }, ids);
+  const insts = ["flute", "oboe", "clarinet-bb", "horn-f", "trumpet-bb", "soprano", "alto", "tenor", "bass-voice", "violin", "viola", "cello", "contrabass"];
+  for (const id of insts) p.parts.push(createPart(id, p.measures[0]!.id, ids));
+  const b = new Builder(p, ids);
+  // 실음 C장조 화음 C-E-G를 각 악기의 "기보음"으로 적는다 (이조 악기는 기보음이 다르다).
+  const written: Record<string, string[]> = {
+    flute: ["G5", "E5", "C5", "G5"],
+    oboe: ["E5", "C5", "G4", "E5"],
+    "clarinet-bb": ["D5", "F#4", "D4", "D5"], // 실음 C5 E4 C4 C5
+    "horn-f": ["D5", "B4", "G4", "D5"], // 실음 G4 E4 C4 G4
+    "trumpet-bb": ["D5", "D5", "A4", "D5"], // 실음 C5 C5 G4 C5
+    soprano: ["G5", "E5", "C5", "G5"],
+    alto: ["E5", "C5", "G4", "E5"],
+    tenor: ["C4", "G3", "E3", "C4"],
+    "bass-voice": ["C3", "C3", "C3", "C3"],
+    violin: ["G5", "E5", "C5", "G5"],
+    viola: ["C4", "G3", "E4", "C4"],
+    cello: ["C3", "E3", "G3", "C3"],
+    contrabass: ["C3", "C3", "G2", "C3"], // 실음 한 옥타브 아래
+  };
+  insts.forEach((id, pi) => written[id]!.forEach((x, mi) => b.seq(pi, 0, 1, mi, [["whole", [x]]])));
+  b.cmd({ type: "setMeasureStructure", measureId: p.measures[2]!.id, patch: { systemBreak: true } });
+  return b.build();
+}
+
 export const TEST_SCORES = {
   piano8: pianoEight,
   keyTime: keyTimeChanges,
@@ -302,4 +329,5 @@ export const TEST_SCORES = {
   tuplets,
   voices,
   expressions,
+  ensemble,
 } as const;

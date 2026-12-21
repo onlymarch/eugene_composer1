@@ -24,6 +24,11 @@ import {
   ZERO,
   type DynamicValue,
   type EventMark,
+  concertPitchView,
+  showsConcertDifferently,
+  scoreOrderIndex,
+  CHOIR_SATB,
+  type Part,
 } from "@composer-ai/score-model";
 import { useSyncExternalStore } from "react";
 import { saveProject } from "./storage";
@@ -67,6 +72,8 @@ export interface AppState {
   active: string[];
   save: SaveStatus;
   zoom: number;
+  /** 실음 보기 (M3-c): 이조 악기를 실음으로 표시한다. 저장 데이터는 기보음 그대로다. */
+  concertPitch: boolean;
 }
 
 type Listener = () => void;
@@ -97,6 +104,7 @@ class Store {
       active: [],
       save: "saved",
       zoom: 1,
+      concertPitch: false,
     };
     this.lastSavedRevision = project.revision;
   }
@@ -278,7 +286,47 @@ class Store {
   enterLetter(step: Step, addToChord: boolean) {
     const c = this.state.cursor;
     if (!c) return this.error("먼저 악보에서 입력할 위치를 누르세요.");
+    if (this.concertPart(c.voiceId)) {
+      // 실음 보기: 음이름은 보이는 음(실음) 기준으로 고르고 기보음으로 바꿔 저장한다.
+      this.enterDisplayedPitch(ed.pitchForLetter(this.viewProject, this.cursorForPitch(), step), addToChord);
+      return;
+    }
     const pitch = ed.pitchForLetter(this.project, this.cursorForPitch(), step);
+    this.enterPitch(pitch, addToChord);
+  }
+
+  // ───────────── 실음 보기 (M3-c) ─────────────
+
+  private viewCache: { src: Project; view: Project } | null = null;
+  /** 화면에 그릴 프로젝트: 실음 보기면 이조 악기를 실음으로 바꾼 사본. ID는 같다. */
+  get viewProject(): Project {
+    const p = this.project;
+    if (!this.state.concertPitch) return p;
+    if (this.viewCache?.src !== p) this.viewCache = { src: p, view: concertPitchView(p) };
+    return this.viewCache.view;
+  }
+
+  toggleConcertPitch() {
+    const on = !this.state.concertPitch;
+    this.set({ concertPitch: on, message: { kind: "info", text: on ? "실음 보기: 이조 악기를 실제 소리 높이로 표시합니다. 저장은 기보음으로 합니다." : "기보음 보기" } });
+  }
+
+  /** 실음 보기에서 이 성부의 파트가 기보음과 다르게 보이면 그 파트. */
+  private concertPart(voiceId: Id | undefined): Part | null {
+    if (!this.state.concertPitch || !voiceId) return null;
+    const v = ed.locateVoice(this.project, voiceId);
+    return v && showsConcertDifferently(v.part.instrument.transposition) ? v.part : null;
+  }
+
+  /** 화면에 보이는 음높이(실음 보기면 실음)로 입력한다. */
+  enterDisplayedPitch(pitch: Pitch, addToChord: boolean) {
+    const sel = this.primary;
+    const voiceId = addToChord && sel ? ed.locateEvent(this.project, sel)?.voice.id : this.state.inputMode ? this.state.cursor?.voiceId : sel ? ed.locateEvent(this.project, sel)?.voice.id : this.state.cursor?.voiceId;
+    const part = this.concertPart(voiceId);
+    if (part) {
+      const t = part.instrument.transposition;
+      pitch = transposePitch(pitch, { diatonic: -t.diatonic, chromatic: -t.chromatic });
+    }
     this.enterPitch(pitch, addToChord);
   }
 
@@ -482,6 +530,8 @@ class Store {
   }
 
   setAlter(alter: number) {
+    if (this.state.selection.some((id) => this.concertPart(ed.locateEvent(this.project, id)?.voice.id)))
+      return this.error("실음 보기에서는 이조 악기의 임시표를 직접 바꿀 수 없습니다. ↑↓ 반음 이동을 쓰거나 기보음 보기로 바꾸세요.");
     const r = ed.setAlterMany(this.project, this.state.selection, alter);
     if (!r.ok) return this.error(r.message);
     if (this.run(r.commands, "임시표")) this.previewSelection();
@@ -557,12 +607,36 @@ class Store {
 
   // ───────────── 파트 ─────────────
 
+  /** 악기 추가. 총보 관례 순서(목관·금관·타악기·발현·건반·성악·현)에 맞는 자리에 넣는다. "choir-satb"는 성악 4파트. */
   addPart(instrumentId: string) {
     const p = this.project;
-    const part = createPart(instrumentId, p.measures[0]!.id, ids);
-    if (this.run([{ type: "addPart", part }], `악기 추가: ${part.name}`)) {
+    const list = instrumentId === "choir-satb" ? [...CHOIR_SATB] : [instrumentId];
+    const commands: Command[] = [];
+    const order = p.parts.map((x) => scoreOrderIndex(x.instrument.id));
+    for (const id of list) {
+      const part = createPart(id, p.measures[0]!.id, ids);
+      const k = scoreOrderIndex(id);
+      let index = order.findIndex((o) => o > k);
+      if (index < 0) index = order.length;
+      order.splice(index, 0, k);
+      commands.push({ type: "addPart", part, index });
+    }
+    const label = instrumentId === "choir-satb" ? "합창 SATB" : createPart(instrumentId, "x", () => "x").name;
+    if (this.run(commands, `악기 추가: ${label}`)) {
       if (!this.state.cursor) this.set({ cursor: firstVoiceCursor(this.project) });
     }
+  }
+  movePart(partId: Id, delta: number) {
+    const i = this.project.parts.findIndex((x) => x.id === partId);
+    const to = i + delta;
+    if (i < 0 || to < 0 || to >= this.project.parts.length) return;
+    this.run([{ type: "movePart", partId, toIndex: to }], delta < 0 ? "파트 위로" : "파트 아래로");
+  }
+  renamePart(partId: Id, name: string, abbreviation: string) {
+    const part = this.project.parts.find((x) => x.id === partId);
+    if (!part || (part.name === name && part.abbreviation === abbreviation)) return;
+    if (!name.trim()) return this.error("파트 이름을 입력하세요.");
+    this.run([{ type: "renamePart", partId, name: name.trim(), abbreviation: abbreviation.trim() }], "파트 이름 바꾸기");
   }
   removePart(partId: Id) {
     this.run([{ type: "removePart", partId }], "악기 삭제", { selection: [], noteId: null });

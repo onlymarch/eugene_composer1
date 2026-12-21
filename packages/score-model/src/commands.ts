@@ -41,6 +41,8 @@ export type Command =
   | { type: "addPart"; part: Part; index?: number }
   | { type: "removePart"; partId: Id }
   | { type: "movePart"; partId: Id; toIndex: number }
+  /** 파트 이름·약칭 바꾸기 (M3-c). */
+  | { type: "renamePart"; partId: Id; name: string; abbreviation: string }
   | { type: "addVoice"; staffId: Id; voice: Voice }
   /** 덮어쓰기 입력: 같은 성부에서 새 이벤트와 시간이 겹치는 기존 이벤트를 제거한 뒤 넣는다. */
   | { type: "insertEvent"; voiceId: Id; event: VoiceEvent }
@@ -277,6 +279,13 @@ export function applyCommand(p: D, c: Command): void {
       if (c.toIndex < 0 || c.toIndex >= p.parts.length) throw new CommandError("Part index out of range");
       const [moved] = p.parts.splice(i, 1);
       p.parts.splice(c.toIndex, 0, moved!);
+      return;
+    }
+    case "renamePart": {
+      const part = p.parts.find((x) => x.id === c.partId);
+      if (!part) throw new CommandError(`Unknown part ${c.partId}`);
+      part.name = c.name;
+      part.abbreviation = c.abbreviation;
       return;
     }
     case "addVoice": {

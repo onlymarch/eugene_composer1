@@ -16,3 +16,4 @@ export * from "./serialize.js";
 export * from "./proposal.js";
 export * from "./beams.js";
 export * from "./performance.js";
+export * from "./view.js";

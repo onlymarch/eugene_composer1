@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { beamGroups, beamStates, dur, sequentialIds, type VoiceEvent, frac, parseProject, serializeProject } from "@composer-ai/score-model";
+import { beamGroups, beamStates, concertPitchView, createEditorState, dur, execute, sequentialIds, type VoiceEvent, frac, parseProject, serializeProject } from "@composer-ai/score-model";
 import { exportMusicXML, largePiano, TEST_SCORES } from "../src/index.js";
 
 const ev = (value: Parameters<typeof dur>[0], i: number): VoiceEvent => ({
@@ -175,5 +175,49 @@ describe("표현 기호 내보내기 (M3-b)", () => {
     expect(measures[5]).toContain("<coda/>");
     expect(measures[5]).toContain('<words>D.S. al Fine</words>');
     expect(measures[5]).toContain("<bar-style>light-heavy</bar-style>");
+  });
+});
+
+describe("편성과 레이아웃 (M3-c)", () => {
+  const p = TEST_SCORES.ensemble(sequentialIds("n"));
+  const xml = exportMusicXML(p);
+
+  it("같은 계열이 이어지면 꺾쇠 그룹: 목관(플루트~클라리넷)·금관·성악·현", () => {
+    const list = xml.slice(xml.indexOf("<part-list>"), xml.indexOf("</part-list>"));
+    const starts = [...list.matchAll(/<part-group type="start" number="(\d)">/g)].map((x) => x[1]);
+    expect(starts).toEqual(["1", "2", "3", "4"]);
+    // 그룹 1은 P1(플루트) 앞에서 시작해 P3(클라리넷) 뒤에서 끝난다.
+    expect(list.indexOf('<part-group type="start" number="1">')).toBeLessThan(list.indexOf('<score-part id="P1">'));
+    expect(list.indexOf('<part-group type="stop" number="1"/>')).toBeGreaterThan(list.indexOf('<score-part id="P3">'));
+    expect(list.indexOf('<part-group type="stop" number="1"/>')).toBeLessThan(list.indexOf('<score-part id="P4">'));
+    // 성악 그룹은 세로줄을 오선마다 끊는다.
+    expect(list).toContain('<part-group type="start" number="3"><group-symbol>bracket</group-symbol><group-barline>no</group-barline>');
+  });
+
+  it("줄바꿈: 3마디에 <print new-system>이 모든 파트에 들어간다", () => {
+    expect([...xml.matchAll(/<measure number="3">\n<print new-system="yes"\/>/g)]).toHaveLength(p.parts.length);
+    expect(xml.match(/<print new-system/g)).toHaveLength(p.parts.length);
+  });
+
+  it("실음 보기 사본: 이조 악기만 실음으로, ID 유지, 옥타브 이조(콘트라베이스)는 기보 옥타브 유지, 원본 불변", () => {
+    const v = concertPitchView(p);
+    const first = (proj: typeof p, id: string) => {
+      const part = proj.parts.find((x) => x.instrument.id === id)!;
+      const e = part.staves[0]!.voices[0]!.events.find((x) => x.kind === "chord")!;
+      return e.kind === "chord" ? { id: e.notes[0]!.id, ...e.notes[0]!.pitch, tr: part.instrument.transposition } : null;
+    };
+    expect(first(v, "clarinet-bb")).toMatchObject({ id: first(p, "clarinet-bb")!.id, step: "C", octave: 5, tr: { diatonic: 0, chromatic: 0 } });
+    expect(first(v, "horn-f")).toMatchObject({ step: "G", octave: 4 });
+    expect(first(v, "contrabass")).toMatchObject({ step: "C", octave: 3, tr: { diatonic: -7, chromatic: -12 } });
+    expect(first(p, "clarinet-bb")).toMatchObject({ step: "D", octave: 5 });
+    const vx = exportMusicXML(v);
+    const cl = vx.slice(vx.indexOf('<part id="P3">'), vx.indexOf('<part id="P4">'));
+    expect(cl).toContain("<fifths>0</fifths>");
+    expect(cl).not.toContain("<transpose>");
+  });
+
+  it("파트 이름 바꾸기 명령", () => {
+    const r = execute(createEditorState(p), [{ type: "renamePart", partId: p.parts[9]!.id, name: "Violin I", abbreviation: "Vln. I" }], "t", () => "t");
+    expect(r.ok && r.state.project.parts[9]!.name).toBe("Violin I");
   });
 });
