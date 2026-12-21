@@ -40,5 +40,7 @@ export interface ScoreLayout {
   mappedIds(): Id[];
   /** 마디 첫머리에 조표·박자표를 그렸는지 (오선별). */
   signatures(measureIndex: number): { key: boolean; time: boolean }[];
+  /** 마디·오선별로 그린 잇단음표 묶음 수 (시험용). */
+  tupletCount(measureIndex: number, staffIndex: number): number;
   container: HTMLElement;
 }

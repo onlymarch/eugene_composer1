@@ -123,7 +123,22 @@ export function Editor({ store, onHome }: { store: Store; onHome: () => void }) 
             {d.glyph}
           </button>
         ))}
-        <button className={s.duration.dots ? "on" : ""} onClick={() => store.toggleDot()} title="점음표 (.)" aria-label="점음표">•</button>
+        <button className={s.duration.dots === 1 ? "on" : ""} onClick={() => store.toggleDot()} title="점음표 (.)" aria-label="점음표">•</button>
+        <button className={s.duration.dots === 2 ? "on" : ""} onClick={() => store.toggleDoubleDot()} title="겹점음표 (Shift+.)" aria-label="겹점음표">••</button>
+        <select
+          aria-label="잇단음표"
+          title="잇단음표: 현재 음길이 동안 (Shift+2~7)"
+          value=""
+          onChange={(e) => {
+            const [a, n] = e.target.value.split(":").map(Number);
+            if (a && n) store.createTuplet(a, n);
+          }}
+        >
+          <option value="">잇단음표…</option>
+          {TUPLETS.map((t) => (
+            <option key={t.ratio} value={t.ratio}>{t.label}</option>
+          ))}
+        </select>
         <button onClick={() => store.enterRest()} title="쉼표 (0)">쉼표</button>
         <button onClick={() => store.toggleTie()} title="붙임줄 (T)" aria-label="붙임줄">⁀</button>
         <span className="sep" />
@@ -193,7 +208,7 @@ export function Editor({ store, onHome }: { store: Store; onHome: () => void }) 
       <footer className="bottom">
         <Piano onKey={(midi, chord) => store.enterMidi(midi, chord)} />
         <div className="hint small">
-          N 입력 모드 · A–G 음 입력 · Shift+A–G 화음 · 2–7 음길이 · . 점 · 0 쉼표 · T 붙임줄 · ↑↓ 반음 · Ctrl+↑↓ 옥타브 · +/− 임시표 · Shift+클릭 범위 선택 · Ctrl+A 성부 전체 · Space 재생 · 소리: 임시 합성음
+          N 입력 모드 · A–G 음 입력 · Shift+A–G 화음 · 2–7 음길이 · . 점 · Shift+. 겹점 · Shift+2~7 잇단음표 · 0 쉼표 · T 붙임줄 · ↑↓ 반음 · Ctrl+↑↓ 옥타브 · +/− 임시표 · Shift+클릭 범위 선택 · Ctrl+A 성부 전체 · Space 재생 · 소리: 임시 합성음
         </div>
       </footer>
     </div>
@@ -254,6 +269,16 @@ function ScorePanel({ store }: { store: Store }) {
   );
 }
 
+/** 잇단음표 종류. Shift+숫자 키(e.code 기준)로도 만든다. */
+const TUPLETS = [
+  { ratio: "2:3", label: "2잇단 (2:3)", code: "Digit2" },
+  { ratio: "3:2", label: "셋잇단 (3:2)", code: "Digit3" },
+  { ratio: "4:3", label: "4잇단 (4:3)", code: "Digit4" },
+  { ratio: "5:4", label: "5잇단 (5:4)", code: "Digit5" },
+  { ratio: "6:4", label: "6잇단 (6:4)", code: "Digit6" },
+  { ratio: "7:4", label: "7잇단 (7:4)", code: "Digit7" },
+];
+
 const DUR_KEYS: Record<string, NoteValue> = { "2": "32nd", "3": "16th", "4": "eighth", "5": "quarter", "6": "half", "7": "whole" };
 
 function handleKey(store: Store, e: KeyboardEvent) {
@@ -271,6 +296,14 @@ function handleKey(store: Store, e: KeyboardEvent) {
     if (k === "ArrowUp") return done(), store.shiftSelection(12);
     if (k === "ArrowDown") return done(), store.shiftSelection(-12);
     return;
+  }
+  if (e.shiftKey && !e.altKey) {
+    const tp = TUPLETS.find((x) => x.code === e.code);
+    if (tp) {
+      const [a, n] = tp.ratio.split(":").map(Number);
+      return done(), store.createTuplet(a!, n!);
+    }
+    if (e.code === "Period") return done(), store.toggleDoubleDot();
   }
   if (k === " ") return done(), void store.togglePlay();
   if (k === "Escape") {

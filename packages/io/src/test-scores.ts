@@ -201,9 +201,33 @@ export function largePiano(measures = 120, ids: IdGenerator = randomId): Project
   return b.build();
 }
 
+/** 6. 여러 잇단음표와 겹점: 5:4, 6:4, 2:3, 겹점4분, 4분 셋잇단, 4:3, 7:4, 마디를 넘는 붙임줄. */
+export function tuplets(ids: IdGenerator = randomId): Project {
+  const p = base("Test 6 · Tuplets & double dots", 3, { bpm: 72 }, ids);
+  p.parts.push(createPart("violin", p.measures[0]!.id, ids));
+  const b = new Builder(p, ids);
+  const r = (actual: number, normal: number): TupletRatio => ({ actual, normal });
+  const g = (value: NoteValue, pitches: string[], ratio: TupletRatio, group: string): Item[] =>
+    pitches.map((x): Item => [value, [x], { tuplet: ratio, group }]);
+  b.seq(0, 0, 1, 0, [
+    ...g("16th", ["C5", "D5", "E5", "F5", "G5"], r(5, 4), "q5"),
+    ...g("16th", ["A5", "G5", "F5", "E5", "D5", "C5"], r(6, 4), "s6"),
+    ...g("eighth", ["B4", "D5"], r(2, 3), "d2"),
+    ["eighth", ["G4"]],
+  ]);
+  b.seq(0, 0, 1, 1, [["quarter", ["A4"], { dots: 2 }], ["16th", ["B4"]], ...g("quarter", ["C5", "D5", "E5"], T3, "t3")]);
+  b.seq(0, 0, 1, 2, [
+    ...g("eighth", ["F5", "E5", "D5", "C5"], r(4, 3), "f4"),
+    ...g("16th", ["B4", "C5", "D5", "E5", "F5", "G5", "A5"], r(7, 4), "h7"),
+    ["quarter", ["C5"], { dots: 1 }],
+  ]);
+  return b.build();
+}
+
 export const TEST_SCORES = {
   piano8: pianoEight,
   keyTime: keyTimeChanges,
   rhythms,
   chamber,
+  tuplets,
 } as const;

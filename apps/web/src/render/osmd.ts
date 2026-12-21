@@ -219,6 +219,12 @@ function buildLayout(osmd: Any, project: Project, container: HTMLElement): Score
     mappedIds: () => [...byId.keys()],
     signatures: (mi) =>
       (measureEls[mi] ?? []).map((g) => ({ key: !!g?.querySelector(".vf-keysignature"), time: !!g?.querySelector(".vf-timesignature") })),
+    // OSMD 내부: VexFlowMeasure.vftuplets = { 성부 ID: VexFlow Tuplet[] }. 공개 API가 아니므로 버전 변경 시 확인 필요.
+    tupletCount: (mi, si) => {
+      const m = list[mi]?.[si];
+      const t = m?.vftuplets as Record<string, unknown[]> | undefined;
+      return t ? Object.values(t).reduce((n, a) => n + (a?.length ?? 0), 0) : 0;
+    },
     container,
   };
 }

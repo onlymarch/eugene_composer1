@@ -9,6 +9,7 @@ import type { Id, TimeSignatureEvent, VoiceEvent } from "./types.js";
  *  - 박 단위 안에서만 묶는다. 단순 박자(x/2, x/4)는 4분음표, 복합 박자(6/8, 9/8, 12/8)는 점4분음표.
  *  - 8분음표 이하의 연속된 음표만 묶고, 쉼표는 빔을 끊는다.
  *  - 2개 이상일 때만 빔을 만든다.
+ *  - 잇단음표 묶음은 박 경계와 상관없이 묶음 안에서만 묶는다(묶음 밖 음표와는 빔을 잇지 않는다).
  * 사용자 지정 빔(수동 분리·연결)은 M3에서 이벤트 속성으로 추가한다.
  */
 export function beatGroupLength(ts: Pick<TimeSignatureEvent, "numerator" | "denominator">): Fraction {
@@ -31,7 +32,7 @@ export function beamGroups(events: readonly VoiceEvent[], beatGroup: Fraction): 
   const sorted = [...events].sort((a, b) => cmp(a.position.offset, b.position.offset));
   const groups: Id[][] = [];
   let run: VoiceEvent[] = [];
-  let runBeat = -1;
+  let runKey = "";
   let runEnd: Fraction | null = null;
   const flush = () => {
     if (run.length >= 2) groups.push(run.map((e) => e.id));
@@ -41,13 +42,13 @@ export function beamGroups(events: readonly VoiceEvent[], beatGroup: Fraction): 
   for (const e of sorted) {
     const beamable = e.kind === "chord" && beamCount(e.duration.value) > 0;
     const q = div(e.position.offset, beatGroup);
-    const beat = Math.floor(q.n / q.d);
+    const key = e.tupletGroupId ? `t:${e.tupletGroupId}` : `b:${Math.floor(q.n / q.d)}`;
     const end = add(e.position.offset, durationLength(e.duration));
     // 끝이 박 경계를 넘으면(예: 6/8 첫 박의 셋째 8분음표 다음 16분) 다음 박과 묶지 않는다.
-    if (!beamable || beat !== runBeat || !runEnd || !eq(runEnd, e.position.offset)) flush();
+    if (!beamable || key !== runKey || !runEnd || !eq(runEnd, e.position.offset)) flush();
     if (beamable) {
       run.push(e);
-      runBeat = beat;
+      runKey = key;
       runEnd = end;
     }
   }

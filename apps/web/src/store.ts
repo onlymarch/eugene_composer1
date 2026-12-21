@@ -334,6 +334,25 @@ class Store {
     this.set({ duration: { ...this.state.duration, dots: this.state.duration.dots ? 0 : 1 } });
   }
 
+  /** 겹점 켜기·끄기. 선택한 음표가 있으면 그 길이를 바꾼다. */
+  toggleDoubleDot() {
+    if (!this.state.inputMode && this.state.selection.length) {
+      const sel = this.primary!;
+      const loc = ed.locateEvent(this.project, sel);
+      if (loc) this.apply(ed.changeDuration(this.project, sel, { value: loc.event.duration.value, dots: loc.event.duration.dots === 2 ? 0 : 2 }, ids), "겹점음표");
+      return;
+    }
+    this.set({ duration: { ...this.state.duration, dots: this.state.duration.dots === 2 ? 0 : 2 } });
+  }
+
+  /** 잇단음표 만들기: 현재 음길이 동안 actual:normal 묶음을 커서 위치에 만들고 입력 모드로 들어간다. */
+  createTuplet(actual: number, normal: number) {
+    const c = this.state.cursor;
+    if (!c) return this.error("먼저 악보에서 입력할 위치를 누르세요.");
+    if (this.apply(ed.createTuplet(this.project, c, this.state.duration, { actual, normal }, ids), `${actual}:${normal} 잇단음표`))
+      this.set({ inputMode: true });
+  }
+
   /** 붙임줄 켜기·끄기 (T). 선택한 음(화음 안 한 음을 골랐으면 그 음만)에 적용한다. */
   toggleTie() {
     const sel = this.primary;
@@ -369,7 +388,13 @@ class Store {
       }
     }
     const chordIds = this.state.selection.filter((id) => ed.locateEvent(p, id)?.event.kind === "chord");
-    if (!chordIds.length) return;
+    if (!chordIds.length) {
+      // 잇단음표 안의 쉼표를 지우면 묶음 전체를 지운다.
+      const sel = this.primary;
+      const loc = sel ? ed.locateEvent(p, sel) : null;
+      if (loc?.event.tupletGroupId) this.apply(ed.removeTuplet(p, sel!, ids), "잇단음표 지우기", { selection: [], noteId: null });
+      return;
+    }
     const r = ed.withRestFill(p, chordIds.map((eventId) => ({ type: "deleteEvent", eventId }) as Command), ids);
     this.apply(r, chordIds.length > 1 ? `음표 ${chordIds.length}개 삭제` : "음표 삭제", { noteId: null });
   }

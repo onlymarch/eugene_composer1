@@ -501,6 +501,44 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
       ]);
     }
 
+    // ── 13. (M3-a) 잇단음표(Shift+3·Shift+5)·겹점(Shift+.) 키보드 입력 ──
+    {
+      const p = page2;
+      await rendered(p);
+      let mm = await model(p);
+      const lower = mm.project.parts[0].staves[1].voices[0].events;
+      const used = new Set(lower.map((e) => mm.project.measures.findIndex((x) => x.id === e.position.measureId)));
+      let k = 4;
+      while (used.has(k)) k++;
+      const ts = await S(p, (mi) => { const c = window.__composer; return c.state.editor.project.timeline.timeSignatures.map((t) => [c.state.editor.project.measures.findIndex((x) => x.id === t.measureId), t.numerator, t.denominator]).filter((t) => t[0] <= mi).sort((a, b) => b[0] - a[0])[0]; }, k);
+      const tupletText = () => S(p, (mi) => window.__layout.tupletCount(mi, 1), k);
+      const t0 = await tupletText();
+      await clickMeasureRest(p, 1, k);
+      await setInput(p, true);
+      await keys(p, ["5", "Shift+3", "c", "d", "e", "Shift+5", "c", "d", "e", "f", "g", "5", "Shift+.", "a"]);
+      await rendered(p);
+      mm = await model(p);
+      const evK = mm.project.parts[0].staves[1].voices[0].events
+        .filter((e) => mm.project.measures.findIndex((x) => x.id === e.position.measureId) === k)
+        .sort((a, b) => a.position.offset.n / a.position.offset.d - b.position.offset.n / b.position.offset.d);
+      const desc = evK.map((e) => `${e.position.offset.n}/${e.position.offset.d}:${e.kind === "rest" ? "R" : e.notes[0].pitch.step}/${e.duration.value}${".".repeat(e.duration.dots)}${e.duration.tuplet ? `(${e.duration.tuplet.actual}:${e.duration.tuplet.normal})` : ""}`).join(" ");
+      const groups = new Set(evK.filter((e) => e.tupletGroupId).map((e) => e.tupletGroupId)).size;
+      const noteIds = evK.flatMap((e) => (e.kind === "chord" ? e.notes.map((n) => n.id) : []));
+      const mapped = await S(p, (ids) => ids.filter((i) => window.__layout.noteHead(i)).length, noteIds);
+      const t1 = await tupletText();
+      const errs = await S(p, () => window.__composer.state.issues.filter((x) => x.severity === "error").length);
+      await setInput(p, false);
+      await shot(p, "13-tuplets.png");
+      const expected = "0/1:C/eighth(3:2) 1/12:D/eighth(3:2) 1/6:E/eighth(3:2) 1/4:C/16th(5:4) 3/10:D/16th(5:4) 7/20:E/16th(5:4) 2/5:F/16th(5:4) 9/20:G/16th(5:4) 1/2:A/quarter.. 15/16:R/16th";
+      record(13, "(M3-a) 잇단음표·겹점 키보드 입력", [
+        check(`${k + 1}번째 마디(${ts[1]}/${ts[2]}) 셋잇단 8분 3개 + 다섯잇단 16분 5개 + 겹점4분 + 16분쉼표`, desc === expected, desc),
+        check("잇단음표 묶음 2개", groups === 2, groups),
+        check("모든 음표에 화면 음표머리 연결", mapped === noteIds.length, `${mapped}/${noteIds.length}`),
+        check("화면에 잇단음표 묶음 2개를 그림(괄호·숫자)", t0 === 0 && t1 === 2, `${t0} → ${t1}`),
+        check("검증 오류 0건", errs === 0, errs),
+      ]);
+    }
+
     // 재생 강조 스크린숏 (참고용)
     await key(page2, " ");
     await page2.waitForTimeout(900);

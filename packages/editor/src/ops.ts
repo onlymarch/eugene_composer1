@@ -126,7 +126,7 @@ export function decomposeRests(start: Fraction, end: Fraction): { offset: Fracti
 
 /**
  * 성부·마디마다 빈 시간을 쉼표로 채우고 깨진 부분을 정리하는 명령을 만든다.
- *  - 음표가 하나도 없는 성부·마디의 쉼표는 지운다 (온쉼표 마디로 표시됨).
+ *  - 음표(또는 잇단음표 묶음)가 하나도 없는 성부·마디의 쉼표는 지운다 (온쉼표 마디로 표시됨).
  *  - 마디 길이를 넘는 쉼표(박자 변경 후)는 지운다.
  *  - 일부만 남은 잇단음표 묶음은 지운 뒤 다시 채운다.
  */
@@ -158,11 +158,13 @@ export function restFill(p: Project, ids: IdGenerator): Command[] {
           if (mi === undefined) continue;
           const L = tl.measureLengths[mi]!;
           const remove = new Set<Id>();
-          const hasChord = list.some((e) => e.kind === "chord" && !(e.tupletGroupId && broken.has(e.tupletGroupId)));
+          // 온전한 잇단음표 묶음은 쉼표뿐이어도 내용으로 본다(방금 만든 빈 셋잇단 등).
+          const intactTuplet = (e: VoiceEvent) => !!e.tupletGroupId && !broken.has(e.tupletGroupId);
+          const hasChord = list.some((e) => (e.kind === "chord" && !(e.tupletGroupId && broken.has(e.tupletGroupId))) || intactTuplet(e));
           for (const e of list) {
             const end = add(e.position.offset, durationLength(e.duration));
             if (e.tupletGroupId && broken.has(e.tupletGroupId)) remove.add(e.id);
-            else if (e.kind === "rest" && (!hasChord || gt(end, L))) remove.add(e.id);
+            else if (e.kind === "rest" && !intactTuplet(e) && (!hasChord || gt(end, L))) remove.add(e.id);
           }
           for (const id of remove) commands.push({ type: "deleteEvent", eventId: id, remove: true });
           if (!hasChord) continue;
@@ -310,6 +312,8 @@ export function enterAtCursor(
 ): EditResult {
   const mi = p.measures.findIndex((m) => m.id === cursor.measureId);
   if (mi < 0) return fail("마디를 찾을 수 없습니다.");
+  const member = tupletMemberAt(p, cursor);
+  if (member) return enterIntoTuplet(p, cursor, member, content, ids);
   const id = ids();
   const placed = placeEvent(
     p,
@@ -326,6 +330,100 @@ export function enterAtCursor(
   if (!r.ok) return r;
   // 나뉘었으면 마지막 조각을 선택한다: 이어서 T를 누르면 그 끝에서 붙임줄이 이어진다.
   return { ok: true, commands: r.commands, cursor: placed.next, selectEventId: placed.lastId };
+}
+
+// ───────────── 잇단음표 ─────────────
+
+/** 커서 위치에서 시작하는 잇단음표 묶음 구성원. */
+function tupletMemberAt(p: Project, cursor: Cursor): VoiceEvent | null {
+  const loc = locateVoice(p, cursor.voiceId);
+  if (!loc) return null;
+  return (
+    loc.voice.events.find(
+      (e) => e.tupletGroupId && e.position.measureId === cursor.measureId && cmp(e.position.offset, cursor.offset) === 0,
+    ) ?? null
+  );
+}
+
+/** 잇단음표 안 입력: 그 자리 구성원의 길이·묶음을 그대로 쓰고 내용만 바꾼다. */
+function enterIntoTuplet(
+  p: Project,
+  cursor: Cursor,
+  member: VoiceEvent,
+  content: { kind: "rest" } | { kind: "chord"; pitches: Pitch[] },
+  ids: IdGenerator,
+): EditResult {
+  const id = ids();
+  const base = { id, position: member.position, duration: member.duration, tupletGroupId: member.tupletGroupId! };
+  const event: VoiceEvent =
+    content.kind === "rest" ? { ...base, kind: "rest" } : { ...base, kind: "chord", notes: content.pitches.map((pitch) => ({ id: ids(), pitch })) };
+  const commands: Command[] = [{ type: "insertEvent", voiceId: cursor.voiceId, event }];
+  const L = measureLength(p, cursor.measureId);
+  const end = add(cursor.offset, durationLength(member.duration));
+  let next: Cursor = { ...cursor, offset: end };
+  if (cmp(end, L) === 0) {
+    const mi = p.measures.findIndex((m) => m.id === cursor.measureId);
+    const { commands: add_, measureIds } = ensureMeasures(p, mi + 1, ids);
+    commands.push(...add_);
+    next = { ...cursor, measureId: measureIds[mi + 1]!, offset: ZERO };
+  }
+  const r = withRestFill(p, commands, ids);
+  if (!r.ok) return r;
+  return { ok: true, commands: r.commands, cursor: next, selectEventId: id };
+}
+
+export interface TupletRatioInput {
+  actual: number;
+  normal: number;
+}
+
+/**
+ * 잇단음표 만들기. span(입력 길이) 동안 actual개의 음을 넣는 묶음을 쉼표로 만든다.
+ * 구성원 음표 종류 = span ÷ normal (점 없는 음표여야 한다).
+ *  예) 4분음표 span + 3:2 → 8분 셋잇단음표, 점4분 span + 2:3 → 8분 두잇단음표, 4분 span + 5:4 → 16분 다섯잇단음표.
+ * 커서는 묶음 처음에 두어 이어서 음을 입력하면 구성원을 하나씩 채운다.
+ */
+export function createTuplet(p: Project, cursor: Cursor, span: Duration, ratio: TupletRatioInput, ids: IdGenerator): EditResult {
+  const { actual, normal } = ratio;
+  if (!Number.isInteger(actual) || !Number.isInteger(normal) || actual < 2 || normal < 1 || actual > 32 || normal > 32 || actual === normal)
+    return fail("잇단음표 비율이 올바르지 않습니다.");
+  if (span.tuplet) return fail("잇단음표 안에 잇단음표를 넣는 기능(중첩)은 아직 지원하지 않습니다.");
+  const spanLen = durationLength(span);
+  const memberLen = frac(spanLen.n, spanLen.d * normal);
+  const value = (["whole", "half", "quarter", "eighth", "16th", "32nd", "64th", "128th"] as NoteValue[]).find((v) => cmp(baseLength(v), memberLen) === 0);
+  if (!value) return fail(`이 길이로는 ${actual}:${normal} 잇단음표를 만들 수 없습니다. 다른 음길이를 고르세요.`);
+  const L = measureLength(p, cursor.measureId);
+  if (gt(add(cursor.offset, spanLen), L)) return fail("잇단음표가 마디선을 넘습니다. 남은 길이 안에서 만드세요.");
+  const gid = ids();
+  const duration: Duration = { value, dots: 0, tuplet: { actual, normal } };
+  const each = durationLength(duration);
+  const commands: Command[] = [];
+  let at = cursor.offset;
+  let firstId = "";
+  for (let k = 0; k < actual; k++) {
+    const id = ids();
+    if (k === 0) firstId = id;
+    commands.push({
+      type: "insertEvent",
+      voiceId: cursor.voiceId,
+      event: { id, kind: "rest", position: { measureId: cursor.measureId, offset: at }, duration, tupletGroupId: gid },
+    });
+    at = add(at, each);
+  }
+  const r = withRestFill(p, commands, ids);
+  if (!r.ok) return r;
+  return { ok: true, commands: r.commands, cursor, selectEventId: firstId };
+}
+
+/** 잇단음표 묶음을 통째로 지운다 (안의 음표 포함). 빈 시간은 일반 쉼표로 채운다. */
+export function removeTuplet(p: Project, eventId: Id, ids: IdGenerator): EditResult {
+  const loc = locateEvent(p, eventId);
+  if (!loc?.event.tupletGroupId) return fail("잇단음표를 선택하세요.");
+  const gid = loc.event.tupletGroupId;
+  const members = loc.voice.events.filter((e) => e.tupletGroupId === gid);
+  const r = withRestFill(p, members.map((e) => ({ type: "deleteEvent", eventId: e.id, remove: true }) as Command), ids);
+  if (!r.ok) return r;
+  return { ok: true, commands: r.commands, cursor: { voiceId: loc.voice.id, measureId: loc.event.position.measureId, offset: members.reduce((m, e) => (lt(e.position.offset, m) ? e.position.offset : m), loc.event.position.offset) } };
 }
 
 /**
@@ -386,13 +484,14 @@ export function addPitchToEvent(p: Project, eventId: Id, pitch: Pitch, ids: IdGe
 }
 
 /**
- * 길이 변경. 길어지면 뒤 음표를 덮어쓰고, 짧아지면 남는 시간을 쉼표로 채운다. 잇단음표 정보는 지운다.
+ * 길이 변경. 길어지면 뒤 음표를 덮어쓰고, 짧아지면 남는 시간을 쉼표로 채운다. 잇단음표 구성원은 바꿀 수 없다.
  * 마디선을 넘으면 다음 마디로 나누어 붙임줄로 잇는다.
  */
 export function changeDuration(p: Project, eventId: Id, duration: Duration, ids: IdGenerator): EditResult {
   const loc = locateEvent(p, eventId);
   if (!loc) return fail("선택한 음표를 찾을 수 없습니다.");
   const e = loc.event;
+  if (e.tupletGroupId) return fail("잇단음표 안 음표의 길이는 바꿀 수 없습니다. 잇단음표를 지운 뒤 다시 입력하세요.");
   const mi = p.measures.findIndex((m) => m.id === e.position.measureId);
   const content =
     e.kind === "rest"

@@ -27,6 +27,8 @@ import {
   shiftSemitone,
   shiftEvents,
   notateLength,
+  createTuplet,
+  removeTuplet,
   toggleTie,
 } from "../src/index.js";
 
@@ -267,6 +269,65 @@ describe("길이 나누기", () => {
     state = apply(state, r);
     state = apply(state, changeDuration(state.project, r.ok ? r.selectEventId! : "", dur("whole"), ids));
     expect(voiceEvents(state).map(describeEv)).toEqual(["r:half", "A4:half~", "A4:half", "r:half"]);
+  });
+});
+
+describe("잇단음표·겹점", () => {
+  const tup = (e: VoiceEvent) => (e.duration.tuplet ? `(${e.duration.tuplet.actual}:${e.duration.tuplet.normal})` : "");
+  const show = (s: EditorState) => voiceEvents(s).map((e) => describeEv(e) + tup(e));
+
+  it("4분음표 길이 + 3:2 → 8분 셋잇단 쉼표 3개, 이어 입력하면 하나씩 채워지고 다음 박으로 넘어간다", () => {
+    let { state, ids, rh, m } = setup();
+    const c0: Cursor = { voiceId: rh, measureId: m(0), offset: ZERO };
+    const r = createTuplet(state.project, c0, dur("quarter"), { actual: 3, normal: 2 }, ids);
+    state = apply(state, r);
+    expect(show(state)).toEqual(["r:eighth(3:2)", "r:eighth(3:2)", "r:eighth(3:2)", "r:quarter", "r:half"]);
+    let cur = r.ok ? r.cursor! : c0;
+    for (const p of ["C5", "D5", "E5", "F5"]) {
+      const x = enterAtCursor(state.project, cur, { kind: "chord", pitches: [parsePitch(p)] }, dur("quarter"), ids);
+      state = apply(state, x);
+      if (x.ok) cur = x.cursor!;
+    }
+    expect(show(state)).toEqual(["C5:eighth(3:2)", "D5:eighth(3:2)", "E5:eighth(3:2)", "F5:quarter", "r:half"]);
+    expect(new Set(voiceEvents(state).slice(0, 3).map((e) => e.tupletGroupId)).size).toBe(1);
+    expect(validateProject(state.project).filter((i) => i.severity === "error")).toEqual([]);
+  });
+
+  it("다섯잇단(5:4)·여섯잇단(6:4)·두잇단(2:3)", () => {
+    let { state, ids, rh, m } = setup();
+    state = apply(state, createTuplet(state.project, { voiceId: rh, measureId: m(0), offset: ZERO }, dur("quarter"), { actual: 5, normal: 4 }, ids));
+    state = apply(state, createTuplet(state.project, { voiceId: rh, measureId: m(0), offset: frac(1, 4) }, dur("quarter"), { actual: 6, normal: 4 }, ids));
+    state = apply(state, createTuplet(state.project, { voiceId: rh, measureId: m(1), offset: ZERO }, dur("quarter", 1), { actual: 2, normal: 3 }, ids));
+    const s = show(state);
+    expect(s.filter((x) => x.endsWith("(5:4)"))).toEqual(Array(5).fill("r:16th(5:4)"));
+    expect(s.filter((x) => x.endsWith("(6:4)"))).toEqual(Array(6).fill("r:16th(6:4)"));
+    expect(s.filter((x) => x.endsWith("(2:3)"))).toEqual(Array(2).fill("r:eighth(2:3)"));
+    expect(validateProject(state.project).filter((i) => i.severity === "error")).toEqual([]);
+  });
+
+  it("만들 수 없는 길이·마디선을 넘는 잇단음표는 거부하고, 구성원 길이 변경도 거부한다", () => {
+    let { state, ids, rh, m } = setup();
+    expect(createTuplet(state.project, { voiceId: rh, measureId: m(0), offset: ZERO }, dur("quarter", 1), { actual: 3, normal: 2 }, ids).ok).toBe(false);
+    expect(createTuplet(state.project, { voiceId: rh, measureId: m(0), offset: frac(7, 8) }, dur("quarter"), { actual: 3, normal: 2 }, ids).ok).toBe(false);
+    const r = createTuplet(state.project, { voiceId: rh, measureId: m(0), offset: ZERO }, dur("quarter"), { actual: 3, normal: 2 }, ids);
+    state = apply(state, r);
+    expect(changeDuration(state.project, r.ok ? r.selectEventId! : "", dur("quarter"), ids).ok).toBe(false);
+  });
+
+  it("잇단음표 지우기: 묶음 전체가 일반 쉼표로 바뀐다", () => {
+    let { state, ids, rh, m } = setup();
+    const r = createTuplet(state.project, { voiceId: rh, measureId: m(0), offset: frac(1, 4) }, dur("quarter"), { actual: 3, normal: 2 }, ids);
+    state = apply(state, r);
+    state = apply(state, enterAtCursor(state.project, { voiceId: rh, measureId: m(0), offset: ZERO }, { kind: "chord", pitches: [parsePitch("G4")] }, dur("quarter"), ids));
+    state = apply(state, removeTuplet(state.project, voiceEvents(state)[2]!.id, ids));
+    expect(show(state)).toEqual(["G4:quarter", "r:quarter", "r:half"]);
+  });
+
+  it("겹점: 겹점4분 = 7/16, 마디 합계 유지", () => {
+    let { state, ids, rh, m } = setup();
+    state = apply(state, enterAtCursor(state.project, { voiceId: rh, measureId: m(0), offset: ZERO }, { kind: "chord", pitches: [parsePitch("A4")] }, dur("quarter", 2), ids));
+    expect(show(state)).toEqual(["A4:quarter..", "r:16th", "r:half"]);
+    expect(validateProject(state.project).filter((i) => i.severity === "error")).toEqual([]);
   });
 });
 

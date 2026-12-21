@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { beamStates, dur, sequentialIds, type VoiceEvent, frac } from "@composer-ai/score-model";
+import { beamGroups, beamStates, dur, sequentialIds, type VoiceEvent, frac } from "@composer-ai/score-model";
 import { exportMusicXML, largePiano, TEST_SCORES } from "../src/index.js";
 
 const ev = (value: Parameters<typeof dur>[0], i: number): VoiceEvent => ({
@@ -20,6 +20,16 @@ describe("빔 단계 상태 (MusicXML <beam>)", () => {
   });
   it("점8분 + 16분: 16분음표는 2단계 backward hook", () => {
     expect(beamStates([ev("eighth", 0), ev("16th", 3)])).toEqual([["begin"], ["end", "backward hook"]]);
+  });
+});
+
+describe("빔 묶음과 잇단음표", () => {
+  it("박 경계를 넘는 4:3 잇단음표는 묶음 전체를 한 빔으로, 뒤 잇단음표와는 잇지 않는다", () => {
+    const p = TEST_SCORES.tuplets(sequentialIds("t"));
+    const m2 = p.measures[2]!.id;
+    const evs = p.parts[0]!.staves[0]!.voices[0]!.events.filter((e) => e.position.measureId === m2);
+    const groups = beamGroups(evs, frac(1, 4)).map((g) => g.map((id) => evs.find((e) => e.id === id)!.tupletGroupId ?? "-"));
+    expect(groups.map((g) => [new Set(g).size, g.length])).toEqual([[1, 4], [1, 7]]);
   });
 });
 
