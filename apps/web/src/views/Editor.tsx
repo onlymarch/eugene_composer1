@@ -140,6 +140,14 @@ export function Editor({ store, onHome }: { store: Store; onHome: () => void }) 
           ))}
         </select>
         <button onClick={() => store.enterRest()} title="쉼표 (0)">쉼표</button>
+        <span className="sep" />
+        <span className="voices" role="group" aria-label="성부">
+          {[1, 2, 3, 4].map((n) => (
+            <button key={n} className={`voice v${n}btn ${s.voice === n ? "on" : ""}`} onClick={() => store.setVoice(n)} title={`성부 ${n} (Alt+${n})`} aria-label={`성부 ${n}`}>
+              {n}
+            </button>
+          ))}
+        </span>
         <button onClick={() => store.toggleTie()} title="붙임줄 (T)" aria-label="붙임줄">⁀</button>
         <span className="sep" />
         <button onClick={() => store.setAlter(1)} title="올림표 (+)" aria-label="올림표">♯</button>
@@ -208,7 +216,7 @@ export function Editor({ store, onHome }: { store: Store; onHome: () => void }) 
       <footer className="bottom">
         <Piano onKey={(midi, chord) => store.enterMidi(midi, chord)} />
         <div className="hint small">
-          N 입력 모드 · A–G 음 입력 · Shift+A–G 화음 · 2–7 음길이 · . 점 · Shift+. 겹점 · Shift+2~7 잇단음표 · 0 쉼표 · T 붙임줄 · ↑↓ 반음 · Ctrl+↑↓ 옥타브 · +/− 임시표 · Shift+클릭 범위 선택 · Ctrl+A 성부 전체 · Space 재생 · 소리: 임시 합성음
+          N 입력 모드 · A–G 음 입력 · Shift+A–G 화음 · 2–7 음길이 · . 점 · Shift+. 겹점 · Shift+2~7 잇단음표 · 0 쉼표 · T 붙임줄 · Alt+1~4 성부 · ↑↓ 반음 · Ctrl+↑↓ 옥타브 · +/− 임시표 · Shift+클릭 범위 선택 · Ctrl+A 성부 전체 · Space 재생 · 소리: 임시 합성음
         </div>
       </footer>
     </div>
@@ -297,6 +305,7 @@ function handleKey(store: Store, e: KeyboardEvent) {
     if (k === "ArrowDown") return done(), store.shiftSelection(-12);
     return;
   }
+  if (e.altKey && !e.shiftKey && /^Digit[1-4]$/.test(e.code)) return done(), store.setVoice(Number(e.code.slice(5)));
   if (e.shiftKey && !e.altKey) {
     const tp = TUPLETS.find((x) => x.code === e.code);
     if (tp) {

@@ -213,8 +213,11 @@ export function exportMusicXML(p: Project): string {
         const midClefs = s.clefs
           .filter((c) => c.position.measureId === m.id && !isZero(c.position.offset))
           .sort((a, b) => cmp(a.position.offset, b.position.offset));
+        // 이 마디에 음표가 있는 성부가 둘 이상이면 기둥 방향을 고정한다: 홀수 성부 위, 짝수 성부 아래.
+        const activeVoices = s.voices.filter((v) => v.events.some((e) => e.kind === "chord" && e.position.measureId === m.id)).length;
         s.voices.forEach((v, vi) => {
           const voiceNo = staffNo * 4 - 4 + v.number; // 오선마다 고유 성부 번호 (MusicXML 관례)
+          const stem: "up" | "down" | null = activeVoices >= 2 ? (v.number % 2 === 1 ? "up" : "down") : null;
           const events = v.events
             .filter((e) => e.position.measureId === m.id)
             .sort((a, b) => cmp(a.position.offset, b.position.offset));
@@ -249,7 +252,7 @@ export function exportMusicXML(p: Project): string {
               out.push(`<attributes>${clefXml(c.clef.sign, c.clef.line, c.clef.octaveChange, staffNo, multi)}</attributes>`);
             }
             moveTo(e.position.offset, voiceNo, staffNo);
-            writeEvent(e, voiceNo, staffNo, multi, acc, beamOf.get(e.id), tupletEdges, pendingTies, tieKey);
+            writeEvent(e, voiceNo, staffNo, multi, acc, beamOf.get(e.id), tupletEdges, pendingTies, tieKey, stem);
             cursor = add(e.position.offset, durationLength(e.duration));
           }
           for (const c of clefQueue) {
@@ -274,6 +277,7 @@ export function exportMusicXML(p: Project): string {
     tupletEdges: Map<Id, { first: Id; last: Id }>,
     pendingTies: Map<string, Pitch[]>,
     tieKey: string,
+    stem: "up" | "down" | null,
   ) {
     const d = dv(durationLength(e.duration));
     const common = (tieXml: string, notations: string[]) => {
@@ -317,7 +321,7 @@ export function exportMusicXML(p: Project): string {
       const notations = tied + (i === 0 ? tupNotation : "");
       out.push(
         `<note id="${esc(n.id)}">${i > 0 ? "<chord/>" : ""}<pitch><step>${n.pitch.step}</step>${alter}<octave>${n.pitch.octave}</octave></pitch>` +
-          `${s}${accXml}${tm}${staffXml}${i === 0 ? beamXml : ""}${notations ? `<notations>${notations}</notations>` : ""}</note>`,
+          `${s}${accXml}${tm}${stem ? `<stem>${stem}</stem>` : ""}${staffXml}${i === 0 ? beamXml : ""}${notations ? `<notations>${notations}</notations>` : ""}</note>`,
       );
     });
     pendingTies.set(tieKey, nextTies);

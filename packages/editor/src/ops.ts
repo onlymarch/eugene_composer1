@@ -584,6 +584,22 @@ export function neighborEvent(p: Project, eventId: Id, dir: 1 | -1): VoiceEvent 
   return list[i + dir] ?? null;
 }
 
+// ───────────── 성부 ─────────────
+
+/** 오선의 n번 성부(1~4). 없으면 만드는 명령을 함께 돌려준다. */
+export function voiceForStaff(p: Project, staffId: Id, number: number, ids: IdGenerator): { voiceId: Id; commands: Command[] } | null {
+  if (!Number.isInteger(number) || number < 1 || number > 4) return null;
+  for (const part of p.parts)
+    for (const staff of part.staves)
+      if (staff.id === staffId) {
+        const v = staff.voices.find((x) => x.number === number);
+        if (v) return { voiceId: v.id, commands: [] };
+        const voiceId = ids();
+        return { voiceId, commands: [{ type: "addVoice", staffId, voice: { id: voiceId, number, events: [] } }] };
+      }
+  return null;
+}
+
 // ───────────── 마디·시간축 ─────────────
 
 export function appendMeasures(p: Project, count: number, ids: IdGenerator): EditResult {

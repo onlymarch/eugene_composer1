@@ -224,10 +224,24 @@ export function tuplets(ids: IdGenerator = randomId): Project {
   return b.build();
 }
 
+/** 7. 여러 성부: 피아노 오른손 성부 1·2(같은 시점 같은 음 포함), 2마디째는 성부 1만. */
+export function voices(ids: IdGenerator = randomId): Project {
+  const p = base("Test 7 · Voices", 2, { bpm: 90 }, ids);
+  p.parts.push(createPart("piano", p.measures[0]!.id, ids));
+  const b = new Builder(p, ids);
+  b.seq(0, 0, 1, 0, [["quarter", ["E5"]], ["quarter", ["F5"]], ["half", ["G5"]]]);
+  b.seq(0, 0, 2, 0, [["half", ["C5"]], ["quarter", ["D5"]], ["quarter", ["G5"]]]); // 4박째 G5는 성부 1의 2분음표와 같은 음
+  b.seq(0, 0, 1, 1, [["whole", ["C5"]]]);
+  b.seq(0, 1, 1, 0, [["whole", ["C3", "G3"]]]);
+  b.seq(0, 1, 1, 1, [["whole", ["C3"]]]);
+  return b.build();
+}
+
 export const TEST_SCORES = {
   piano8: pianoEight,
   keyTime: keyTimeChanges,
   rhythms,
   chamber,
   tuplets,
+  voices,
 } as const;

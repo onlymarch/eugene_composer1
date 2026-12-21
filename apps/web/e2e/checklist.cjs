@@ -539,6 +539,60 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
       ]);
     }
 
+    // ── 14. (M3-a) 성부 2 입력(Alt+2)·기둥 방향·성부별 화면 연결 ──
+    {
+      const p = page2;
+      await rendered(p);
+      let mm = await model(p);
+      // 13번에서 입력한 마디(낮은 오선, 성부 1에 셋잇단이 있는 마디)를 찾는다.
+      const lowerV1 = mm.project.parts[0].staves[1].voices[0];
+      const trip = lowerV1.events.find((e) => e.kind === "chord" && e.duration.tuplet && e.duration.tuplet.actual === 3 && e.position.offset.n === 0);
+      const k = mm.project.measures.findIndex((x) => x.id === trip.position.measureId);
+      const v1Before = fmt(events(mm.project, 1).filter((e) => e.m === k));
+      await clickNote(p, trip.notes[0].id);
+      await key(p, "Alt+2");
+      await setInput(p, true);
+      await keys(p, ["6", "e", "e"]);
+      await rendered(p);
+      mm = await model(p);
+      const staff = mm.project.parts[0].staves[1];
+      const v2 = staff.voices.find((v) => v.number === 2);
+      const v2ev = v2 ? v2.events.filter((e) => mm.project.measures.findIndex((x) => x.id === e.position.measureId) === k).sort((a, b) => a.position.offset.n / a.position.offset.d - b.position.offset.n / b.position.offset.d) : [];
+      const v2desc = v2ev.map((e) => `${e.position.offset.n}/${e.position.offset.d}:${e.kind === "rest" ? "R" : e.notes[0].pitch.step}/${e.duration.value}`).join(" ");
+      const v1After = fmt(events(mm.project, 1).filter((e) => e.m === k));
+      const ids = (evs) => evs.flatMap((e) => (e.kind === "chord" ? e.notes.map((n) => n.id) : []));
+      const v1ids = ids(lowerV1.events.filter((e) => mm.project.measures.findIndex((x) => x.id === e.position.measureId) === k));
+      const v2ids = ids(v2ev);
+      // 기둥 방향: 기둥 사각형의 세로 중심이 음표머리보다 위면 위 기둥
+      const stems = await S(p, ([a, b]) => {
+        const dir = (id) => {
+          const head = window.__layout.noteHead(id);
+          const g = window.__layout.elements(id)[0];
+          const stem = g && (g.closest(".vf-stavenote") ?? g).querySelector(".vf-stem");
+          if (!head || !stem) return "?";
+          const h = head.getBoundingClientRect(), s = stem.getBoundingClientRect();
+          return s.top + s.height / 2 < h.top + h.height / 2 ? "up" : "down";
+        };
+        const heads = [...a, ...b].map((i) => window.__layout.noteHead(i));
+        return { v1: a.map(dir), v2: b.map(dir), mapped: heads.filter(Boolean).length, distinct: new Set(heads.filter(Boolean)).size };
+      }, [v1ids, v2ids]);
+      const voiceState = await S(p, () => window.__composer.state.voice);
+      await key(p, "Alt+1");
+      const back = await S(p, () => { const c = window.__composer; const v = c.state.editor.project.parts[0].staves[1].voices.find((x) => x.id === c.state.cursor.voiceId); return [c.state.voice, v && v.number]; });
+      const errs = await S(p, () => window.__composer.state.issues.filter((x) => x.severity === "error").length);
+      await setInput(p, false);
+      await shot(p, "14-voices.png");
+      record(14, "(M3-a) 성부 2 입력과 성부별 화면 연결", [
+        check("Alt+2 → 성부 2 생성, 2분음표 E 2개 입력", voiceState === 2 && v2desc === "0/1:E/half 1/2:E/half", v2desc),
+        check("성부 1 내용은 그대로", v1After === v1Before, v1After),
+        check("두 성부의 모든 음에 서로 다른 음표머리 연결", stems.mapped === v1ids.length + v2ids.length && stems.distinct === stems.mapped, JSON.stringify(stems)),
+        // 빔으로 묶인 음의 기둥은 빔 쪽에서 그려져 음표 묶음 안에 없다("?"). 빔 없는 음으로만 판정한다.
+        check("기둥 방향: 성부 1 위, 성부 2 아래 (빔 없는 음 기준)", stems.v1.filter((d) => d !== "?").length >= 1 && stems.v2.filter((d) => d !== "?").length >= 1 && stems.v1.every((d) => d === "up" || d === "?") && stems.v2.every((d) => d === "down" || d === "?"), JSON.stringify(stems)),
+        check("Alt+1 → 커서가 성부 1로", back[0] === 1 && back[1] === 1, JSON.stringify(back)),
+        check("검증 오류 0건", errs === 0, errs),
+      ]);
+    }
+
     // 재생 강조 스크린숏 (참고용)
     await key(page2, " ");
     await page2.waitForTimeout(900);

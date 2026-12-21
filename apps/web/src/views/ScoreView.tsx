@@ -67,6 +67,11 @@ export function ScoreView({ store }: { store: Store }) {
       if (loc.event.kind === "rest") mark(loc.event.id, cls);
       else for (const n of loc.event.notes) mark(n.id, cls);
     };
+    // 성부 2~4는 색으로 구분한다(성부 1은 검정).
+    root.querySelectorAll(".v2, .v3, .v4").forEach((e) => e.classList.remove("v2", "v3", "v4"));
+    for (const part of project.parts)
+      for (const st of part.staves)
+        for (const v of st.voices) if (v.number >= 2) for (const e of v.events) markEvent(e.id, `v${v.number}`);
     for (const id of selection) markEvent(id, "sel");
     if (noteId) layout.noteHead(noteId)?.classList.add("selnote");
     if (cursor) {
@@ -97,9 +102,12 @@ export function ScoreView({ store }: { store: Store }) {
     // 입력 모드: 오선을 누른 높이의 음을 그 박자 위치에 넣는다.
     if (s.inputMode) {
       const evId = t.kind === "note" || t.kind === "rest" ? t.eventId : t.kind === "empty" ? t.eventId : null;
-      let cursor: ed.Cursor = { voiceId: staff.voices[0]!.id, measureId: measure.id, offset: { n: 0, d: 1 } };
+      // 지금 고른 성부에 넣는다(없으면 만든다). 위치는 누른 자리의 음표·쉼표(어느 성부든) 시작점.
+      const voiceId = store.voiceIn(staff.id) ?? staff.voices[0]!.id;
+      const project = store.getState().editor.project;
+      let cursor: ed.Cursor = { voiceId, measureId: measure.id, offset: { n: 0, d: 1 } };
       const loc = evId ? ed.locateEvent(project, evId) : null;
-      if (loc) cursor = { voiceId: loc.voice.id, measureId: loc.event.position.measureId, offset: loc.event.position.offset };
+      if (loc) cursor = { voiceId, measureId: loc.event.position.measureId, offset: loc.event.position.offset };
       const tl = buildTimeline(project);
       const clef = clefAt(staff, { measureId: cursor.measureId, offset: cursor.offset }, tl).clef;
       const { step, octave } = pitchAtStaffPosition(h.staffPos, clef);

@@ -76,14 +76,24 @@ function buildLayout(osmd: Any, project: Project, container: HTMLElement): Score
   // (마디, 오선, 시간) → 이벤트
   const ours = new Map<string, VoiceEvent[]>();
   const hasEvents = new Set<string>();
+  // 성부 번호는 내보내기와 같은 규칙(오선 안 번호 n → MusicXML voice = 오선번호×4−4+n)으로 붙어 온다.
+  // 키에 성부를 넣어야 두 성부가 같은 시점에 같은 음·쉼표를 가질 때 섞이지 않는다.
+  const xmlVoice = new Map<Id, number>();
+  project.parts.forEach((part) =>
+    part.staves.forEach((st, k) => {
+      for (const v of st.voices) for (const e of v.events) xmlVoice.set(e.id, (k + 1) * 4 - 4 + v.number);
+    }),
+  );
   staves.forEach((st, si) => {
-    for (const v of st.voices)
+    st.voices.forEach((v, vi) => {
       for (const e of v.events) {
         const mi = tl.measureIndex.get(e.position.measureId)!;
         const k = `${mi}|${si}|${e.position.offset.n}/${e.position.offset.d}`;
         (ours.get(k) ?? ours.set(k, []).get(k)!).push(e);
-        hasEvents.add(`${mi}|${si}`);
+        // 온마디 쉼표는 첫 성부가 비었을 때만 그려진다.
+        if (vi === 0) hasEvents.add(`${mi}|${si}`);
       }
+    });
   });
 
   const items: Item[] = [];
@@ -105,10 +115,13 @@ function buildLayout(osmd: Any, project: Project, container: HTMLElement): Score
       const measureId = project.measures[mi]!.id;
       for (const se of gm.staffEntries) {
         const ts = se.relInMeasureTimestamp;
-        const candidates = ours.get(`${mi}|${si}|${ts.Numerator}/${ts.Denominator}`) ?? [];
+        const atTime = ours.get(`${mi}|${si}|${ts.Numerator}/${ts.Denominator}`) ?? [];
         for (const gve of se.graphicalVoiceEntries) {
           const gns: Any[] = gve.notes;
           if (!gns.length) continue;
+          const vid: number | undefined = gve.parentVoiceEntry?.ParentVoice?.VoiceId;
+          const sameVoice = vid === undefined ? atTime : atTime.filter((e) => xmlVoice.get(e.id) === vid);
+          const candidates = sameVoice.length ? sameVoice : atTime;
           const group: Element | null = gns[0].getSVGGElement?.() ?? null;
           if (!group) continue;
           if (gns[0].sourceNote.isRest()) {

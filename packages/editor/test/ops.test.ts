@@ -331,6 +331,26 @@ describe("잇단음표·겹점", () => {
   });
 });
 
+describe("성부", () => {
+  it("성부 2를 만들어 입력하면 성부 1과 따로 쉼표가 채워지고, 성부 2가 빈 마디에는 쉼표가 없다", async () => {
+    const { voiceForStaff } = await import("../src/ops.js");
+    let { state, ids, rh, m } = setup();
+    state = apply(state, enterAtCursor(state.project, { voiceId: rh, measureId: m(0), offset: ZERO }, { kind: "chord", pitches: [parsePitch("E5")] }, dur("whole"), ids));
+    const staffId = state.project.parts[0]!.staves[0]!.id;
+    const v = voiceForStaff(state.project, staffId, 2, ids)!;
+    expect(v.commands).toHaveLength(1);
+    state = apply(state, { ok: true, commands: v.commands });
+    expect(voiceForStaff(state.project, staffId, 2, ids)!.commands).toHaveLength(0);
+    state = apply(state, enterAtCursor(state.project, { voiceId: v.voiceId, measureId: m(0), offset: frac(1, 4) }, { kind: "chord", pitches: [parsePitch("C5")] }, dur("quarter"), ids));
+    const v2 = state.project.parts[0]!.staves[0]!.voices.find((x) => x.number === 2)!;
+    expect(v2.events.filter((e) => e.position.measureId === m(0)).map((e) => describeEv(e)).sort()).toEqual(["C5:quarter", "r:half", "r:quarter"].sort());
+    expect(v2.events.some((e) => e.position.measureId === m(1))).toBe(false);
+    expect(voiceEvents(state).map(describeEv)).toEqual(["E5:whole"]);
+    expect(validateProject(state.project).filter((i) => i.severity === "error")).toEqual([]);
+    expect(voiceForStaff(state.project, staffId, 5, ids)).toBeNull();
+  });
+});
+
 describe("spellMidi (가상 건반 철자)", () => {
   it("조표에 있는 음은 조표대로, 없는 검은건반은 조의 방향대로 적는다", async () => {
     const { spellMidi } = await import("../src/ops.js");

@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-21T00:29:29.509Z",
+  "date": "2026-12-21T00:32:35.706Z",
   "browser": "chromium (Playwright 1.63.0), 1280×900",
   "pageErrors": [],
-  "passed": 13,
-  "total": 13,
+  "passed": 14,
+  "total": 14,
   "results": [
     {
       "id": 1,
@@ -270,7 +270,7 @@
         {
           "name": "화음의 위 음표머리 클릭 → 그 음만 선택",
           "ok": true,
-          "detail": "n08382bead87d462 vs n08382bead87d462"
+          "detail": "n00b953ae02a442b vs n00b953ae02a442b"
         }
       ]
     },
@@ -335,6 +335,43 @@
           "name": "화면에 잇단음표 묶음 2개를 그림(괄호·숫자)",
           "ok": true,
           "detail": "0 → 2"
+        },
+        {
+          "name": "검증 오류 0건",
+          "ok": true,
+          "detail": "0"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "(M3-a) 성부 2 입력과 성부별 화면 연결",
+      "pass": true,
+      "checks": [
+        {
+          "name": "Alt+2 → 성부 2 생성, 2분음표 E 2개 입력",
+          "ok": true,
+          "detail": "0/1:E/half 1/2:E/half"
+        },
+        {
+          "name": "성부 1 내용은 그대로",
+          "ok": true,
+          "detail": "6@0/1:C#3/eighth 6@1/12:D3/eighth 6@1/6:E3/eighth 6@1/4:C#3/16th 6@3/10:D3/16th 6@7/20:E3/16th 6@2/5:F#3/16th 6@9/20:G3/16th 6@1/2:A3/quarter.. 6@15/16:R/16th"
+        },
+        {
+          "name": "두 성부의 모든 음에 서로 다른 음표머리 연결",
+          "ok": true,
+          "detail": "{\"v1\":[\"?\",\"?\",\"?\",\"?\",\"?\",\"?\",\"?\",\"?\",\"up\"],\"v2\":[\"down\",\"down\"],\"mapped\":11,\"distinct\":11}"
+        },
+        {
+          "name": "기둥 방향: 성부 1 위, 성부 2 아래 (빔 없는 음 기준)",
+          "ok": true,
+          "detail": "{\"v1\":[\"?\",\"?\",\"?\",\"?\",\"?\",\"?\",\"?\",\"?\",\"up\"],\"v2\":[\"down\",\"down\"],\"mapped\":11,\"distinct\":11}"
+        },
+        {
+          "name": "Alt+1 → 커서가 성부 1로",
+          "ok": true,
+          "detail": "[1,1]"
         },
         {
           "name": "검증 오류 0건",

@@ -49,6 +49,17 @@ describe("MusicXML 내보내기", () => {
     });
   }
 
+  it("성부 2개인 마디만 기둥 방향 고정(성부 1 위, 성부 2 아래), 성부 번호는 오선마다 고유", () => {
+    const xml = exportMusicXML(TEST_SCORES.voices(sequentialIds("v")));
+    const m1 = xml.split("<measure ")[1]!;
+    const m2 = xml.split("<measure ")[2]!;
+    expect([...m1.matchAll(/<voice>1<\/voice>.*?<stem>(\w+)<\/stem>/g)].map((x) => x[1])).toEqual(["up", "up", "up"]);
+    expect([...m1.matchAll(/<voice>2<\/voice>.*?<stem>(\w+)<\/stem>/g)].map((x) => x[1])).toEqual(["down", "down", "down"]);
+    expect(m1).toContain("<voice>5</voice>"); // 왼손(오선 2) 성부 1
+    expect(m2).not.toContain("<stem>");
+    expect(m1).toContain("<backup>");
+  });
+
   it("피아노 대보표: <staves>2</staves>, 두 음자리표에 오선 번호가 붙는다", () => {
     const xml = exportMusicXML(TEST_SCORES.piano8(sequentialIds("p")));
     expect(xml).toContain("<staves>2</staves>");

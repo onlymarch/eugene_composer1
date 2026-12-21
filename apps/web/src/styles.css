@@ -62,6 +62,9 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
 .score-wrap { padding: 8px 0; }
 .score { width: 100%; min-height: 200px; cursor: crosshair; }
 .score svg { display: block; }
+.score .v2, .score .v2 * { fill: #1f7a3a; stroke: #1f7a3a; }
+.score .v3, .score .v3 * { fill: #b35c00; stroke: #b35c00; }
+.score .v4, .score .v4 * { fill: #7b3fa0; stroke: #7b3fa0; }
 .score .sel, .score .sel * { fill: var(--sel); stroke: var(--sel); color: var(--sel); }
 .score .selnote, .score .selnote * { fill: #8b0000; }
 .score .cur, .score .cur * { fill: var(--accent); stroke: var(--accent); }

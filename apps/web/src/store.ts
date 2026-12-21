@@ -41,6 +41,8 @@ export interface AppState {
   /** 선택한 마디 (마디 연산·조표·박자표 변경 위치). */
   measureId: Id | null;
   cursor: ed.Cursor | null;
+  /** 입력할 성부 번호 (1~4). 선택한 음표의 성부를 따라간다. */
+  voice: number;
   duration: Duration;
   inputMode: boolean;
   message: { text: string; kind: "info" | "error" } | null;
@@ -70,6 +72,7 @@ class Store {
       noteId: null,
       measureId: project.measures[0]?.id ?? null,
       cursor: first,
+      voice: 1,
       duration: { value: "quarter", dots: 0 },
       inputMode: true,
       message: null,
@@ -211,6 +214,7 @@ class Store {
       noteId: opts.noteId ?? null,
       measureId: loc.event.position.measureId,
       cursor: { voiceId: loc.voice.id, measureId: loc.event.position.measureId, offset: loc.event.position.offset },
+      voice: loc.voice.number,
       message: null,
     });
   }
@@ -220,7 +224,7 @@ class Store {
     for (const part of p.parts)
       for (const s of part.staves)
         if (s.id === staffId) {
-          const voice = s.voices[0]!;
+          const voice = s.voices.find((v) => v.number === this.state.voice) ?? s.voices[0]!;
           this.set({ selection: [], noteId: null, measureId, cursor: { voiceId: voice.id, measureId, offset: ZERO }, message: null });
           return;
         }
@@ -332,6 +336,26 @@ class Store {
       return;
     }
     this.set({ duration: { ...this.state.duration, dots: this.state.duration.dots ? 0 : 1 } });
+  }
+
+  /** 이 오선에서 지금 입력할 성부. 없으면 만든다(작업 하나로 기록). */
+  voiceIn(staffId: Id): Id | null {
+    const r = ed.voiceForStaff(this.project, staffId, this.state.voice, ids);
+    if (!r) return null;
+    if (r.commands.length && !this.run(r.commands, `성부 ${this.state.voice} 추가`)) return null;
+    return r.voiceId;
+  }
+
+  /** 성부 바꾸기 (Alt+1~4). 커서는 같은 오선·같은 위치에서 그 성부로 옮긴다. */
+  setVoice(n: number) {
+    if (n < 1 || n > 4) return;
+    this.set({ voice: n });
+    const c = this.state.cursor;
+    const loc = c ? ed.locateVoice(this.project, c.voiceId) : null;
+    if (!c || !loc) return;
+    if (loc.voice.number === n) return;
+    const voiceId = this.voiceIn(loc.staff.id);
+    if (voiceId) this.set({ cursor: { ...c, voiceId }, selection: [], noteId: null, voice: n });
   }
 
   /** 겹점 켜기·끄기. 선택한 음표가 있으면 그 길이를 바꾼다. */
