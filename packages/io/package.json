@@ -11,10 +11,10 @@
   },
   "dependencies": {
     "@composer-ai/score-model": "workspace:*",
-    "fflate": "0.8.4"
+    "fflate": "0.8.4",
+    "@tonejs/midi": "2.0.28"
   },
   "devDependencies": {
-    "@tonejs/midi": "2.0.28",
     "@types/node": "22.20.8",
     "@xmldom/xmldom": "0.9.12"
   }

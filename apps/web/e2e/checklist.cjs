@@ -975,6 +975,42 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
       ]);
     }
 
+    // ── 21. (M4) MIDI 가져오기: 시험 악보 chamber를 MIDI로 내보내 다시 가져온다 ──
+    {
+      const p = await ctx.newPage();
+      p.on("pageerror", (e) => errors.push(e.message));
+      await p.setViewportSize({ width: 1280, height: 900 });
+      await p.goto(URL);
+      await p.locator('input[type="file"]').setInputFiles(path.join(root, "docs/test-scores", "chamber.cai.json"));
+      await rendered(p);
+      const orig = await model(p);
+      await p.getByRole("button", { name: "파일" }).click();
+      const [d] = await Promise.all([p.waitForEvent("download"), p.getByRole("button", { name: "MIDI", exact: true }).click()]);
+      const midPath = path.join(outDir, "exports", "e2e-chamber.mid");
+      await d.saveAs(midPath);
+      await p.goto(URL);
+      await p.locator('input[type="file"]').setInputFiles(midPath);
+      await p.getByTestId("import-report").waitFor();
+      const reportText = await p.getByTestId("import-report").innerText();
+      await p.getByRole("button", { name: "작품으로 저장하고 열기" }).click();
+      await rendered(p);
+      const back = await model(p);
+      // 기보 음높이 집합 비교 (붙임줄로 나뉜 조각 수는 달라도 된다)
+      const pitches = (proj) => [...new Set(proj.parts.flatMap((x, pi) => x.staves.flatMap((s) => s.voices.flatMap((v) => v.events.filter((e) => e.kind === "chord").flatMap((e) => e.notes.map((n) => `${pi}:${n.pitch.step}${n.pitch.alter}${n.pitch.octave}`))))))].sort();
+      const pa = pitches(orig.project);
+      const pb = pitches(back.project);
+      const mapped = await S(p, () => window.__layout.mappedIds().length);
+      const msg = back.message?.text ?? "";
+      await shot(p, "21-midi-imported.png");
+      await p.close();
+      record(21, "(M4) MIDI 가져오기", [
+        check("가져오기 보고서에 박 정렬·성부 메모", reportText.includes("성부는 나누지 않았습니다"), reportText.replace(/\s+/g, " ").slice(0, 200)),
+        check(`파트·악기 그대로 (${back.project.parts.map((x) => x.instrument.id).join(",")})`, JSON.stringify(back.project.parts.map((x) => x.instrument.id)) === JSON.stringify(orig.project.parts.map((x) => x.instrument.id))),
+        check(`파트별 기보 음높이 집합 같음 (${pb.length}종)`, JSON.stringify(pa) === JSON.stringify(pb), pa.filter((x) => !pb.includes(x)).concat(pb.filter((x) => !pa.includes(x))).join(" ")),
+        check(`화면 연결 ${mapped}개, 오류 메시지 없음`, mapped > 0 && back.message?.kind !== "error", msg),
+      ]);
+    }
+
     // 재생 강조 스크린숏 (참고용)
     await key(page2, " ");
     await page2.waitForTimeout(900);

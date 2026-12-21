@@ -2,10 +2,22 @@
   "generatedBy": "scripts/license-check.mjs",
   "packages": [
     {
+      "name": "@tonejs/midi",
+      "version": "2.0.28",
+      "license": "MIT",
+      "homepage": "https://tonejs.github.com/Midi/"
+    },
+    {
       "name": "@types/vexflow",
       "version": "1.2.42",
       "license": "MIT",
       "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/vexflow"
+    },
+    {
+      "name": "array-flatten",
+      "version": "3.0.0",
+      "license": "MIT",
+      "homepage": "https://github.com/blakeembrey/array-flatten"
     },
     {
       "name": "core-util-is",
@@ -55,6 +67,12 @@
       "version": "3.3.0",
       "license": "MIT",
       "homepage": "https://github.com/calvinmetcalf/lie#readme"
+    },
+    {
+      "name": "midi-file",
+      "version": "1.2.4",
+      "license": "MIT",
+      "homepage": "https://github.com/carter-thaxton/midi-file#readme"
     },
     {
       "name": "opensheetmusicdisplay",

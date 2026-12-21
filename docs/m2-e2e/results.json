@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-21T01:37:45.092Z",
+  "date": "2026-12-21T02:47:50.522Z",
   "browser": "chromium (Playwright 1.63.0), 1280×900",
   "pageErrors": [],
-  "passed": 20,
-  "total": 20,
+  "passed": 21,
+  "total": 21,
   "results": [
     {
       "id": 1,
@@ -228,7 +228,7 @@
         {
           "name": "모든 음의 음높이·시작·길이가 악보 계산값과 일치(오차 < 2ms)",
           "ok": true,
-          "detail": "[{\"midi\":72,\"start\":0,\"dur\":0.5999999999999999},{\"midi\":75,\"start\":0.5999999999999999,\"dur\":0.29999999999999966},{\"midi\":76,\"start\":1.8,\"dur\":0.5999999999999999}] vs [{\"midi\":72,\"start\":0,\"dur\":0.6},{\"midi\":75,\"start\":0.6,\"dur\":0.3},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.6}]"
+          "detail": "[{\"midi\":72,\"start\":0,\"dur\":0.5999999999999996},{\"midi\":75,\"start\":0.5999999999999999,\"dur\":0.29999999999999966},{\"midi\":76,\"start\":1.7999999999999996,\"dur\":0.5999999999999999}] vs [{\"midi\":72,\"start\":0,\"dur\":0.6},{\"midi\":75,\"start\":0.6,\"dur\":0.3},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.6}]"
         }
       ]
     },
@@ -270,7 +270,7 @@
         {
           "name": "화음의 위 음표머리 클릭 → 그 음만 선택",
           "ok": true,
-          "detail": "n53ae7a4d9ee349c vs n53ae7a4d9ee349c"
+          "detail": "nea82071ec5d2492 vs nea82071ec5d2492"
         }
       ]
     },
@@ -430,12 +430,12 @@
         {
           "name": "범위 선택 후 S → 성부 1 이음줄 (끝 = 넷째 음 시작 3/8)",
           "ok": true,
-          "detail": "{\"id\":\"n9eaa9a538b0a4a1\",\"kind\":\"slur\",\"voice\":1,\"start\":{\"measureId\":\"na63815da22b94bc\",\"offset\":{\"n\":0,\"d\":1}},\"end\":{\"measureId\":\"na63815da22b94bc\",\"offset\":{\"n\":3,\"d\":8}}}"
+          "detail": "{\"id\":\"n1f003365216f495\",\"kind\":\"slur\",\"voice\":1,\"start\":{\"measureId\":\"n0b7498c4605c441\",\"offset\":{\"n\":0,\"d\":1}},\"end\":{\"measureId\":\"n0b7498c4605c441\",\"offset\":{\"n\":3,\"d\":8}}}"
         },
         {
           "name": "크레셴도: 선택 시작 ~ 넷째 음 끝(1/2)",
           "ok": true,
-          "detail": "{\"id\":\"n6644a52d8be344d\",\"kind\":\"hairpin\",\"type\":\"crescendo\",\"start\":{\"measureId\":\"na63815da22b94bc\",\"offset\":{\"n\":0,\"d\":1}},\"end\":{\"measureId\":\"na63815da22b94bc\",\"offset\":{\"n\":1,\"d\":2}}}"
+          "detail": "{\"id\":\"nabd3fb9ddbc6436\",\"kind\":\"hairpin\",\"type\":\"crescendo\",\"start\":{\"measureId\":\"n0b7498c4605c441\",\"offset\":{\"n\":0,\"d\":1}},\"end\":{\"measureId\":\"n0b7498c4605c441\",\"offset\":{\"n\":1,\"d\":2}}}"
         },
         {
           "name": "스타카토 버튼 → 첫 음 marks=[staccato]",
@@ -445,7 +445,7 @@
         {
           "name": "셈여림 mf → 첫 음 위치",
           "ok": true,
-          "detail": "{\"id\":\"n5eea7be920d142e\",\"kind\":\"dynamic\",\"position\":{\"measureId\":\"na63815da22b94bc\",\"offset\":{\"n\":0,\"d\":1}},\"value\":\"mf\"}"
+          "detail": "{\"id\":\"n496bbb422c31477\",\"kind\":\"dynamic\",\"position\":{\"measureId\":\"n0b7498c4605c441\",\"offset\":{\"n\":0,\"d\":1}},\"value\":\"mf\"}"
         },
         {
           "name": "패널에 선택 범위 기호 표시",
@@ -638,6 +638,32 @@
           "name": "화면 연결: 음 5개·쉼표 포함 6개 요소",
           "ok": true,
           "detail": "6"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "title": "(M4) MIDI 가져오기",
+      "pass": true,
+      "checks": [
+        {
+          "name": "가져오기 보고서에 박 정렬·성부 메모",
+          "ok": true,
+          "detail": "가져오기 보고서 · e2e-chamber.mid 성부는 나누지 않았습니다: 오선마다 한 성부에 화음과 붙임줄로 적었습니다. 작품으로 저장하고 열기 취소"
+        },
+        {
+          "name": "파트·악기 그대로 (clarinet-bb,violin,viola,cello)",
+          "ok": true
+        },
+        {
+          "name": "파트별 기보 음높이 집합 같음 (21종)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "화면 연결 33개, 오류 메시지 없음",
+          "ok": true,
+          "detail": ""
         }
       ]
     }

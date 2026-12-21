@@ -41,6 +41,7 @@ import {
   type VoiceEvent,
   ZERO,
 } from "@composer-ai/score-model";
+import { findInstrumentByName } from "./instrument-lookup.js";
 
 /**
  * MusicXML(score-partwise) → Score Model 가져오기 (M4).
@@ -810,19 +811,9 @@ export function importMusicXML(doc: Document, ids: IdGenerator = randomId): Impo
 
   function resolveInstrument(info: PartInfo, transposition: { diatonic: number; chromatic: number }): Instrument {
     const sameTr = (a: { diatonic: number; chromatic: number }) => a.diatonic === transposition.diatonic && a.chromatic === transposition.chromatic;
-    const ALIAS: Record<string, string> = { klavier: "piano", pianoforte: "piano", violine: "violin", geige: "violin", bratsche: "viola", violoncello: "cello", kontrabass: "contrabass", "double bass": "contrabass", flöte: "flute", horn: "horn-f", trumpet: "trumpet-bb", clarinet: "clarinet-bb" };
-    const specs = Object.values(INSTRUMENTS);
-    const lookup = (name: string) => {
-      const n = name.toLowerCase().trim();
-      const exact = specs.find((s) => s.name.toLowerCase() === n) ?? (ALIAS[n] ? INSTRUMENTS[ALIAS[n]!] : undefined);
-      if (exact) return exact;
-      // "Piano (right)", "Violin I" 처럼 악기 이름이 낱말로 들어 있으면 그 악기로 본다 (긴 이름 우선).
-      const words = (s: string) => ` ${s.toLowerCase().replace(/[^a-zà-ÿ♭#]+/g, " ")} `;
-      return [...specs].sort((a, b) => b.name.length - a.name.length).find((s) => words(n).includes(words(s.name)));
-    };
     for (const name of [info.instrumentName, info.name]) {
       if (!name) continue;
-      const spec = lookup(name);
+      const spec = findInstrumentByName(name);
       if (spec && sameTr(spec.transposition) && !!spec.unpitched === (info.midiUnpitched !== undefined)) {
         const { defaultClefs: _c, abbreviation: _a, ...inst } = spec;
         return structuredClone(inst);

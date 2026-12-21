@@ -1,4 +1,4 @@
-import { type ImportReport, importMusicXML, isZip, MusicXMLImportError, MxlError, parseXml, readMxl } from "@composer-ai/io";
+import { type ImportReport, importMidi, importMusicXML, isMidi, isZip, MidiImportError, MusicXMLImportError, MxlError, parseXml, readMxl } from "@composer-ai/io";
 import { type Project, parseProject, ProjectFileError, randomId } from "@composer-ai/score-model";
 import { useEffect, useMemo, useState } from "react";
 import { download, safeFileName } from "../download";
@@ -48,6 +48,19 @@ export function Home({ go }: { go: (hash: string) => void }) {
   const importFile = async (file: File) => {
     setError(null);
     const lower = file.name.toLowerCase();
+    if (/\.(mid|midi)$/.test(lower)) {
+      try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        if (!isMidi(bytes)) throw new MidiImportError("MIDI 파일 머리(MThd)가 없습니다.");
+        const { project, report } = importMidi(bytes);
+        if (project.title === "Imported MIDI") project.title = file.name.replace(/\.(mid|midi)$/i, "");
+        // MIDI는 박 정렬·성부 합치기를 거치므로 늘 보고서를 먼저 보여 준다.
+        setPending({ project, report, fileName: file.name });
+      } catch (e) {
+        setError(e instanceof MidiImportError ? e.message : `가져오기 실패: ${(e as Error).message}`);
+      }
+      return;
+    }
     if (/\.(musicxml|xml|mxl)$/.test(lower)) {
       try {
         const bytes = new Uint8Array(await file.arrayBuffer());
@@ -78,13 +91,13 @@ export function Home({ go }: { go: (hash: string) => void }) {
     <div className="home">
       <header className="home-head">
         <h1>COMPOSER AI</h1>
-        <span className="badge">M4 · 파일 호환 (MusicXML 가져오기)</span>
+        <span className="badge">M4 · 파일 호환 (MusicXML·MIDI 가져오기)</span>
       </header>
       <div className="home-actions">
         <button className="primary" onClick={() => go("#/new")}>＋ 새 작품</button>
         <label className="button">
           파일 가져오기
-          <input type="file" accept=".json,.cai,.musicxml,.xml,.mxl,application/json,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml" hidden onChange={(e) => e.target.files?.[0] && void importFile(e.target.files[0])} />
+          <input type="file" accept=".json,.cai,.musicxml,.xml,.mxl,.mid,.midi,audio/midi,application/json,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml" hidden onChange={(e) => e.target.files?.[0] && void importFile(e.target.files[0])} />
         </label>
         <button disabled title="개발 예정">다른 사람 작품 (개발 예정)</button>
         <button disabled title="개발 예정">Studio (개발 예정)</button>
@@ -137,7 +150,7 @@ function ImportReportView({ fileName, report, onOpen, onCancel }: { fileName: st
             </thead>
             <tbody>
               {report.lost.map((l) => (
-                <tr key={l.element}><td><code>{l.element}</code></td><td>{l.count}</td><td>{l.measures.join(", ")}{l.measures.length >= 10 ? " …" : ""}</td></tr>
+                <tr key={l.element}><td><code>{l.element}</code></td><td>{l.count}</td><td>{l.measures.length ? l.measures.join(", ") + (l.measures.length >= 10 ? " …" : "") : "—"}</td></tr>
               ))}
             </tbody>
           </table>
