@@ -454,6 +454,19 @@ function ScorePanel({ store }: { store: Store }) {
         />{" "}
         이 마디에서 줄바꿈
       </label>
+      <label title="모든 마디의 음표 가로 간격">
+        음표 간격{" "}
+        <select
+          aria-label="음표 간격"
+          value={String(p.layout?.noteSpacing ?? 1)}
+          onChange={(e) => store.run([{ type: "setLayout", noteSpacing: Number(e.target.value) }], "음표 간격")}
+        >
+          <option value="0.8">좁게</option>
+          <option value="1">보통(자동)</option>
+          <option value="1.3">넓게</option>
+          <option value="1.6">아주 넓게</option>
+        </select>
+      </label>
       <label>
         조표{" "}
         <select aria-label="조표" value="" onChange={(e) => e.target.value !== "" && store.setKey(Number(e.target.value), "major")}>

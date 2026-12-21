@@ -1,0 +1,690 @@
+{
+  "format": "composer-ai-project",
+  "schemaVersion": 1,
+  "project": {
+    "id": "rhythms-5",
+    "title": "Test 3 · Rhythms",
+    "composer": "",
+    "mode": "classical",
+    "skillLevel": "intermediate",
+    "revision": 1,
+    "createdAt": "2026-12-20T00:00:00.000Z",
+    "updatedAt": "2026-12-20T00:00:00.000Z",
+    "measures": [
+      {
+        "id": "rhythms-1"
+      },
+      {
+        "id": "rhythms-2"
+      },
+      {
+        "id": "rhythms-3"
+      },
+      {
+        "id": "rhythms-4"
+      }
+    ],
+    "timeline": {
+      "timeSignatures": [
+        {
+          "id": "rhythms-6",
+          "measureId": "rhythms-1",
+          "numerator": 4,
+          "denominator": 4
+        }
+      ],
+      "keySignatures": [
+        {
+          "id": "rhythms-7",
+          "measureId": "rhythms-1",
+          "fifths": -1,
+          "mode": "major"
+        }
+      ],
+      "tempos": [
+        {
+          "id": "rhythms-8",
+          "position": {
+            "measureId": "rhythms-1",
+            "offset": {
+              "n": 0,
+              "d": 1
+            }
+          },
+          "bpm": 80,
+          "beatUnit": {
+            "n": 1,
+            "d": 4
+          }
+        }
+      ]
+    },
+    "parts": [
+      {
+        "id": "rhythms-9",
+        "name": "Violin",
+        "abbreviation": "Vln.",
+        "instrument": {
+          "id": "violin",
+          "name": "Violin",
+          "family": "strings",
+          "transposition": {
+            "diatonic": 0,
+            "chromatic": 0
+          },
+          "range": {
+            "lowest": 55,
+            "highest": 103
+          },
+          "midiProgram": 40
+        },
+        "staves": [
+          {
+            "id": "rhythms-10",
+            "clefs": [
+              {
+                "id": "rhythms-11",
+                "position": {
+                  "measureId": "rhythms-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "G",
+                  "line": 2,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "rhythms-12",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "rhythms-13",
+                    "position": {
+                      "measureId": "rhythms-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 1
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "rhythms-14",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "rhythms-15",
+                    "position": {
+                      "measureId": "rhythms-1",
+                      "offset": {
+                        "n": 3,
+                        "d": 8
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "rhythms-16",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "rhythms-18",
+                    "position": {
+                      "measureId": "rhythms-1",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 3,
+                        "normal": 2
+                      }
+                    },
+                    "tupletGroupId": "rhythms-17",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "rhythms-19",
+                        "pitch": {
+                          "step": "A",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "rhythms-20",
+                    "position": {
+                      "measureId": "rhythms-1",
+                      "offset": {
+                        "n": 7,
+                        "d": 12
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 3,
+                        "normal": 2
+                      }
+                    },
+                    "tupletGroupId": "rhythms-17",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "rhythms-21",
+                        "pitch": {
+                          "step": "B",
+                          "alter": -1,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "rhythms-22",
+                    "position": {
+                      "measureId": "rhythms-1",
+                      "offset": {
+                        "n": 2,
+                        "d": 3
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 3,
+                        "normal": 2
+                      }
+                    },
+                    "tupletGroupId": "rhythms-17",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "rhythms-23",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "rhythms-24",
+                    "position": {
+                      "measureId": "rhythms-1",
+                      "offset": {
+                        "n": 3,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "rhythms-25",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "rhythms-26",
+                    "position": {
+                      "measureId": "rhythms-1",
+                      "offset": {
+                        "n": 13,
+                        "d": 16
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "rhythms-27",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "rhythms-28",
+                    "position": {
+                      "measureId": "rhythms-1",
+                      "offset": {
+                        "n": 7,
+                        "d": 8
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "rhythms-29",
+                        "pitch": {
+                          "step": "B",
+                          "alter": -1,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "rhythms-30",
+                    "position": {
+                      "measureId": "rhythms-1",
+                      "offset": {
+                        "n": 15,
+                        "d": 16
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "rhythms-31",
+                        "pitch": {
+                          "step": "A",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "rhythms-33",
+                    "position": {
+                      "measureId": "rhythms-2",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 3,
+                        "normal": 2
+                      }
+                    },
+                    "tupletGroupId": "rhythms-32",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "rhythms-34",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "rhythms-35",
+                    "position": {
+                      "measureId": "rhythms-2",
+                      "offset": {
+                        "n": 1,
+                        "d": 6
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 3,
+                        "normal": 2
+                      }
+                    },
+                    "tupletGroupId": "rhythms-32",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "rhythms-36",
+                        "pitch": {
+                          "step": "A",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "rhythms-37",
+                    "position": {
+                      "measureId": "rhythms-2",
+                      "offset": {
+                        "n": 1,
+                        "d": 3
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 3,
+                        "normal": 2
+                      }
+                    },
+                    "tupletGroupId": "rhythms-32",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "rhythms-38",
+                        "pitch": {
+                          "step": "B",
+                          "alter": -1,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "rhythms-39",
+                    "position": {
+                      "measureId": "rhythms-2",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 1
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "rhythms-40",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "rhythms-41",
+                    "position": {
+                      "measureId": "rhythms-2",
+                      "offset": {
+                        "n": 11,
+                        "d": 16
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "rhythms-42",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "rhythms-43",
+                    "position": {
+                      "measureId": "rhythms-2",
+                      "offset": {
+                        "n": 3,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "rhythms-44",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 5
+                        },
+                        "tieToNext": true
+                      }
+                    ]
+                  },
+                  {
+                    "id": "rhythms-45",
+                    "position": {
+                      "measureId": "rhythms-3",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "rhythms-46",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "rhythms-47",
+                    "position": {
+                      "measureId": "rhythms-3",
+                      "offset": {
+                        "n": 1,
+                        "d": 8
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "rest"
+                  },
+                  {
+                    "id": "rhythms-48",
+                    "position": {
+                      "measureId": "rhythms-3",
+                      "offset": {
+                        "n": 1,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "rhythms-49",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "rhythms-50",
+                    "position": {
+                      "measureId": "rhythms-3",
+                      "offset": {
+                        "n": 5,
+                        "d": 16
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0
+                    },
+                    "kind": "rest"
+                  },
+                  {
+                    "id": "rhythms-51",
+                    "position": {
+                      "measureId": "rhythms-3",
+                      "offset": {
+                        "n": 3,
+                        "d": 8
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "rhythms-52",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "rhythms-53",
+                    "position": {
+                      "measureId": "rhythms-3",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "half",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "rhythms-54",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "rhythms-55",
+                    "position": {
+                      "measureId": "rhythms-4",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "half",
+                      "dots": 1
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "rhythms-56",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "rhythms-57",
+                    "position": {
+                      "measureId": "rhythms-4",
+                      "offset": {
+                        "n": 3,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "rest"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

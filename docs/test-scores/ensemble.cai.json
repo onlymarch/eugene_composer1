@@ -1,0 +1,2003 @@
+{
+  "format": "composer-ai-project",
+  "schemaVersion": 1,
+  "project": {
+    "id": "ensemble-5",
+    "title": "Test 9 · Ensemble",
+    "composer": "",
+    "mode": "classical",
+    "skillLevel": "intermediate",
+    "revision": 1,
+    "createdAt": "2026-12-20T00:00:00.000Z",
+    "updatedAt": "2026-12-20T00:00:00.000Z",
+    "measures": [
+      {
+        "id": "ensemble-1"
+      },
+      {
+        "id": "ensemble-2"
+      },
+      {
+        "id": "ensemble-3",
+        "systemBreak": true
+      },
+      {
+        "id": "ensemble-4"
+      }
+    ],
+    "timeline": {
+      "timeSignatures": [
+        {
+          "id": "ensemble-6",
+          "measureId": "ensemble-1",
+          "numerator": 4,
+          "denominator": 4
+        }
+      ],
+      "keySignatures": [
+        {
+          "id": "ensemble-7",
+          "measureId": "ensemble-1",
+          "fifths": 0,
+          "mode": "major"
+        }
+      ],
+      "tempos": [
+        {
+          "id": "ensemble-8",
+          "position": {
+            "measureId": "ensemble-1",
+            "offset": {
+              "n": 0,
+              "d": 1
+            }
+          },
+          "bpm": 80,
+          "beatUnit": {
+            "n": 1,
+            "d": 4
+          }
+        }
+      ]
+    },
+    "parts": [
+      {
+        "id": "ensemble-9",
+        "name": "Flute",
+        "abbreviation": "Fl.",
+        "instrument": {
+          "id": "flute",
+          "name": "Flute",
+          "family": "woodwind",
+          "transposition": {
+            "diatonic": 0,
+            "chromatic": 0
+          },
+          "range": {
+            "lowest": 60,
+            "highest": 96
+          },
+          "midiProgram": 73
+        },
+        "staves": [
+          {
+            "id": "ensemble-10",
+            "clefs": [
+              {
+                "id": "ensemble-11",
+                "position": {
+                  "measureId": "ensemble-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "G",
+                  "line": 2,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "ensemble-12",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "ensemble-61",
+                    "position": {
+                      "measureId": "ensemble-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-62",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-63",
+                    "position": {
+                      "measureId": "ensemble-2",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-64",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-65",
+                    "position": {
+                      "measureId": "ensemble-3",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-66",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-67",
+                    "position": {
+                      "measureId": "ensemble-4",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-68",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ensemble-13",
+        "name": "Oboe",
+        "abbreviation": "Ob.",
+        "instrument": {
+          "id": "oboe",
+          "name": "Oboe",
+          "family": "woodwind",
+          "transposition": {
+            "diatonic": 0,
+            "chromatic": 0
+          },
+          "range": {
+            "lowest": 58,
+            "highest": 91
+          },
+          "midiProgram": 68
+        },
+        "staves": [
+          {
+            "id": "ensemble-14",
+            "clefs": [
+              {
+                "id": "ensemble-15",
+                "position": {
+                  "measureId": "ensemble-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "G",
+                  "line": 2,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "ensemble-16",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "ensemble-69",
+                    "position": {
+                      "measureId": "ensemble-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-70",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-71",
+                    "position": {
+                      "measureId": "ensemble-2",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-72",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-73",
+                    "position": {
+                      "measureId": "ensemble-3",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-74",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-75",
+                    "position": {
+                      "measureId": "ensemble-4",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-76",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ensemble-17",
+        "name": "Clarinet in B♭",
+        "abbreviation": "Cl.",
+        "instrument": {
+          "id": "clarinet-bb",
+          "name": "Clarinet in B♭",
+          "family": "woodwind",
+          "transposition": {
+            "diatonic": -1,
+            "chromatic": -2
+          },
+          "range": {
+            "lowest": 50,
+            "highest": 94
+          },
+          "midiProgram": 71
+        },
+        "staves": [
+          {
+            "id": "ensemble-18",
+            "clefs": [
+              {
+                "id": "ensemble-19",
+                "position": {
+                  "measureId": "ensemble-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "G",
+                  "line": 2,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "ensemble-20",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "ensemble-77",
+                    "position": {
+                      "measureId": "ensemble-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-78",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-79",
+                    "position": {
+                      "measureId": "ensemble-2",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-80",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 1,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-81",
+                    "position": {
+                      "measureId": "ensemble-3",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-82",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-83",
+                    "position": {
+                      "measureId": "ensemble-4",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-84",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ensemble-21",
+        "name": "Horn in F",
+        "abbreviation": "Hn.",
+        "instrument": {
+          "id": "horn-f",
+          "name": "Horn in F",
+          "family": "brass",
+          "transposition": {
+            "diatonic": -4,
+            "chromatic": -7
+          },
+          "range": {
+            "lowest": 34,
+            "highest": 77
+          },
+          "midiProgram": 60
+        },
+        "staves": [
+          {
+            "id": "ensemble-22",
+            "clefs": [
+              {
+                "id": "ensemble-23",
+                "position": {
+                  "measureId": "ensemble-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "G",
+                  "line": 2,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "ensemble-24",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "ensemble-85",
+                    "position": {
+                      "measureId": "ensemble-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-86",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-87",
+                    "position": {
+                      "measureId": "ensemble-2",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-88",
+                        "pitch": {
+                          "step": "B",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-89",
+                    "position": {
+                      "measureId": "ensemble-3",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-90",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-91",
+                    "position": {
+                      "measureId": "ensemble-4",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-92",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ensemble-25",
+        "name": "Trumpet in B♭",
+        "abbreviation": "Tpt.",
+        "instrument": {
+          "id": "trumpet-bb",
+          "name": "Trumpet in B♭",
+          "family": "brass",
+          "transposition": {
+            "diatonic": -1,
+            "chromatic": -2
+          },
+          "range": {
+            "lowest": 52,
+            "highest": 82
+          },
+          "midiProgram": 56
+        },
+        "staves": [
+          {
+            "id": "ensemble-26",
+            "clefs": [
+              {
+                "id": "ensemble-27",
+                "position": {
+                  "measureId": "ensemble-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "G",
+                  "line": 2,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "ensemble-28",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "ensemble-93",
+                    "position": {
+                      "measureId": "ensemble-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-94",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-95",
+                    "position": {
+                      "measureId": "ensemble-2",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-96",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-97",
+                    "position": {
+                      "measureId": "ensemble-3",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-98",
+                        "pitch": {
+                          "step": "A",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-99",
+                    "position": {
+                      "measureId": "ensemble-4",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-100",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ensemble-29",
+        "name": "Soprano",
+        "abbreviation": "S.",
+        "instrument": {
+          "id": "soprano",
+          "name": "Soprano",
+          "family": "voice",
+          "transposition": {
+            "diatonic": 0,
+            "chromatic": 0
+          },
+          "range": {
+            "lowest": 60,
+            "highest": 81
+          },
+          "midiProgram": 52
+        },
+        "staves": [
+          {
+            "id": "ensemble-30",
+            "clefs": [
+              {
+                "id": "ensemble-31",
+                "position": {
+                  "measureId": "ensemble-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "G",
+                  "line": 2,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "ensemble-32",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "ensemble-101",
+                    "position": {
+                      "measureId": "ensemble-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-102",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-103",
+                    "position": {
+                      "measureId": "ensemble-2",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-104",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-105",
+                    "position": {
+                      "measureId": "ensemble-3",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-106",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-107",
+                    "position": {
+                      "measureId": "ensemble-4",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-108",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ensemble-33",
+        "name": "Alto",
+        "abbreviation": "A.",
+        "instrument": {
+          "id": "alto",
+          "name": "Alto",
+          "family": "voice",
+          "transposition": {
+            "diatonic": 0,
+            "chromatic": 0
+          },
+          "range": {
+            "lowest": 53,
+            "highest": 74
+          },
+          "midiProgram": 52
+        },
+        "staves": [
+          {
+            "id": "ensemble-34",
+            "clefs": [
+              {
+                "id": "ensemble-35",
+                "position": {
+                  "measureId": "ensemble-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "G",
+                  "line": 2,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "ensemble-36",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "ensemble-109",
+                    "position": {
+                      "measureId": "ensemble-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-110",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-111",
+                    "position": {
+                      "measureId": "ensemble-2",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-112",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-113",
+                    "position": {
+                      "measureId": "ensemble-3",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-114",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-115",
+                    "position": {
+                      "measureId": "ensemble-4",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-116",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ensemble-37",
+        "name": "Tenor",
+        "abbreviation": "T.",
+        "instrument": {
+          "id": "tenor",
+          "name": "Tenor",
+          "family": "voice",
+          "transposition": {
+            "diatonic": 0,
+            "chromatic": 0
+          },
+          "range": {
+            "lowest": 48,
+            "highest": 69
+          },
+          "midiProgram": 52
+        },
+        "staves": [
+          {
+            "id": "ensemble-38",
+            "clefs": [
+              {
+                "id": "ensemble-39",
+                "position": {
+                  "measureId": "ensemble-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "G",
+                  "line": 2,
+                  "octaveChange": -1
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "ensemble-40",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "ensemble-117",
+                    "position": {
+                      "measureId": "ensemble-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-118",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-119",
+                    "position": {
+                      "measureId": "ensemble-2",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-120",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-121",
+                    "position": {
+                      "measureId": "ensemble-3",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-122",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-123",
+                    "position": {
+                      "measureId": "ensemble-4",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-124",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ensemble-41",
+        "name": "Bass",
+        "abbreviation": "B.",
+        "instrument": {
+          "id": "bass-voice",
+          "name": "Bass",
+          "family": "voice",
+          "transposition": {
+            "diatonic": 0,
+            "chromatic": 0
+          },
+          "range": {
+            "lowest": 40,
+            "highest": 64
+          },
+          "midiProgram": 52
+        },
+        "staves": [
+          {
+            "id": "ensemble-42",
+            "clefs": [
+              {
+                "id": "ensemble-43",
+                "position": {
+                  "measureId": "ensemble-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "F",
+                  "line": 4,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "ensemble-44",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "ensemble-125",
+                    "position": {
+                      "measureId": "ensemble-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-126",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-127",
+                    "position": {
+                      "measureId": "ensemble-2",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-128",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-129",
+                    "position": {
+                      "measureId": "ensemble-3",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-130",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-131",
+                    "position": {
+                      "measureId": "ensemble-4",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-132",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ensemble-45",
+        "name": "Violin",
+        "abbreviation": "Vln.",
+        "instrument": {
+          "id": "violin",
+          "name": "Violin",
+          "family": "strings",
+          "transposition": {
+            "diatonic": 0,
+            "chromatic": 0
+          },
+          "range": {
+            "lowest": 55,
+            "highest": 103
+          },
+          "midiProgram": 40
+        },
+        "staves": [
+          {
+            "id": "ensemble-46",
+            "clefs": [
+              {
+                "id": "ensemble-47",
+                "position": {
+                  "measureId": "ensemble-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "G",
+                  "line": 2,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "ensemble-48",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "ensemble-133",
+                    "position": {
+                      "measureId": "ensemble-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-134",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-135",
+                    "position": {
+                      "measureId": "ensemble-2",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-136",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-137",
+                    "position": {
+                      "measureId": "ensemble-3",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-138",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-139",
+                    "position": {
+                      "measureId": "ensemble-4",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-140",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ensemble-49",
+        "name": "Viola",
+        "abbreviation": "Vla.",
+        "instrument": {
+          "id": "viola",
+          "name": "Viola",
+          "family": "strings",
+          "transposition": {
+            "diatonic": 0,
+            "chromatic": 0
+          },
+          "range": {
+            "lowest": 48,
+            "highest": 91
+          },
+          "midiProgram": 41
+        },
+        "staves": [
+          {
+            "id": "ensemble-50",
+            "clefs": [
+              {
+                "id": "ensemble-51",
+                "position": {
+                  "measureId": "ensemble-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "C",
+                  "line": 3,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "ensemble-52",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "ensemble-141",
+                    "position": {
+                      "measureId": "ensemble-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-142",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-143",
+                    "position": {
+                      "measureId": "ensemble-2",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-144",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-145",
+                    "position": {
+                      "measureId": "ensemble-3",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-146",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-147",
+                    "position": {
+                      "measureId": "ensemble-4",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-148",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ensemble-53",
+        "name": "Violoncello",
+        "abbreviation": "Vc.",
+        "instrument": {
+          "id": "cello",
+          "name": "Violoncello",
+          "family": "strings",
+          "transposition": {
+            "diatonic": 0,
+            "chromatic": 0
+          },
+          "range": {
+            "lowest": 36,
+            "highest": 84
+          },
+          "midiProgram": 42
+        },
+        "staves": [
+          {
+            "id": "ensemble-54",
+            "clefs": [
+              {
+                "id": "ensemble-55",
+                "position": {
+                  "measureId": "ensemble-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "F",
+                  "line": 4,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "ensemble-56",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "ensemble-149",
+                    "position": {
+                      "measureId": "ensemble-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-150",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-151",
+                    "position": {
+                      "measureId": "ensemble-2",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-152",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-153",
+                    "position": {
+                      "measureId": "ensemble-3",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-154",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-155",
+                    "position": {
+                      "measureId": "ensemble-4",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-156",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ensemble-57",
+        "name": "Contrabass",
+        "abbreviation": "Cb.",
+        "instrument": {
+          "id": "contrabass",
+          "name": "Contrabass",
+          "family": "strings",
+          "transposition": {
+            "diatonic": -7,
+            "chromatic": -12
+          },
+          "range": {
+            "lowest": 28,
+            "highest": 67
+          },
+          "midiProgram": 43
+        },
+        "staves": [
+          {
+            "id": "ensemble-58",
+            "clefs": [
+              {
+                "id": "ensemble-59",
+                "position": {
+                  "measureId": "ensemble-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "F",
+                  "line": 4,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "ensemble-60",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "ensemble-157",
+                    "position": {
+                      "measureId": "ensemble-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-158",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-159",
+                    "position": {
+                      "measureId": "ensemble-2",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-160",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-161",
+                    "position": {
+                      "measureId": "ensemble-3",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-162",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ensemble-163",
+                    "position": {
+                      "measureId": "ensemble-4",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "ensemble-164",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

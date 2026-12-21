@@ -188,15 +188,21 @@ export function exportMusicXML(p: Project): string {
       `<score-part id="${pid}"><part-name>${esc(part.name)}</part-name>` +
         `<part-abbreviation>${esc(part.abbreviation)}</part-abbreviation>` +
         `<score-instrument id="${pid}-I1"><instrument-name>${esc(part.instrument.name)}</instrument-name></score-instrument>` +
-        `<midi-instrument id="${pid}-I1"><midi-channel>${(i % 15) + (i >= 9 ? 2 : 1)}</midi-channel>` +
-        `<midi-program>${part.instrument.midiProgram + 1}</midi-program></midi-instrument></score-part>`,
+        (part.instrument.unpitched
+          ? `<midi-instrument id="${pid}-I1"><midi-channel>10</midi-channel>` +
+            `<midi-unpitched>${part.instrument.unpitched.midiKey + 1}</midi-unpitched></midi-instrument></score-part>`
+          : `<midi-instrument id="${pid}-I1"><midi-channel>${(i % 15) + (i >= 9 ? 2 : 1)}</midi-channel>` +
+            `<midi-program>${part.instrument.midiProgram + 1}</midi-program></midi-instrument></score-part>`),
     );
     const stop = groupStop.get(i);
     if (stop !== undefined) out.push(`<part-group type="stop" number="${stop}"/>`);
   });
   out.push(`</part-list>`);
 
+  // 음높이 없는 타악기 파트는 <pitch> 대신 <unpitched>(표시 위치)를 쓴다.
+  let unpitched = false;
   p.parts.forEach((part, pi) => {
+    unpitched = !!part.instrument.unpitched;
     out.push(`<part id="P${pi + 1}">`);
     writePart(part, pi === 0);
     out.push(`</part>`);
@@ -255,6 +261,9 @@ export function exportMusicXML(p: Project): string {
         const c = s.clefs.find((x) => x.position.measureId === m.id && isZero(x.position.offset));
         if (c) attrs.push(clefXml(c.clef.sign, c.clef.line, c.clef.octaveChange, si + 1, multi));
       });
+      // 소리 하나인 타악기는 한 줄 오선 관례를 따른다 (남는 줄 = 맨 아랫줄 = 표시 위치 E4).
+      if (mi === 0 && part.instrument.unpitched)
+        part.staves.forEach((_, si) => attrs.push(`<staff-details${multi ? ` number="${si + 1}"` : ""}><staff-lines>1</staff-lines></staff-details>`));
       const tr = part.instrument.transposition;
       if (mi === 0 && (tr.chromatic !== 0 || tr.diatonic !== 0))
         attrs.push(`<transpose><diatonic>${tr.diatonic}</diatonic><chromatic>${tr.chromatic}</chromatic></transpose>`);
@@ -491,7 +500,11 @@ export function exportMusicXML(p: Project): string {
       const accXml = a ? `<accidental>${ACC[a]}</accidental>` : "";
       const notations = tied + (i === 0 ? tupNotation + extraNotations : "");
       out.push(
-        `<note id="${esc(n.id)}">${i > 0 ? "<chord/>" : ""}<pitch><step>${n.pitch.step}</step>${alter}<octave>${n.pitch.octave}</octave></pitch>` +
+        `<note id="${esc(n.id)}">${i > 0 ? "<chord/>" : ""}${
+          unpitched
+            ? `<unpitched><display-step>${n.pitch.step}</display-step><display-octave>${n.pitch.octave}</display-octave></unpitched>`
+            : `<pitch><step>${n.pitch.step}</step>${alter}<octave>${n.pitch.octave}</octave></pitch>`
+        }` +
           `${s}${accXml}${tm}${stem ? `<stem>${stem}</stem>` : ""}${staffXml}${i === 0 ? beamXml : ""}${notations ? `<notations>${notations}</notations>` : ""}</note>`,
       );
     });

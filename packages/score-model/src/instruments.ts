@@ -1,4 +1,5 @@
 import { CLEFS, type Clef } from "./clef.js";
+import type { Pitch } from "./pitch.js";
 import type { Instrument } from "./types.js";
 
 /**
@@ -28,6 +29,11 @@ const list: [string, Spec][] = [
   ["trombone", { name: "Trombone", abbreviation: "Tbn.", family: "brass", transposition: NONE, range: { lowest: 40, highest: 72 }, midiProgram: 57, defaultClefs: [CLEFS.bass] }],
   ["tuba", { name: "Tuba", abbreviation: "Tba.", family: "brass", transposition: NONE, range: { lowest: 28, highest: 65 }, midiProgram: 58, defaultClefs: [CLEFS.bass] }],
   ["timpani", { name: "Timpani", abbreviation: "Timp.", family: "percussion", transposition: NONE, range: { lowest: 38, highest: 57 }, midiProgram: 47, defaultClefs: [CLEFS.bass] }],
+  ["snare-drum", { name: "Snare Drum", abbreviation: "S.D.", family: "percussion", transposition: NONE, midiProgram: 0, unpitched: { midiKey: 38, display: { step: "E", octave: 4 } }, defaultClefs: [CLEFS.percussion] }],
+  ["bass-drum", { name: "Bass Drum", abbreviation: "B.D.", family: "percussion", transposition: NONE, midiProgram: 0, unpitched: { midiKey: 36, display: { step: "E", octave: 4 } }, defaultClefs: [CLEFS.percussion] }],
+  ["suspended-cymbal", { name: "Suspended Cymbal", abbreviation: "Sus. Cym.", family: "percussion", transposition: NONE, midiProgram: 0, unpitched: { midiKey: 49, display: { step: "E", octave: 4 } }, defaultClefs: [CLEFS.percussion] }],
+  ["triangle", { name: "Triangle", abbreviation: "Tri.", family: "percussion", transposition: NONE, midiProgram: 0, unpitched: { midiKey: 81, display: { step: "E", octave: 4 } }, defaultClefs: [CLEFS.percussion] }],
+  ["woodblock", { name: "Woodblock", abbreviation: "W.B.", family: "percussion", transposition: NONE, midiProgram: 0, unpitched: { midiKey: 76, display: { step: "E", octave: 4 } }, defaultClefs: [CLEFS.percussion] }],
   ["harp", { name: "Harp", abbreviation: "Hp.", family: "plucked", transposition: NONE, range: { lowest: 23, highest: 104 }, midiProgram: 46, defaultClefs: [CLEFS.treble, CLEFS.bass] }],
   ["guitar", { name: "Guitar", abbreviation: "Gtr.", family: "plucked", transposition: OCT_DOWN, range: { lowest: 40, highest: 83 }, midiProgram: 24, defaultClefs: [CLEFS.treble] }],
   ["piano", { name: "Piano", abbreviation: "Pno.", family: "keyboard", transposition: NONE, range: { lowest: 21, highest: 108 }, midiProgram: 0, defaultClefs: [CLEFS.treble, CLEFS.bass] }],
@@ -54,3 +60,9 @@ export const CHOIR_SATB = ["soprano", "alto", "tenor", "bass-voice"] as const;
 
 /** 옥타브만 다른 이조(피콜로·기타·콘트라베이스): 실음 보기에서도 기보 옥타브를 유지한다. */
 export const isOctaveTransposition = (iv: { diatonic: number; chromatic: number }) => iv.chromatic % 12 === 0 && iv.diatonic % 7 === 0;
+
+/** 음높이 없는 타악기 파트에 넣을 표시 음높이 (그 밖의 악기는 입력 음 그대로). */
+export function normalizeForInstrument<P extends { step: Pitch["step"]; octave: number; alter: number }>(instrument: Instrument, pitch: P): P {
+  const u = instrument.unpitched;
+  return u ? { ...pitch, step: u.display.step, octave: u.display.octave, alter: 0 } : pitch;
+}

@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
+<score-partwise version="4.0">
+<work><work-title>Test 10 · Dense</work-title></work>
+<identification>
+<encoding><software>COMPOSER AI</software></encoding></identification>
+<part-list>
+<score-part id="P1"><part-name>Piano</part-name><part-abbreviation>Pno.</part-abbreviation><score-instrument id="P1-I1"><instrument-name>Piano</instrument-name></score-instrument><midi-instrument id="P1-I1"><midi-channel>1</midi-channel><midi-program>1</midi-program></midi-instrument></score-part>
+</part-list>
+<part id="P1">
+<measure number="1">
+<attributes><divisions>4</divisions><key><fifths>0</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes>
+<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>60</per-minute></metronome></direction-type><staff>1</staff><sound tempo="60"/></direction>
+<direction placement="below"><direction-type><dynamics><ppp/></dynamics></direction-type><staff>1</staff></direction>
+<direction placement="above"><direction-type><words>molto espressivo e cantabile</words></direction-type><staff>1</staff></direction>
+<note id="dense-15"><pitch><step>C</step><alter>1</alter><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><stem>up</stem><staff>1</staff><beam number="1">begin</beam><beam number="2">begin</beam></note>
+<note id="dense-16"><chord/><pitch><step>D</step><alter>1</alter><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><stem>up</stem><staff>1</staff></note>
+<note id="dense-17"><chord/><pitch><step>E</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>up</stem><staff>1</staff></note>
+<direction placement="below"><direction-type><dynamics><fff/></dynamics></direction-type><staff>1</staff></direction>
+<note id="dense-19"><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>flat</accidental><stem>up</stem><staff>1</staff><beam number="1">continue</beam><beam number="2">continue</beam></note>
+<note id="dense-20"><chord/><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>natural</accidental><stem>up</stem><staff>1</staff></note>
+<note id="dense-21"><chord/><pitch><step>D</step><alter>-1</alter><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>flat</accidental><stem>up</stem><staff>1</staff></note>
+<direction placement="below"><direction-type><dynamics><sfz/></dynamics></direction-type><staff>1</staff></direction>
+<note id="dense-23"><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><stem>up</stem><staff>1</staff><beam number="1">continue</beam><beam number="2">continue</beam></note>
+<note id="dense-24"><chord/><pitch><step>G</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><stem>up</stem><staff>1</staff></note>
+<note id="dense-25"><chord/><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>up</stem><staff>1</staff></note>
+<direction placement="below"><direction-type><dynamics><mp/></dynamics></direction-type><staff>1</staff></direction>
+<note id="dense-27"><pitch><step>E</step><alter>-1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>flat</accidental><stem>up</stem><staff>1</staff><beam number="1">end</beam><beam number="2">end</beam></note>
+<note id="dense-28"><chord/><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>natural</accidental><stem>up</stem><staff>1</staff></note>
+<note id="dense-29"><chord/><pitch><step>G</step><alter>-1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>flat</accidental><stem>up</stem><staff>1</staff></note>
+<direction placement="below"><direction-type><dynamics><rfz/></dynamics></direction-type><staff>1</staff></direction>
+<direction placement="above"><direction-type><words>sotto voce</words></direction-type><staff>1</staff></direction>
+<note id="dense-31"><pitch><step>C</step><alter>1</alter><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><stem>up</stem><staff>1</staff><beam number="1">begin</beam><beam number="2">begin</beam></note>
+<note id="dense-32"><chord/><pitch><step>D</step><alter>1</alter><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><stem>up</stem><staff>1</staff></note>
+<note id="dense-33"><chord/><pitch><step>E</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>up</stem><staff>1</staff></note>
+<direction placement="below"><direction-type><dynamics><fp/></dynamics></direction-type><staff>1</staff></direction>
+<note id="dense-35"><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>up</stem><staff>1</staff><beam number="1">continue</beam><beam number="2">continue</beam></note>
+<note id="dense-36"><chord/><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>natural</accidental><stem>up</stem><staff>1</staff></note>
+<note id="dense-37"><chord/><pitch><step>D</step><alter>-1</alter><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>flat</accidental><stem>up</stem><staff>1</staff></note>
+<direction placement="below"><direction-type><dynamics><mf/></dynamics></direction-type><staff>1</staff></direction>
+<note id="dense-39"><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><stem>up</stem><staff>1</staff><beam number="1">continue</beam><beam number="2">continue</beam></note>
+<note id="dense-40"><chord/><pitch><step>G</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><stem>up</stem><staff>1</staff></note>
+<note id="dense-41"><chord/><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>up</stem><staff>1</staff></note>
+<direction placement="below"><direction-type><dynamics><pp/></dynamics></direction-type><staff>1</staff></direction>
+<note id="dense-43"><pitch><step>E</step><alter>-1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>up</stem><staff>1</staff><beam number="1">end</beam><beam number="2">end</beam></note>
+<note id="dense-44"><chord/><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>natural</accidental><stem>up</stem><staff>1</staff></note>
+<note id="dense-45"><chord/><pitch><step>G</step><alter>-1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>flat</accidental><stem>up</stem><staff>1</staff></note>
+<direction placement="below"><direction-type><dynamics><ppp/></dynamics></direction-type><staff>1</staff></direction>
+<note id="dense-47"><pitch><step>C</step><alter>1</alter><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><stem>up</stem><staff>1</staff><beam number="1">begin</beam><beam number="2">begin</beam></note>
+<note id="dense-48"><chord/><pitch><step>D</step><alter>1</alter><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><stem>up</stem><staff>1</staff></note>
+<note id="dense-49"><chord/><pitch><step>E</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>up</stem><staff>1</staff></note>
+<direction placement="below"><direction-type><dynamics><fff/></dynamics></direction-type><staff>1</staff></direction>
+<note id="dense-51"><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>up</stem><staff>1</staff><beam number="1">continue</beam><beam number="2">continue</beam></note>
+<note id="dense-52"><chord/><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>natural</accidental><stem>up</stem><staff>1</staff></note>
+<note id="dense-53"><chord/><pitch><step>D</step><alter>-1</alter><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>flat</accidental><stem>up</stem><staff>1</staff></note>
+<direction placement="below"><direction-type><dynamics><sfz/></dynamics></direction-type><staff>1</staff></direction>
+<note id="dense-55"><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><stem>up</stem><staff>1</staff><beam number="1">continue</beam><beam number="2">continue</beam></note>
+<note id="dense-56"><chord/><pitch><step>G</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><stem>up</stem><staff>1</staff></note>
+<note id="dense-57"><chord/><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>up</stem><staff>1</staff></note>
+<direction placement="below"><direction-type><dynamics><mp/></dynamics></direction-type><staff>1</staff></direction>
+<note id="dense-59"><pitch><step>E</step><alter>-1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>up</stem><staff>1</staff><beam number="1">end</beam><beam number="2">end</beam></note>
+<note id="dense-60"><chord/><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>natural</accidental><stem>up</stem><staff>1</staff></note>
+<note id="dense-61"><chord/><pitch><step>G</step><alter>-1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>flat</accidental><stem>up</stem><staff>1</staff></note>
+<direction placement="below"><direction-type><dynamics><rfz/></dynamics></direction-type><staff>1</staff></direction>
+<note id="dense-63"><pitch><step>C</step><alter>1</alter><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><stem>up</stem><staff>1</staff><beam number="1">begin</beam><beam number="2">begin</beam></note>
+<note id="dense-64"><chord/><pitch><step>D</step><alter>1</alter><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><stem>up</stem><staff>1</staff></note>
+<note id="dense-65"><chord/><pitch><step>E</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>up</stem><staff>1</staff></note>
+<direction placement="below"><direction-type><dynamics><fp/></dynamics></direction-type><staff>1</staff></direction>
+<note id="dense-67"><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>up</stem><staff>1</staff><beam number="1">continue</beam><beam number="2">continue</beam></note>
+<note id="dense-68"><chord/><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>natural</accidental><stem>up</stem><staff>1</staff></note>
+<note id="dense-69"><chord/><pitch><step>D</step><alter>-1</alter><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>flat</accidental><stem>up</stem><staff>1</staff></note>
+<direction placement="below"><direction-type><dynamics><mf/></dynamics></direction-type><staff>1</staff></direction>
+<note id="dense-71"><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><stem>up</stem><staff>1</staff><beam number="1">continue</beam><beam number="2">continue</beam></note>
+<note id="dense-72"><chord/><pitch><step>G</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><stem>up</stem><staff>1</staff></note>
+<note id="dense-73"><chord/><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>up</stem><staff>1</staff></note>
+<direction placement="below"><direction-type><dynamics><pp/></dynamics></direction-type><staff>1</staff></direction>
+<note id="dense-75"><pitch><step>E</step><alter>-1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><stem>up</stem><staff>1</staff><beam number="1">end</beam><beam number="2">end</beam></note>
+<note id="dense-76"><chord/><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>natural</accidental><stem>up</stem><staff>1</staff></note>
+<note id="dense-77"><chord/><pitch><step>G</step><alter>-1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><accidental>flat</accidental><stem>up</stem><staff>1</staff></note>
+<backup><duration>16</duration></backup>
+<note id="dense-80"><pitch><step>C</step><octave>4</octave></pitch><duration>8</duration><voice>2</voice><type>half</type><stem>down</stem><staff>1</staff></note>
+<note id="dense-81"><chord/><pitch><step>D</step><octave>4</octave></pitch><duration>8</duration><voice>2</voice><type>half</type><stem>down</stem><staff>1</staff></note>
+<note id="dense-83"><pitch><step>B</step><octave>3</octave></pitch><duration>8</duration><voice>2</voice><type>half</type><stem>down</stem><staff>1</staff></note>
+<note id="dense-84"><chord/><pitch><step>C</step><alter>1</alter><octave>4</octave></pitch><duration>8</duration><voice>2</voice><type>half</type><accidental>sharp</accidental><stem>down</stem><staff>1</staff></note>
+<backup><duration>16</duration></backup>
+<direction placement="below"><direction-type><dynamics><mp/></dynamics></direction-type><staff>2</staff></direction>
+<note id="dense-86"><pitch><step>C</step><octave>2</octave></pitch><duration>2</duration><voice>5</voice><type>eighth</type><staff>2</staff><beam number="1">begin</beam></note>
+<note id="dense-87"><chord/><pitch><step>D</step><alter>1</alter><octave>2</octave></pitch><duration>2</duration><voice>5</voice><type>eighth</type><accidental>sharp</accidental><staff>2</staff></note>
+<direction placement="below"><direction-type><dynamics><rfz/></dynamics></direction-type><staff>2</staff></direction>
+<note id="dense-89"><pitch><step>E</step><octave>2</octave></pitch><duration>2</duration><voice>5</voice><type>eighth</type><staff>2</staff><beam number="1">end</beam></note>
+<note id="dense-90"><chord/><pitch><step>F</step><alter>1</alter><octave>2</octave></pitch><duration>2</duration><voice>5</voice><type>eighth</type><accidental>sharp</accidental><staff>2</staff></note>
+<direction placement="below"><direction-type><dynamics><fp/></dynamics></direction-type><staff>2</staff></direction>
+<note id="dense-92"><pitch><step>G</step><alter>-1</alter><octave>2</octave></pitch><duration>2</duration><voice>5</voice><type>eighth</type><accidental>flat</accidental><staff>2</staff><beam number="1">begin</beam></note>
+<note id="dense-93"><chord/><pitch><step>A</step><alter>-1</alter><octave>2</octave></pitch><duration>2</duration><voice>5</voice><type>eighth</type><accidental>flat</accidental><staff>2</staff></note>
+<direction placement="below"><direction-type><dynamics><mf/></dynamics></direction-type><staff>2</staff></direction>
+<note id="dense-95"><pitch><step>C</step><octave>2</octave></pitch><duration>2</duration><voice>5</voice><type>eighth</type><staff>2</staff><beam number="1">end</beam></note>
+<direction placement="below"><direction-type><dynamics><pp/></dynamics></direction-type><staff>2</staff></direction>
+<direction placement="below"><direction-type><words>pesante</words></direction-type><staff>2</staff></direction>
+<note id="dense-97"><pitch><step>A</step><octave>1</octave></pitch><duration>8</duration><voice>5</voice><type>half</type><staff>2</staff></note>
+<note id="dense-98"><chord/><pitch><step>B</step><octave>1</octave></pitch><duration>8</duration><voice>5</voice><type>half</type><staff>2</staff></note>
+<note id="dense-99"><chord/><pitch><step>C</step><alter>1</alter><octave>2</octave></pitch><duration>8</duration><voice>5</voice><type>half</type><accidental>sharp</accidental><staff>2</staff></note>
+<backup><duration>6</duration></backup>
+<direction placement="below"><direction-type><dynamics><ppp/></dynamics></direction-type><staff>2</staff></direction>
+<forward><duration>2</duration><voice>5</voice><staff>2</staff></forward>
+<direction placement="below"><direction-type><dynamics><fff/></dynamics></direction-type><staff>2</staff></direction>
+<forward><duration>2</duration><voice>5</voice><staff>2</staff></forward>
+<direction placement="below"><direction-type><dynamics><sfz/></dynamics></direction-type><staff>2</staff></direction>
+</measure>
+<measure number="2">
+<note id="dense-101"><pitch><step>B</step><alter>1</alter><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type><accidental>sharp</accidental><staff>1</staff></note>
+<note id="dense-102"><chord/><pitch><step>C</step><alter>1</alter><octave>5</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type><accidental>sharp</accidental><staff>1</staff></note>
+<note id="dense-103"><chord/><pitch><step>D</step><alter>-2</alter><octave>5</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type><accidental>flat-flat</accidental><staff>1</staff></note>
+<note id="dense-104"><chord/><pitch><step>E</step><alter>2</alter><octave>5</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type><accidental>double-sharp</accidental><staff>1</staff></note>
+<backup><duration>16</duration></backup>
+<note id="dense-106"><pitch><step>C</step><octave>2</octave></pitch><duration>16</duration><voice>5</voice><type>whole</type><staff>2</staff></note>
+<barline location="right"><bar-style>light-heavy</bar-style></barline>
+</measure>
+</part>
+</score-partwise>

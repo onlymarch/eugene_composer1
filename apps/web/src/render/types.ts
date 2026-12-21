@@ -4,9 +4,10 @@ import type { Id } from "@composer-ai/score-model";
 export interface StaffBox {
   left: number;
   right: number;
-  /** 맨 윗줄·맨 아랫줄의 화면 y 좌표 (clientY 기준). */
+  /** 맨 윗줄·맨 아랫줄의 화면 y 좌표 (clientY 기준). 한 줄 오선은 그 줄을 맨 아랫줄로 두는 5줄 높이로 준다. */
   top: number;
   bottom: number;
+  /** 실제로 그린 줄 수 (한 줄 오선 = 1). */
   lines: number;
   /** 줄 간격(px). */
   gap: number;

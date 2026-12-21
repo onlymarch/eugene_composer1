@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
+<score-partwise version="4.0">
+<work><work-title>Test 4 · Chamber quartet</work-title></work>
+<identification>
+<encoding><software>COMPOSER AI</software></encoding></identification>
+<part-list>
+<score-part id="P1"><part-name>Clarinet in B♭</part-name><part-abbreviation>Cl.</part-abbreviation><score-instrument id="P1-I1"><instrument-name>Clarinet in B♭</instrument-name></score-instrument><midi-instrument id="P1-I1"><midi-channel>1</midi-channel><midi-program>72</midi-program></midi-instrument></score-part>
+<part-group type="start" number="1"><group-symbol>bracket</group-symbol><group-barline>yes</group-barline></part-group>
+<score-part id="P2"><part-name>Violin</part-name><part-abbreviation>Vln.</part-abbreviation><score-instrument id="P2-I1"><instrument-name>Violin</instrument-name></score-instrument><midi-instrument id="P2-I1"><midi-channel>2</midi-channel><midi-program>41</midi-program></midi-instrument></score-part>
+<score-part id="P3"><part-name>Viola</part-name><part-abbreviation>Vla.</part-abbreviation><score-instrument id="P3-I1"><instrument-name>Viola</instrument-name></score-instrument><midi-instrument id="P3-I1"><midi-channel>3</midi-channel><midi-program>42</midi-program></midi-instrument></score-part>
+<score-part id="P4"><part-name>Violoncello</part-name><part-abbreviation>Vc.</part-abbreviation><score-instrument id="P4-I1"><instrument-name>Violoncello</instrument-name></score-instrument><midi-instrument id="P4-I1"><midi-channel>4</midi-channel><midi-program>43</midi-program></midi-instrument></score-part>
+<part-group type="stop" number="1"/>
+</part-list>
+<part id="P1">
+<measure number="1">
+<attributes><divisions>2</divisions><key><fifths>1</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef><transpose><diatonic>-1</diatonic><chromatic>-2</chromatic></transpose></attributes>
+<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>72</per-minute></metronome></direction-type><staff>1</staff><sound tempo="72"/></direction>
+<note id="chamber-26"><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note>
+<note id="chamber-28"><pitch><step>A</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type></note>
+<note id="chamber-30"><pitch><step>B</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type></note>
+</measure>
+<measure number="2">
+<note id="chamber-32"><pitch><step>C</step><octave>5</octave></pitch><duration>8</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="3">
+<note id="chamber-34"><pitch><step>D</step><octave>5</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type></note>
+<note id="chamber-36"><pitch><step>C</step><octave>5</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type></note>
+<note id="chamber-38"><pitch><step>B</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type></note>
+<note id="chamber-40"><pitch><step>A</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type></note>
+</measure>
+<measure number="4">
+<note id="chamber-42"><pitch><step>G</step><octave>4</octave></pitch><duration>8</duration><voice>1</voice><type>whole</type></note>
+<barline location="right"><bar-style>light-heavy</bar-style></barline>
+</measure>
+</part>
+<part id="P2">
+<measure number="1">
+<attributes><divisions>2</divisions><key><fifths>-1</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>
+<note id="chamber-44"><pitch><step>C</step><octave>5</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type></note>
+<note id="chamber-46"><pitch><step>A</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type></note>
+<note id="chamber-48"><pitch><step>F</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note>
+</measure>
+<measure number="2">
+<note id="chamber-50"><pitch><step>E</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><beam number="1">begin</beam></note>
+<note id="chamber-52"><pitch><step>F</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><beam number="1">end</beam></note>
+<note id="chamber-54"><pitch><step>G</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><beam number="1">begin</beam></note>
+<note id="chamber-56"><pitch><step>E</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><beam number="1">end</beam></note>
+<note id="chamber-58"><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note>
+</measure>
+<measure number="3">
+<note id="chamber-60"><pitch><step>D</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note>
+<note id="chamber-62"><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note>
+</measure>
+<measure number="4">
+<note id="chamber-64"><pitch><step>A</step><octave>4</octave></pitch><duration>8</duration><voice>1</voice><type>whole</type></note>
+<barline location="right"><bar-style>light-heavy</bar-style></barline>
+</measure>
+</part>
+<part id="P3">
+<measure number="1">
+<attributes><divisions>2</divisions><key><fifths>-1</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>C</sign><line>3</line></clef></attributes>
+<note id="chamber-66"><pitch><step>A</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note>
+<note id="chamber-68"><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note>
+</measure>
+<measure number="2">
+<note id="chamber-70"><pitch><step>G</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note>
+<note id="chamber-72"><pitch><step>B</step><alter>-1</alter><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note>
+</measure>
+<measure number="3">
+<note id="chamber-74"><pitch><step>F</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note>
+<note id="chamber-76"><pitch><step>G</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note>
+</measure>
+<measure number="4">
+<note id="chamber-78"><pitch><step>F</step><octave>3</octave></pitch><duration>8</duration><voice>1</voice><type>whole</type></note>
+<barline location="right"><bar-style>light-heavy</bar-style></barline>
+</measure>
+</part>
+<part id="P4">
+<measure number="1">
+<attributes><divisions>2</divisions><key><fifths>-1</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes>
+<note id="chamber-80"><pitch><step>F</step><octave>2</octave></pitch><duration>8</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="2">
+<note id="chamber-82"><pitch><step>C</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note>
+<note id="chamber-84"><pitch><step>E</step><octave>2</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note>
+</measure>
+<measure number="3">
+<note id="chamber-86"><pitch><step>B</step><alter>-1</alter><octave>2</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note>
+<note id="chamber-88"><pitch><step>C</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note>
+</measure>
+<measure number="4">
+<note id="chamber-90"><pitch><step>F</step><octave>2</octave></pitch><duration>8</duration><voice>1</voice><type>whole</type></note>
+<barline location="right"><bar-style>light-heavy</bar-style></barline>
+</measure>
+</part>
+</score-partwise>

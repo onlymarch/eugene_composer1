@@ -321,6 +321,53 @@ export function ensemble(ids: IdGenerator = randomId): Project {
   return b.build();
 }
 
+/** 11. 타악기: 음높이 없는 타악기 4파트(한 줄 오선·조표 없음) + 팀파니(음높이 있음)와 바이올린, D장조. */
+export function percussion(ids: IdGenerator = randomId): Project {
+  const p = base("Test 11 · Percussion", 2, { bpm: 100, keyFifths: 2 }, ids);
+  for (const id of ["timpani", "snare-drum", "bass-drum", "suspended-cymbal", "triangle", "violin"]) p.parts.push(createPart(id, p.measures[0]!.id, ids));
+  const b = new Builder(p, ids);
+  const q = (x: string): Item => ["quarter", x === "r" ? "r" : [x]];
+  const bars: Item[][][] = [
+    [[q("D3"), q("A2"), q("D3"), q("r")], [["whole", ["D3"]]]],
+    [
+      [["eighth", ["E4"]], ["eighth", ["E4"]], q("E4"), ["eighth", ["E4"], { marks: ["accent"] }], ["eighth", ["E4"]], q("E4")],
+      [["16th", ["E4"]], ["16th", ["E4"]], ["16th", ["E4"]], ["16th", ["E4"]], q("E4"), ["half", ["E4"], { marks: ["accent"] }]],
+    ],
+    [[q("E4"), q("r"), q("E4"), q("r")], [q("E4"), q("r"), q("E4"), q("E4")]],
+    [[["whole", "r"]], [["whole", ["E4"]]]],
+    [[q("r"), q("E4"), q("r"), q("E4")], [["half", ["E4"]], ["half", "r"]]],
+    [[q("F#5"), q("A5"), q("D6"), q("A5")], [["whole", ["D5"]]]],
+  ];
+  bars.forEach((ms, pi) => ms.forEach((items, mi) => b.seq(pi, 0, 1, mi, items)));
+  return b.build();
+}
+
+/** 10. 밀집(겹침 검사용): 2도·임시표가 겹친 화음, 16분음표마다 셈여림, 글자, 두 성부, 낮은 음 아래 셈여림. */
+export function dense(ids: IdGenerator = randomId): Project {
+  const p = base("Test 10 · Dense", 2, { bpm: 60 }, ids);
+  p.parts.push(createPart("piano", p.measures[0]!.id, ids));
+  const b = new Builder(p, ids);
+  const sixteen: Item[] = [
+    ["16th", ["C#5", "D#5", "E5"]],
+    ["16th", ["Bb4", "C5", "Db5"]],
+    ["16th", ["F#4", "G#4", "A4"]],
+    ["16th", ["Eb4", "F4", "Gb4"]],
+  ];
+  b.seq(0, 0, 1, 0, [...sixteen, ...sixteen, ...sixteen, ...sixteen]);
+  b.seq(0, 0, 2, 0, [["half", ["C4", "D4"]], ["half", ["B3", "C#4"]]]);
+  b.seq(0, 1, 1, 0, [["eighth", ["C2", "D#2"]], ["eighth", ["E2", "F#2"]], ["eighth", ["Gb2", "Ab2"]], ["eighth", ["C2"]], ["half", ["A1", "B1", "C#2"]]]);
+  b.seq(0, 0, 1, 1, [["whole", ["B#4", "C#5", "Dbb5", "E##5"]]]);
+  b.seq(0, 1, 1, 1, [["whole", ["C2"]]]);
+  const dyn = ["ppp", "fff", "sfz", "mp", "rfz", "fp", "mf", "pp"] as const;
+  for (let k = 0; k < 16; k++)
+    b.mark(0, 0, { kind: "dynamic", position: b.pos(0, k, 16), value: dyn[k % dyn.length]! });
+  for (let k = 0; k < 8; k++) b.mark(0, 1, { kind: "dynamic", position: b.pos(0, k, 8), value: dyn[(k + 3) % dyn.length]! });
+  b.mark(0, 0, { kind: "text", position: b.pos(0), text: "molto espressivo e cantabile", placement: "above" })
+    .mark(0, 0, { kind: "text", position: b.pos(0, 1, 4), text: "sotto voce", placement: "above" })
+    .mark(0, 1, { kind: "text", position: b.pos(0, 1, 2), text: "pesante", placement: "below" });
+  return b.build();
+}
+
 export const TEST_SCORES = {
   piano8: pianoEight,
   keyTime: keyTimeChanges,
@@ -330,4 +377,6 @@ export const TEST_SCORES = {
   voices,
   expressions,
   ensemble,
+  dense,
+  percussion,
 } as const;

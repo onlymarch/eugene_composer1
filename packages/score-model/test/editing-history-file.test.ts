@@ -233,3 +233,18 @@ describe("저장·불러오기 (기획서 6.1, 8.3)", () => {
     }
   });
 });
+
+describe("음표 간격 설정 setLayout (M3 잔여)", () => {
+  it("범위 안 값은 저장·왕복되고, 1이면 설정을 지운다. 범위 밖은 거부한다. Undo로 되돌린다", () => {
+    const s0 = createEditorState(pianoProject().project);
+    const r = execute(s0, [{ type: "setLayout", noteSpacing: 1.3 }], "간격", FIXED_NOW);
+    if (!r.ok) throw new Error("fail");
+    expect(r.state.project.layout).toEqual({ noteSpacing: 1.3 });
+    expect(parseProject(serializeProject(r.state.project)).project.layout).toEqual({ noteSpacing: 1.3 });
+    const r1 = execute(r.state, [{ type: "setLayout", noteSpacing: 1 }], "간격", FIXED_NOW);
+    if (!r1.ok) throw new Error("fail");
+    expect(r1.state.project.layout).toBeUndefined();
+    expect(execute(s0, [{ type: "setLayout", noteSpacing: 3 }], "간격", FIXED_NOW).ok).toBe(false);
+    expect(undo(r.state).project.layout).toBeUndefined();
+  });
+});

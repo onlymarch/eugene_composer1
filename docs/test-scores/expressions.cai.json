@@ -1,0 +1,1036 @@
+{
+  "format": "composer-ai-project",
+  "schemaVersion": 1,
+  "project": {
+    "id": "expressions-7",
+    "title": "Test 8 · Expressions",
+    "composer": "",
+    "mode": "classical",
+    "skillLevel": "intermediate",
+    "revision": 1,
+    "createdAt": "2026-12-20T00:00:00.000Z",
+    "updatedAt": "2026-12-20T00:00:00.000Z",
+    "measures": [
+      {
+        "id": "expressions-1",
+        "repeatStart": true
+      },
+      {
+        "id": "expressions-2",
+        "ending": [
+          1
+        ],
+        "repeatEnd": true
+      },
+      {
+        "id": "expressions-3",
+        "ending": [
+          2
+        ]
+      },
+      {
+        "id": "expressions-4",
+        "segno": true,
+        "barline": "double"
+      },
+      {
+        "id": "expressions-5",
+        "jump": "fine"
+      },
+      {
+        "id": "expressions-6",
+        "coda": true,
+        "jump": "ds-al-fine"
+      }
+    ],
+    "timeline": {
+      "timeSignatures": [
+        {
+          "id": "expressions-8",
+          "measureId": "expressions-1",
+          "numerator": 4,
+          "denominator": 4
+        }
+      ],
+      "keySignatures": [
+        {
+          "id": "expressions-9",
+          "measureId": "expressions-1",
+          "fifths": 0,
+          "mode": "major"
+        }
+      ],
+      "tempos": [
+        {
+          "id": "expressions-10",
+          "position": {
+            "measureId": "expressions-1",
+            "offset": {
+              "n": 0,
+              "d": 1
+            }
+          },
+          "bpm": 84,
+          "beatUnit": {
+            "n": 1,
+            "d": 4
+          }
+        }
+      ]
+    },
+    "parts": [
+      {
+        "id": "expressions-11",
+        "name": "Piano",
+        "abbreviation": "Pno.",
+        "instrument": {
+          "id": "piano",
+          "name": "Piano",
+          "family": "keyboard",
+          "transposition": {
+            "diatonic": 0,
+            "chromatic": 0
+          },
+          "range": {
+            "lowest": 21,
+            "highest": 108
+          },
+          "midiProgram": 0
+        },
+        "staves": [
+          {
+            "id": "expressions-12",
+            "clefs": [
+              {
+                "id": "expressions-13",
+                "position": {
+                  "measureId": "expressions-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "G",
+                  "line": 2,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "expressions-14",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "expressions-18",
+                    "position": {
+                      "measureId": "expressions-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "expressions-19",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ],
+                    "marks": [
+                      "staccato"
+                    ]
+                  },
+                  {
+                    "id": "expressions-20",
+                    "position": {
+                      "measureId": "expressions-1",
+                      "offset": {
+                        "n": 1,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "expressions-21",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ],
+                    "marks": [
+                      "accent"
+                    ]
+                  },
+                  {
+                    "id": "expressions-22",
+                    "position": {
+                      "measureId": "expressions-1",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "expressions-23",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ],
+                    "marks": [
+                      "tenuto"
+                    ]
+                  },
+                  {
+                    "id": "expressions-24",
+                    "position": {
+                      "measureId": "expressions-1",
+                      "offset": {
+                        "n": 3,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "expressions-25",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ],
+                    "marks": [
+                      "marcato",
+                      "staccato"
+                    ]
+                  },
+                  {
+                    "id": "expressions-26",
+                    "position": {
+                      "measureId": "expressions-2",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "expressions-27",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "expressions-28",
+                    "position": {
+                      "measureId": "expressions-2",
+                      "offset": {
+                        "n": 1,
+                        "d": 8
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "expressions-29",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "expressions-30",
+                    "position": {
+                      "measureId": "expressions-2",
+                      "offset": {
+                        "n": 1,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "expressions-31",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "expressions-32",
+                    "position": {
+                      "measureId": "expressions-2",
+                      "offset": {
+                        "n": 3,
+                        "d": 8
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "expressions-33",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "expressions-34",
+                    "position": {
+                      "measureId": "expressions-2",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "expressions-35",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "expressions-36",
+                    "position": {
+                      "measureId": "expressions-2",
+                      "offset": {
+                        "n": 5,
+                        "d": 8
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "expressions-37",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "expressions-38",
+                    "position": {
+                      "measureId": "expressions-2",
+                      "offset": {
+                        "n": 3,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "expressions-39",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "expressions-40",
+                    "position": {
+                      "measureId": "expressions-2",
+                      "offset": {
+                        "n": 7,
+                        "d": 8
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "expressions-41",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "expressions-42",
+                    "position": {
+                      "measureId": "expressions-3",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "half",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "expressions-43",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ],
+                    "marks": [
+                      "trill"
+                    ]
+                  },
+                  {
+                    "id": "expressions-44",
+                    "position": {
+                      "measureId": "expressions-3",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "expressions-45",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ],
+                    "marks": [
+                      "mordent"
+                    ]
+                  },
+                  {
+                    "id": "expressions-46",
+                    "position": {
+                      "measureId": "expressions-3",
+                      "offset": {
+                        "n": 3,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "expressions-47",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ],
+                    "marks": [
+                      "turn"
+                    ]
+                  },
+                  {
+                    "id": "expressions-48",
+                    "position": {
+                      "measureId": "expressions-4",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "expressions-49",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 6
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "expressions-50",
+                    "position": {
+                      "measureId": "expressions-4",
+                      "offset": {
+                        "n": 1,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "expressions-51",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 0,
+                          "octave": 6
+                        }
+                      }
+                    ],
+                    "marks": [
+                      "inverted-mordent"
+                    ]
+                  },
+                  {
+                    "id": "expressions-52",
+                    "position": {
+                      "measureId": "expressions-4",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "expressions-53",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 6
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "expressions-54",
+                    "position": {
+                      "measureId": "expressions-4",
+                      "offset": {
+                        "n": 3,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "expressions-55",
+                        "pitch": {
+                          "step": "A",
+                          "alter": 0,
+                          "octave": 6
+                        }
+                      }
+                    ],
+                    "marks": [
+                      "staccatissimo"
+                    ]
+                  },
+                  {
+                    "id": "expressions-56",
+                    "position": {
+                      "measureId": "expressions-5",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "expressions-57",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 6
+                        }
+                      }
+                    ],
+                    "marks": [
+                      "fermata"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "marks": [
+              {
+                "kind": "dynamic",
+                "position": {
+                  "measureId": "expressions-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "value": "p",
+                "id": "expressions-73"
+              },
+              {
+                "kind": "text",
+                "position": {
+                  "measureId": "expressions-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "text": "dolce",
+                "placement": "above",
+                "id": "expressions-74"
+              },
+              {
+                "kind": "slur",
+                "voice": 1,
+                "start": {
+                  "measureId": "expressions-2",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "end": {
+                  "measureId": "expressions-2",
+                  "offset": {
+                    "n": 3,
+                    "d": 8
+                  }
+                },
+                "id": "expressions-75"
+              },
+              {
+                "kind": "slur",
+                "voice": 1,
+                "start": {
+                  "measureId": "expressions-2",
+                  "offset": {
+                    "n": 1,
+                    "d": 2
+                  }
+                },
+                "end": {
+                  "measureId": "expressions-2",
+                  "offset": {
+                    "n": 7,
+                    "d": 8
+                  }
+                },
+                "id": "expressions-76"
+              },
+              {
+                "kind": "hairpin",
+                "start": {
+                  "measureId": "expressions-2",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "end": {
+                  "measureId": "expressions-2",
+                  "offset": {
+                    "n": 1,
+                    "d": 1
+                  }
+                },
+                "type": "crescendo",
+                "id": "expressions-77"
+              },
+              {
+                "kind": "dynamic",
+                "position": {
+                  "measureId": "expressions-3",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "value": "f",
+                "id": "expressions-78"
+              },
+              {
+                "kind": "hairpin",
+                "start": {
+                  "measureId": "expressions-3",
+                  "offset": {
+                    "n": 1,
+                    "d": 2
+                  }
+                },
+                "end": {
+                  "measureId": "expressions-4",
+                  "offset": {
+                    "n": 1,
+                    "d": 1
+                  }
+                },
+                "type": "diminuendo",
+                "id": "expressions-79"
+              },
+              {
+                "kind": "octave",
+                "start": {
+                  "measureId": "expressions-4",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "end": {
+                  "measureId": "expressions-4",
+                  "offset": {
+                    "n": 1,
+                    "d": 1
+                  }
+                },
+                "shift": 8,
+                "id": "expressions-80"
+              },
+              {
+                "kind": "dynamic",
+                "position": {
+                  "measureId": "expressions-6",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "value": "pp",
+                "id": "expressions-81"
+              }
+            ]
+          },
+          {
+            "id": "expressions-15",
+            "clefs": [
+              {
+                "id": "expressions-16",
+                "position": {
+                  "measureId": "expressions-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "F",
+                  "line": 4,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "expressions-17",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "expressions-58",
+                    "position": {
+                      "measureId": "expressions-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "expressions-59",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      },
+                      {
+                        "id": "expressions-60",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "expressions-61",
+                    "position": {
+                      "measureId": "expressions-2",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "expressions-62",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      },
+                      {
+                        "id": "expressions-63",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "expressions-64",
+                    "position": {
+                      "measureId": "expressions-3",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "expressions-65",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      },
+                      {
+                        "id": "expressions-66",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "expressions-67",
+                    "position": {
+                      "measureId": "expressions-4",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "expressions-68",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      },
+                      {
+                        "id": "expressions-69",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "expressions-70",
+                    "position": {
+                      "measureId": "expressions-5",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "expressions-71",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      },
+                      {
+                        "id": "expressions-72",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "marks": [
+              {
+                "kind": "pedal",
+                "start": {
+                  "measureId": "expressions-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "end": {
+                  "measureId": "expressions-2",
+                  "offset": {
+                    "n": 1,
+                    "d": 1
+                  }
+                },
+                "id": "expressions-82"
+              },
+              {
+                "kind": "text",
+                "position": {
+                  "measureId": "expressions-3",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "text": "legato",
+                "placement": "below",
+                "id": "expressions-83"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

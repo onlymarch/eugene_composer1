@@ -39,7 +39,9 @@ export function buildPerformance(project: Project, tl: Timeline = buildTimeline(
           const nextOpen = new Map<number, PerformedNote>();
           if (e.kind === "chord") {
             for (const n of e.notes) {
-              const midi = toMidi(transposePitch(n.pitch, part.instrument.transposition));
+              const midi = part.instrument.unpitched
+                ? part.instrument.unpitched.midiKey
+                : toMidi(transposePitch(n.pitch, part.instrument.transposition));
               const cont = open.get(midi);
               let pn: PerformedNote;
               if (cont && cmp(cont.end, start) === 0) {

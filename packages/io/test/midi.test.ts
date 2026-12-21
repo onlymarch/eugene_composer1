@@ -47,3 +47,17 @@ describe("MIDI 내보내기", () => {
     expect(e5.map((n) => n.durationTicks)).toContain(PPQ * 1.5);
   });
 });
+
+describe("음높이 없는 타악기 MIDI", () => {
+  it("타악기 파트는 채널 10(인덱스 9)에 GM 키로, 다른 파트는 채널 10을 쓰지 않는다", () => {
+    const project = TEST_SCORES.percussion(sequentialIds("pc"));
+    const midi = new Midi(exportMidi(project));
+    project.parts.forEach((part, pi) => {
+      const t = midi.tracks[pi]!;
+      if (part.instrument.unpitched) {
+        expect(t.channel).toBe(9);
+        expect(new Set(t.notes.map((n) => n.midi))).toEqual(new Set([part.instrument.unpitched.midiKey]));
+      } else expect(t.channel).not.toBe(9);
+    });
+  });
+});

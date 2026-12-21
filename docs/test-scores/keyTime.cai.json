@@ -1,0 +1,1133 @@
+{
+  "format": "composer-ai-project",
+  "schemaVersion": 1,
+  "project": {
+    "id": "keyTime-7",
+    "title": "Test 2 · Key & time changes",
+    "composer": "",
+    "mode": "classical",
+    "skillLevel": "intermediate",
+    "revision": 1,
+    "createdAt": "2026-12-20T00:00:00.000Z",
+    "updatedAt": "2026-12-20T00:00:00.000Z",
+    "measures": [
+      {
+        "id": "keyTime-1"
+      },
+      {
+        "id": "keyTime-2"
+      },
+      {
+        "id": "keyTime-3"
+      },
+      {
+        "id": "keyTime-4"
+      },
+      {
+        "id": "keyTime-5"
+      },
+      {
+        "id": "keyTime-6"
+      }
+    ],
+    "timeline": {
+      "timeSignatures": [
+        {
+          "id": "keyTime-8",
+          "measureId": "keyTime-1",
+          "numerator": 4,
+          "denominator": 4
+        },
+        {
+          "id": "keyTime-19",
+          "measureId": "keyTime-3",
+          "numerator": 3,
+          "denominator": 4
+        },
+        {
+          "id": "keyTime-20",
+          "measureId": "keyTime-5",
+          "numerator": 6,
+          "denominator": 8
+        }
+      ],
+      "keySignatures": [
+        {
+          "id": "keyTime-9",
+          "measureId": "keyTime-1",
+          "fifths": 1,
+          "mode": "major"
+        },
+        {
+          "id": "keyTime-18",
+          "measureId": "keyTime-3",
+          "fifths": -2,
+          "mode": "major"
+        }
+      ],
+      "tempos": [
+        {
+          "id": "keyTime-10",
+          "position": {
+            "measureId": "keyTime-1",
+            "offset": {
+              "n": 0,
+              "d": 1
+            }
+          },
+          "bpm": 112,
+          "beatUnit": {
+            "n": 1,
+            "d": 4
+          }
+        },
+        {
+          "id": "keyTime-21",
+          "position": {
+            "measureId": "keyTime-5",
+            "offset": {
+              "n": 0,
+              "d": 1
+            }
+          },
+          "bpm": 60,
+          "beatUnit": {
+            "n": 3,
+            "d": 8
+          },
+          "text": "Andante"
+        }
+      ]
+    },
+    "parts": [
+      {
+        "id": "keyTime-11",
+        "name": "Piano",
+        "abbreviation": "Pno.",
+        "instrument": {
+          "id": "piano",
+          "name": "Piano",
+          "family": "keyboard",
+          "transposition": {
+            "diatonic": 0,
+            "chromatic": 0
+          },
+          "range": {
+            "lowest": 21,
+            "highest": 108
+          },
+          "midiProgram": 0
+        },
+        "staves": [
+          {
+            "id": "keyTime-12",
+            "clefs": [
+              {
+                "id": "keyTime-13",
+                "position": {
+                  "measureId": "keyTime-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "G",
+                  "line": 2,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "keyTime-14",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "keyTime-24",
+                    "position": {
+                      "measureId": "keyTime-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-25",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-26",
+                    "position": {
+                      "measureId": "keyTime-1",
+                      "offset": {
+                        "n": 1,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-27",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 1,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-28",
+                    "position": {
+                      "measureId": "keyTime-1",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-29",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-30",
+                    "position": {
+                      "measureId": "keyTime-1",
+                      "offset": {
+                        "n": 3,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-31",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 1,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-32",
+                    "position": {
+                      "measureId": "keyTime-2",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-33",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-34",
+                    "position": {
+                      "measureId": "keyTime-2",
+                      "offset": {
+                        "n": 1,
+                        "d": 8
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-35",
+                        "pitch": {
+                          "step": "A",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-36",
+                    "position": {
+                      "measureId": "keyTime-2",
+                      "offset": {
+                        "n": 1,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-37",
+                        "pitch": {
+                          "step": "B",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-38",
+                    "position": {
+                      "measureId": "keyTime-2",
+                      "offset": {
+                        "n": 3,
+                        "d": 8
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-39",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-40",
+                    "position": {
+                      "measureId": "keyTime-2",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "half",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-41",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-42",
+                    "position": {
+                      "measureId": "keyTime-3",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-43",
+                        "pitch": {
+                          "step": "B",
+                          "alter": -1,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-44",
+                    "position": {
+                      "measureId": "keyTime-3",
+                      "offset": {
+                        "n": 1,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-45",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-46",
+                    "position": {
+                      "measureId": "keyTime-3",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-47",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-48",
+                    "position": {
+                      "measureId": "keyTime-4",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-49",
+                        "pitch": {
+                          "step": "E",
+                          "alter": -1,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-50",
+                    "position": {
+                      "measureId": "keyTime-4",
+                      "offset": {
+                        "n": 1,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-51",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-52",
+                    "position": {
+                      "measureId": "keyTime-4",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-53",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-54",
+                    "position": {
+                      "measureId": "keyTime-5",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-55",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-56",
+                    "position": {
+                      "measureId": "keyTime-5",
+                      "offset": {
+                        "n": 1,
+                        "d": 8
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-57",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-58",
+                    "position": {
+                      "measureId": "keyTime-5",
+                      "offset": {
+                        "n": 1,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-59",
+                        "pitch": {
+                          "step": "B",
+                          "alter": -1,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-60",
+                    "position": {
+                      "measureId": "keyTime-5",
+                      "offset": {
+                        "n": 3,
+                        "d": 8
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 1
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-61",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-62",
+                    "position": {
+                      "measureId": "keyTime-6",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 1
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-63",
+                        "pitch": {
+                          "step": "B",
+                          "alter": -1,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-64",
+                    "position": {
+                      "measureId": "keyTime-6",
+                      "offset": {
+                        "n": 3,
+                        "d": 8
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 1
+                    },
+                    "kind": "rest"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "keyTime-15",
+            "clefs": [
+              {
+                "id": "keyTime-16",
+                "position": {
+                  "measureId": "keyTime-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "F",
+                  "line": 4,
+                  "octaveChange": 0
+                }
+              },
+              {
+                "id": "keyTime-22",
+                "position": {
+                  "measureId": "keyTime-4",
+                  "offset": {
+                    "n": 1,
+                    "d": 4
+                  }
+                },
+                "clef": {
+                  "sign": "G",
+                  "line": 2,
+                  "octaveChange": 0
+                }
+              },
+              {
+                "id": "keyTime-23",
+                "position": {
+                  "measureId": "keyTime-5",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "F",
+                  "line": 4,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "keyTime-17",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "keyTime-65",
+                    "position": {
+                      "measureId": "keyTime-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-66",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 2
+                        }
+                      },
+                      {
+                        "id": "keyTime-67",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-68",
+                    "position": {
+                      "measureId": "keyTime-2",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "half",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-69",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-70",
+                    "position": {
+                      "measureId": "keyTime-2",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "half",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-71",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-72",
+                    "position": {
+                      "measureId": "keyTime-3",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "half",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-73",
+                        "pitch": {
+                          "step": "B",
+                          "alter": -1,
+                          "octave": 2
+                        }
+                      },
+                      {
+                        "id": "keyTime-74",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-75",
+                    "position": {
+                      "measureId": "keyTime-3",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-76",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-77",
+                    "position": {
+                      "measureId": "keyTime-4",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-78",
+                        "pitch": {
+                          "step": "E",
+                          "alter": -1,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-79",
+                    "position": {
+                      "measureId": "keyTime-4",
+                      "offset": {
+                        "n": 1,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-80",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-81",
+                    "position": {
+                      "measureId": "keyTime-4",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-82",
+                        "pitch": {
+                          "step": "A",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-83",
+                    "position": {
+                      "measureId": "keyTime-5",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-84",
+                        "pitch": {
+                          "step": "B",
+                          "alter": -1,
+                          "octave": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-85",
+                    "position": {
+                      "measureId": "keyTime-5",
+                      "offset": {
+                        "n": 1,
+                        "d": 8
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-86",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-87",
+                    "position": {
+                      "measureId": "keyTime-5",
+                      "offset": {
+                        "n": 1,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-88",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-89",
+                    "position": {
+                      "measureId": "keyTime-5",
+                      "offset": {
+                        "n": 3,
+                        "d": 8
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-90",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 0,
+                          "octave": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-91",
+                    "position": {
+                      "measureId": "keyTime-5",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-92",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-93",
+                    "position": {
+                      "measureId": "keyTime-5",
+                      "offset": {
+                        "n": 5,
+                        "d": 8
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-94",
+                        "pitch": {
+                          "step": "A",
+                          "alter": 0,
+                          "octave": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-95",
+                    "position": {
+                      "measureId": "keyTime-6",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 1
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "keyTime-96",
+                        "pitch": {
+                          "step": "B",
+                          "alter": -1,
+                          "octave": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keyTime-97",
+                    "position": {
+                      "measureId": "keyTime-6",
+                      "offset": {
+                        "n": 3,
+                        "d": 8
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 1
+                    },
+                    "kind": "rest"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

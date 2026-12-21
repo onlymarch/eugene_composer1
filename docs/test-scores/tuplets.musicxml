@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
+<score-partwise version="4.0">
+<work><work-title>Test 6 · Tuplets &amp; double dots</work-title></work>
+<identification>
+<encoding><software>COMPOSER AI</software></encoding></identification>
+<part-list>
+<score-part id="P1"><part-name>Violin</part-name><part-abbreviation>Vln.</part-abbreviation><score-instrument id="P1-I1"><instrument-name>Violin</instrument-name></score-instrument><midi-instrument id="P1-I1"><midi-channel>1</midi-channel><midi-program>41</midi-program></midi-instrument></score-part>
+</part-list>
+<part id="P1">
+<measure number="1">
+<attributes><divisions>840</divisions><key><fifths>0</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>
+<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>72</per-minute></metronome></direction-type><staff>1</staff><sound tempo="72"/></direction>
+<note id="tuplets-14"><pitch><step>C</step><octave>5</octave></pitch><duration>168</duration><voice>1</voice><type>16th</type><time-modification><actual-notes>5</actual-notes><normal-notes>4</normal-notes></time-modification><beam number="1">begin</beam><beam number="2">begin</beam><notations><tuplet type="start" bracket="yes"/></notations></note>
+<note id="tuplets-16"><pitch><step>D</step><octave>5</octave></pitch><duration>168</duration><voice>1</voice><type>16th</type><time-modification><actual-notes>5</actual-notes><normal-notes>4</normal-notes></time-modification><beam number="1">continue</beam><beam number="2">continue</beam></note>
+<note id="tuplets-18"><pitch><step>E</step><octave>5</octave></pitch><duration>168</duration><voice>1</voice><type>16th</type><time-modification><actual-notes>5</actual-notes><normal-notes>4</normal-notes></time-modification><beam number="1">continue</beam><beam number="2">continue</beam></note>
+<note id="tuplets-20"><pitch><step>F</step><octave>5</octave></pitch><duration>168</duration><voice>1</voice><type>16th</type><time-modification><actual-notes>5</actual-notes><normal-notes>4</normal-notes></time-modification><beam number="1">continue</beam><beam number="2">continue</beam></note>
+<note id="tuplets-22"><pitch><step>G</step><octave>5</octave></pitch><duration>168</duration><voice>1</voice><type>16th</type><time-modification><actual-notes>5</actual-notes><normal-notes>4</normal-notes></time-modification><beam number="1">end</beam><beam number="2">end</beam><notations><tuplet type="stop"/></notations></note>
+<note id="tuplets-25"><pitch><step>A</step><octave>5</octave></pitch><duration>140</duration><voice>1</voice><type>16th</type><time-modification><actual-notes>6</actual-notes><normal-notes>4</normal-notes></time-modification><beam number="1">begin</beam><beam number="2">begin</beam><notations><tuplet type="start" bracket="yes"/></notations></note>
+<note id="tuplets-27"><pitch><step>G</step><octave>5</octave></pitch><duration>140</duration><voice>1</voice><type>16th</type><time-modification><actual-notes>6</actual-notes><normal-notes>4</normal-notes></time-modification><beam number="1">continue</beam><beam number="2">continue</beam></note>
+<note id="tuplets-29"><pitch><step>F</step><octave>5</octave></pitch><duration>140</duration><voice>1</voice><type>16th</type><time-modification><actual-notes>6</actual-notes><normal-notes>4</normal-notes></time-modification><beam number="1">continue</beam><beam number="2">continue</beam></note>
+<note id="tuplets-31"><pitch><step>E</step><octave>5</octave></pitch><duration>140</duration><voice>1</voice><type>16th</type><time-modification><actual-notes>6</actual-notes><normal-notes>4</normal-notes></time-modification><beam number="1">continue</beam><beam number="2">continue</beam></note>
+<note id="tuplets-33"><pitch><step>D</step><octave>5</octave></pitch><duration>140</duration><voice>1</voice><type>16th</type><time-modification><actual-notes>6</actual-notes><normal-notes>4</normal-notes></time-modification><beam number="1">continue</beam><beam number="2">continue</beam></note>
+<note id="tuplets-35"><pitch><step>C</step><octave>5</octave></pitch><duration>140</duration><voice>1</voice><type>16th</type><time-modification><actual-notes>6</actual-notes><normal-notes>4</normal-notes></time-modification><beam number="1">end</beam><beam number="2">end</beam><notations><tuplet type="stop"/></notations></note>
+<note id="tuplets-38"><pitch><step>B</step><octave>4</octave></pitch><duration>630</duration><voice>1</voice><type>eighth</type><time-modification><actual-notes>2</actual-notes><normal-notes>3</normal-notes></time-modification><beam number="1">begin</beam><notations><tuplet type="start" bracket="yes"/></notations></note>
+<note id="tuplets-40"><pitch><step>D</step><octave>5</octave></pitch><duration>630</duration><voice>1</voice><type>eighth</type><time-modification><actual-notes>2</actual-notes><normal-notes>3</normal-notes></time-modification><beam number="1">end</beam><notations><tuplet type="stop"/></notations></note>
+<note id="tuplets-42"><pitch><step>G</step><octave>4</octave></pitch><duration>420</duration><voice>1</voice><type>eighth</type></note>
+</measure>
+<measure number="2">
+<note id="tuplets-44"><pitch><step>A</step><octave>4</octave></pitch><duration>1470</duration><voice>1</voice><type>quarter</type><dot/><dot/></note>
+<note id="tuplets-46"><pitch><step>B</step><octave>4</octave></pitch><duration>210</duration><voice>1</voice><type>16th</type></note>
+<note id="tuplets-49"><pitch><step>C</step><octave>5</octave></pitch><duration>560</duration><voice>1</voice><type>quarter</type><time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification><notations><tuplet type="start" bracket="yes"/></notations></note>
+<note id="tuplets-51"><pitch><step>D</step><octave>5</octave></pitch><duration>560</duration><voice>1</voice><type>quarter</type><time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification></note>
+<note id="tuplets-53"><pitch><step>E</step><octave>5</octave></pitch><duration>560</duration><voice>1</voice><type>quarter</type><time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification><notations><tuplet type="stop"/></notations></note>
+</measure>
+<measure number="3">
+<note id="tuplets-56"><pitch><step>F</step><octave>5</octave></pitch><duration>315</duration><voice>1</voice><type>eighth</type><time-modification><actual-notes>4</actual-notes><normal-notes>3</normal-notes></time-modification><beam number="1">begin</beam><notations><tuplet type="start" bracket="yes"/></notations></note>
+<note id="tuplets-58"><pitch><step>E</step><octave>5</octave></pitch><duration>315</duration><voice>1</voice><type>eighth</type><time-modification><actual-notes>4</actual-notes><normal-notes>3</normal-notes></time-modification><beam number="1">continue</beam></note>
+<note id="tuplets-60"><pitch><step>D</step><octave>5</octave></pitch><duration>315</duration><voice>1</voice><type>eighth</type><time-modification><actual-notes>4</actual-notes><normal-notes>3</normal-notes></time-modification><beam number="1">continue</beam></note>
+<note id="tuplets-62"><pitch><step>C</step><octave>5</octave></pitch><duration>315</duration><voice>1</voice><type>eighth</type><time-modification><actual-notes>4</actual-notes><normal-notes>3</normal-notes></time-modification><beam number="1">end</beam><notations><tuplet type="stop"/></notations></note>
+<note id="tuplets-65"><pitch><step>B</step><octave>4</octave></pitch><duration>120</duration><voice>1</voice><type>16th</type><time-modification><actual-notes>7</actual-notes><normal-notes>4</normal-notes></time-modification><beam number="1">begin</beam><beam number="2">begin</beam><notations><tuplet type="start" bracket="yes"/></notations></note>
+<note id="tuplets-67"><pitch><step>C</step><octave>5</octave></pitch><duration>120</duration><voice>1</voice><type>16th</type><time-modification><actual-notes>7</actual-notes><normal-notes>4</normal-notes></time-modification><beam number="1">continue</beam><beam number="2">continue</beam></note>
+<note id="tuplets-69"><pitch><step>D</step><octave>5</octave></pitch><duration>120</duration><voice>1</voice><type>16th</type><time-modification><actual-notes>7</actual-notes><normal-notes>4</normal-notes></time-modification><beam number="1">continue</beam><beam number="2">continue</beam></note>
+<note id="tuplets-71"><pitch><step>E</step><octave>5</octave></pitch><duration>120</duration><voice>1</voice><type>16th</type><time-modification><actual-notes>7</actual-notes><normal-notes>4</normal-notes></time-modification><beam number="1">continue</beam><beam number="2">continue</beam></note>
+<note id="tuplets-73"><pitch><step>F</step><octave>5</octave></pitch><duration>120</duration><voice>1</voice><type>16th</type><time-modification><actual-notes>7</actual-notes><normal-notes>4</normal-notes></time-modification><beam number="1">continue</beam><beam number="2">continue</beam></note>
+<note id="tuplets-75"><pitch><step>G</step><octave>5</octave></pitch><duration>120</duration><voice>1</voice><type>16th</type><time-modification><actual-notes>7</actual-notes><normal-notes>4</normal-notes></time-modification><beam number="1">continue</beam><beam number="2">continue</beam></note>
+<note id="tuplets-77"><pitch><step>A</step><octave>5</octave></pitch><duration>120</duration><voice>1</voice><type>16th</type><time-modification><actual-notes>7</actual-notes><normal-notes>4</normal-notes></time-modification><beam number="1">end</beam><beam number="2">end</beam><notations><tuplet type="stop"/></notations></note>
+<note id="tuplets-79"><pitch><step>C</step><octave>5</octave></pitch><duration>1260</duration><voice>1</voice><type>quarter</type><dot/></note>
+<barline location="right"><bar-style>light-heavy</bar-style></barline>
+</measure>
+</part>
+</score-partwise>

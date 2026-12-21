@@ -41,6 +41,8 @@ export type Command =
   | { type: "addPart"; part: Part; index?: number }
   | { type: "removePart"; partId: Id }
   | { type: "movePart"; partId: Id; toIndex: number }
+  /** 화면 배치 설정 (M3). noteSpacing이 undefined거나 1이면 자동으로 되돌린다. */
+  | { type: "setLayout"; noteSpacing?: number }
   /** 파트 이름·약칭 바꾸기 (M3-c). */
   | { type: "renamePart"; partId: Id; name: string; abbreviation: string }
   | { type: "addVoice"; staffId: Id; voice: Voice }
@@ -279,6 +281,15 @@ export function applyCommand(p: D, c: Command): void {
       if (c.toIndex < 0 || c.toIndex >= p.parts.length) throw new CommandError("Part index out of range");
       const [moved] = p.parts.splice(i, 1);
       p.parts.splice(c.toIndex, 0, moved!);
+      return;
+    }
+    case "setLayout": {
+      const v = c.noteSpacing;
+      if (v !== undefined && (!(v >= 0.7) || !(v <= 1.6))) throw new CommandError("noteSpacing out of range (0.7~1.6)");
+      if (v === undefined || v === 1) {
+        if (p.layout) delete p.layout.noteSpacing;
+        if (p.layout && Object.keys(p.layout).length === 0) delete p.layout;
+      } else (p.layout ??= {}).noteSpacing = v;
       return;
     }
     case "renamePart": {

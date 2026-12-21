@@ -1,7 +1,7 @@
 import type { Clef } from "./clef.js";
 import type { Duration } from "./duration.js";
 import type { Fraction } from "./fraction.js";
-import type { Interval, Pitch } from "./pitch.js";
+import type { Interval, Pitch, Step } from "./pitch.js";
 import type { EventMark, MeasureStructure, StaffMark } from "./marks.js";
 
 /** 모든 객체는 안정적인 문자열 ID를 가진다. 편집·Undo·AI 제안·협업이 이 ID로 대상을 추적한다. */
@@ -126,6 +126,19 @@ export interface Instrument {
   midiProgram: number;
   /** 악기 계열. 총보에서 같은 계열이 이어지면 꺾쇠(bracket)로 묶는다. */
   family?: InstrumentFamily;
+  /**
+   * 음높이 없는 타악기(스네어·베이스 드럼·심벌 등). 있으면 한 줄 오선에 모든 음표를 display 위치로 그리고,
+   * 재생·MIDI는 General MIDI 타악기 채널(10)의 midiKey로 낸다. 조표는 쓰지 않는다.
+   * 여러 소리를 한 오선에 나누어 쓰는 드럼 세트는 지원하지 않는다(악기당 소리 하나).
+   */
+  unpitched?: UnpitchedSound;
+}
+
+export interface UnpitchedSound {
+  /** General MIDI 타악기 키 번호 (35~81). */
+  midiKey: number;
+  /** 표시 위치 (높은음자리표 배치 기준 음이름·옥타브). 한 줄 오선에서는 E4가 줄 위다 (MusicXML staff-lines는 아래 줄부터 남는다). */
+  display: { step: Step; octave: number };
 }
 
 export type InstrumentFamily = "woodwind" | "brass" | "percussion" | "keyboard" | "plucked" | "voice" | "strings";
@@ -170,4 +183,11 @@ export interface Project {
   };
   /** 위에서 아래로 악보에 표시되는 순서. */
   parts: Part[];
+  /** 화면 배치 설정 (M3). 없으면 자동. */
+  layout?: ProjectLayout;
+}
+
+export interface ProjectLayout {
+  /** 음표 가로 간격 배율. 1 = 자동(렌더러 기본), 0.7~1.6. 마디 폭이 이 비율로 줄거나 늘어난다. */
+  noteSpacing?: number;
 }

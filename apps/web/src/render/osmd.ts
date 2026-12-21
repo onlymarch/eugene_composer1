@@ -28,6 +28,7 @@ interface Item {
 
 export class OsmdRenderer {
   private osmd: Any = null;
+  private baseSpacing = 1;
   private queue: Promise<unknown> = Promise.resolve();
   constructor(private readonly container: HTMLElement) {}
 
@@ -64,12 +65,52 @@ export class OsmdRenderer {
       // 빈 마디 여러 개를 하나의 "여러 마디 쉼표"로 합치지 않는다: 편집기에서는 마디마다 눌러 선택할 수 있어야 한다.
       this.osmd.EngravingRules.RenderMultipleRestMeasures = false;
       this.osmd.EngravingRules.AutoGenerateMultipleRestMeasuresFromRestMeasures = false;
+      this.baseSpacing = this.osmd.EngravingRules.VoiceSpacingMultiplierVexflow;
     }
+    // 음표 간격 배율 (작품 설정). 마디 폭이 이 비율로 줄거나 늘어난다.
+    this.osmd.EngravingRules.VoiceSpacingMultiplierVexflow = this.baseSpacing * (project.layout?.noteSpacing ?? 1);
     await this.osmd.load(exportMusicXML(project));
     this.osmd.zoom = zoom;
+    // 폭은 화면 폭에서 시작한다. 한 마디가 한 줄에도 들어가지 않으면 OSMD는 마디를 줄 폭에 압축해
+    // 임시표·음표머리가 겹친다. 그때는 필요한 만큼 넓혀 다시 그리고 화면은 가로로 스크롤한다 (M3 겹침 검사).
+    this.container.style.width = "";
     this.osmd.render();
+    for (let i = 0; i < 2; i++) {
+      const f = squeezeFactor(this.osmd);
+      if (f <= 1) break;
+      const w = Math.ceil(this.container.clientWidth * Math.min(f, 6) * 1.04);
+      this.container.style.width = `${w}px`;
+      this.osmd.render();
+    }
     return buildLayout(this.osmd, project, this.container);
   }
+}
+
+/**
+ * 가장 많이 압축된 마디가 필요한 폭의 몇 배로 넓혀야 하는지 (1 이하면 압축 없음).
+ * 필요 폭 = OSMD가 계산한 최소 음표 간격 + 마디 앞뒤 기호 폭. 측정: 폭 1080px 정상 0.97, 겹침이 생긴 700px 0.57.
+ */
+const STEP_INDEX: Record<string, number> = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+/** OSMD NoteEnum(C=0, D=2, E=4, F=5, G=7, A=9, B=11) → 음이름 번호. */
+const NOTE_ENUM_INDEX: Record<number, number> = { 0: 0, 2: 1, 4: 2, 5: 3, 7: 4, 9: 5, 11: 6 };
+/** OSMD 음의 오선 위치 순서값 (옥타브 기준은 모델과 달라도 된다: 한 화음 안 비교에만 쓴다). */
+function osmdDiatonic(gn: Any): number {
+  const p = gn.sourceNote?.Pitch;
+  if (!p) return 0;
+  return (NOTE_ENUM_INDEX[p.FundamentalNote] ?? 0) + 7 * p.Octave;
+}
+const modelDiatonic = (p: { step: string; octave: number }) => STEP_INDEX[p.step]! + 7 * p.octave;
+
+function squeezeFactor(osmd: Any): number {
+  let worst = 1;
+  for (const row of osmd.GraphicSheet.MeasureList as Any[][])
+    for (const gm of row) {
+      if (!gm) continue;
+      const need = (gm.minimumStaffEntriesWidth ?? 0) + (gm.beginInstructionsWidth ?? 0) + (gm.endInstructionsWidth ?? 0);
+      const actual = gm.PositionAndShape?.Size?.width ?? 0;
+      if (need > 0 && actual > 0 && actual / need < 0.9) worst = Math.max(worst, need / actual);
+    }
+  return worst;
 }
 
 function buildLayout(osmd: Any, project: Project, container: HTMLElement): ScoreLayout {
@@ -145,12 +186,18 @@ function buildLayout(osmd: Any, project: Project, container: HTMLElement): Score
           // 화음: 음높이 낮은 순 음과, 아래(큰 y)부터 정렬한 음표머리를 짝짓는다.
           const heads = [...(gns[0].getNoteheadSVGs?.() ?? [])] as Element[];
           heads.sort((a, b) => center(b).y - center(a).y);
-          const sorted = [...gns].sort((a, b) => a.sourceNote.halfTone - b.sourceNote.halfTone);
+          // 음표머리의 세로 순서는 오선 위치(음이름+옥타브) 순서다. 반음 번호만 쓰면 딴이름 한소리(B♯4·D𝄫5 = C5)가 섞인다.
+          const sorted = [...gns].sort((a, b) => osmdDiatonic(a) - osmdDiatonic(b) || a.sourceNote.halfTone - b.sourceNote.halfTone);
+          const used = new Set<Id>();
           sorted.forEach((gn, i) => {
             const midi = gn.sourceNote.halfTone + 12;
             const chord = candidates.find((e) => e.kind === "chord" && e.notes.some((n) => toMidi(n.pitch) === midi));
             if (!chord || chord.kind !== "chord") return;
-            const note = chord.notes.find((n) => toMidi(n.pitch) === midi)!;
+            // 같은 반음 번호의 음이 둘 이상이면 오선 위치가 낮은 것부터 차례로 짝짓는다.
+            const same = chord.notes.filter((n) => toMidi(n.pitch) === midi && !used.has(n.id)).sort((a, b) => modelDiatonic(a.pitch) - modelDiatonic(b.pitch));
+            const note = same[0];
+            if (!note) return;
+            used.add(note.id);
             add({ id: note.id, kind: "note", eventId: chord.id, group, head: heads.length === sorted.length ? heads[i]! : null, measureIndex: mi, staffIndex: si });
           });
         }
@@ -158,26 +205,43 @@ function buildLayout(osmd: Any, project: Project, container: HTMLElement): Score
     });
   });
 
-  const staffBox = (mi: number, si: number): StaffBox | null => {
+  const rawStaff = (mi: number, si: number) => {
     const g = measureEls[mi]?.[si];
     if (!g) return null;
     const stave = g.querySelector(".vf-stave") ?? g;
     const lines = [...stave.querySelectorAll("path, line, rect")]
       .map((l) => l.getBoundingClientRect())
       .filter((r) => r.width > 20 && r.height < 3);
-    if (lines.length < 2) return null;
+    if (!lines.length) return null;
     const ys = lines.map((r) => r.top + r.height / 2).sort((a, b) => a - b);
     const distinct = ys.filter((y, i) => i === 0 || y - ys[i - 1]! > 1);
-    const top = distinct[0]!;
-    const bottom = distinct[distinct.length - 1]!;
-    return {
-      left: Math.min(...lines.map((r) => r.left)),
-      right: Math.max(...lines.map((r) => r.right)),
-      top,
-      bottom,
-      lines: distinct.length,
-      gap: (bottom - top) / Math.max(1, distinct.length - 1),
-    };
+    return { left: Math.min(...lines.map((r) => r.left)), right: Math.max(...lines.map((r) => r.right)), ys: distinct };
+  };
+  /** 한 줄 오선의 줄 간격: 같은 악보의 여러 줄 오선에서 잰다 (없으면 OSMD 기본 10단위 × 배율). */
+  let lineGap: number | null = null;
+  const knownGap = (): number => {
+    if (lineGap !== null) return lineGap;
+    for (let mi = 0; mi < measureEls.length && lineGap === null; mi++)
+      for (let si = 0; si < (measureEls[mi]?.length ?? 0); si++) {
+        const r = rawStaff(mi, si);
+        if (r && r.ys.length >= 2) {
+          lineGap = (r.ys.at(-1)! - r.ys[0]!) / (r.ys.length - 1);
+          break;
+        }
+      }
+    return (lineGap ??= 10 * (osmd.zoom ?? 1));
+  };
+  const staffBox = (mi: number, si: number): StaffBox | null => {
+    const r = rawStaff(mi, si);
+    if (!r) return null;
+    if (r.ys.length === 1) {
+      // 한 줄 오선(소리 하나인 타악기): MusicXML staff-lines 규칙대로 남은 줄을 맨 아랫줄(오선 위치 0 = E4)로 두는 가상의 5줄 상자.
+      const gap = knownGap();
+      return { left: r.left, right: r.right, top: r.ys[0]! - 4 * gap, bottom: r.ys[0]!, lines: 1, gap };
+    }
+    const top = r.ys[0]!;
+    const bottom = r.ys.at(-1)!;
+    return { left: r.left, right: r.right, top, bottom, lines: r.ys.length, gap: (bottom - top) / (r.ys.length - 1) };
   };
 
   const posAt = (box: StaffBox, y: number) => Math.round((box.bottom - y) / (box.gap / 2));

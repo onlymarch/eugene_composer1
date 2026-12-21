@@ -1,0 +1,1241 @@
+{
+  "format": "composer-ai-project",
+  "schemaVersion": 1,
+  "project": {
+    "id": "percussion-3",
+    "title": "Test 11 · Percussion",
+    "composer": "",
+    "mode": "classical",
+    "skillLevel": "intermediate",
+    "revision": 1,
+    "createdAt": "2026-12-20T00:00:00.000Z",
+    "updatedAt": "2026-12-20T00:00:00.000Z",
+    "measures": [
+      {
+        "id": "percussion-1"
+      },
+      {
+        "id": "percussion-2"
+      }
+    ],
+    "timeline": {
+      "timeSignatures": [
+        {
+          "id": "percussion-4",
+          "measureId": "percussion-1",
+          "numerator": 4,
+          "denominator": 4
+        }
+      ],
+      "keySignatures": [
+        {
+          "id": "percussion-5",
+          "measureId": "percussion-1",
+          "fifths": 2,
+          "mode": "major"
+        }
+      ],
+      "tempos": [
+        {
+          "id": "percussion-6",
+          "position": {
+            "measureId": "percussion-1",
+            "offset": {
+              "n": 0,
+              "d": 1
+            }
+          },
+          "bpm": 100,
+          "beatUnit": {
+            "n": 1,
+            "d": 4
+          }
+        }
+      ]
+    },
+    "parts": [
+      {
+        "id": "percussion-7",
+        "name": "Timpani",
+        "abbreviation": "Timp.",
+        "instrument": {
+          "id": "timpani",
+          "name": "Timpani",
+          "family": "percussion",
+          "transposition": {
+            "diatonic": 0,
+            "chromatic": 0
+          },
+          "range": {
+            "lowest": 38,
+            "highest": 57
+          },
+          "midiProgram": 47
+        },
+        "staves": [
+          {
+            "id": "percussion-8",
+            "clefs": [
+              {
+                "id": "percussion-9",
+                "position": {
+                  "measureId": "percussion-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "F",
+                  "line": 4,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "percussion-10",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "percussion-31",
+                    "position": {
+                      "measureId": "percussion-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-32",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "percussion-33",
+                    "position": {
+                      "measureId": "percussion-1",
+                      "offset": {
+                        "n": 1,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-34",
+                        "pitch": {
+                          "step": "A",
+                          "alter": 0,
+                          "octave": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "percussion-35",
+                    "position": {
+                      "measureId": "percussion-1",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-36",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "percussion-37",
+                    "position": {
+                      "measureId": "percussion-1",
+                      "offset": {
+                        "n": 3,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "rest"
+                  },
+                  {
+                    "id": "percussion-38",
+                    "position": {
+                      "measureId": "percussion-2",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-39",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 3
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "percussion-11",
+        "name": "Snare Drum",
+        "abbreviation": "S.D.",
+        "instrument": {
+          "id": "snare-drum",
+          "name": "Snare Drum",
+          "family": "percussion",
+          "transposition": {
+            "diatonic": 0,
+            "chromatic": 0
+          },
+          "midiProgram": 0,
+          "unpitched": {
+            "midiKey": 38,
+            "display": {
+              "step": "E",
+              "octave": 4
+            }
+          }
+        },
+        "staves": [
+          {
+            "id": "percussion-12",
+            "clefs": [
+              {
+                "id": "percussion-13",
+                "position": {
+                  "measureId": "percussion-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "percussion",
+                  "line": 3,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "percussion-14",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "percussion-40",
+                    "position": {
+                      "measureId": "percussion-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-41",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "percussion-42",
+                    "position": {
+                      "measureId": "percussion-1",
+                      "offset": {
+                        "n": 1,
+                        "d": 8
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-43",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "percussion-44",
+                    "position": {
+                      "measureId": "percussion-1",
+                      "offset": {
+                        "n": 1,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-45",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "percussion-46",
+                    "position": {
+                      "measureId": "percussion-1",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-47",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ],
+                    "marks": [
+                      "accent"
+                    ]
+                  },
+                  {
+                    "id": "percussion-48",
+                    "position": {
+                      "measureId": "percussion-1",
+                      "offset": {
+                        "n": 5,
+                        "d": 8
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-49",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "percussion-50",
+                    "position": {
+                      "measureId": "percussion-1",
+                      "offset": {
+                        "n": 3,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-51",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "percussion-52",
+                    "position": {
+                      "measureId": "percussion-2",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-53",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "percussion-54",
+                    "position": {
+                      "measureId": "percussion-2",
+                      "offset": {
+                        "n": 1,
+                        "d": 16
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-55",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "percussion-56",
+                    "position": {
+                      "measureId": "percussion-2",
+                      "offset": {
+                        "n": 1,
+                        "d": 8
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-57",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "percussion-58",
+                    "position": {
+                      "measureId": "percussion-2",
+                      "offset": {
+                        "n": 3,
+                        "d": 16
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-59",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "percussion-60",
+                    "position": {
+                      "measureId": "percussion-2",
+                      "offset": {
+                        "n": 1,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-61",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "percussion-62",
+                    "position": {
+                      "measureId": "percussion-2",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "half",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-63",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ],
+                    "marks": [
+                      "accent"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "percussion-15",
+        "name": "Bass Drum",
+        "abbreviation": "B.D.",
+        "instrument": {
+          "id": "bass-drum",
+          "name": "Bass Drum",
+          "family": "percussion",
+          "transposition": {
+            "diatonic": 0,
+            "chromatic": 0
+          },
+          "midiProgram": 0,
+          "unpitched": {
+            "midiKey": 36,
+            "display": {
+              "step": "E",
+              "octave": 4
+            }
+          }
+        },
+        "staves": [
+          {
+            "id": "percussion-16",
+            "clefs": [
+              {
+                "id": "percussion-17",
+                "position": {
+                  "measureId": "percussion-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "percussion",
+                  "line": 3,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "percussion-18",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "percussion-64",
+                    "position": {
+                      "measureId": "percussion-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-65",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "percussion-66",
+                    "position": {
+                      "measureId": "percussion-1",
+                      "offset": {
+                        "n": 1,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "rest"
+                  },
+                  {
+                    "id": "percussion-67",
+                    "position": {
+                      "measureId": "percussion-1",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-68",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "percussion-69",
+                    "position": {
+                      "measureId": "percussion-1",
+                      "offset": {
+                        "n": 3,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "rest"
+                  },
+                  {
+                    "id": "percussion-70",
+                    "position": {
+                      "measureId": "percussion-2",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-71",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "percussion-72",
+                    "position": {
+                      "measureId": "percussion-2",
+                      "offset": {
+                        "n": 1,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "rest"
+                  },
+                  {
+                    "id": "percussion-73",
+                    "position": {
+                      "measureId": "percussion-2",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-74",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "percussion-75",
+                    "position": {
+                      "measureId": "percussion-2",
+                      "offset": {
+                        "n": 3,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-76",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "percussion-19",
+        "name": "Suspended Cymbal",
+        "abbreviation": "Sus. Cym.",
+        "instrument": {
+          "id": "suspended-cymbal",
+          "name": "Suspended Cymbal",
+          "family": "percussion",
+          "transposition": {
+            "diatonic": 0,
+            "chromatic": 0
+          },
+          "midiProgram": 0,
+          "unpitched": {
+            "midiKey": 49,
+            "display": {
+              "step": "E",
+              "octave": 4
+            }
+          }
+        },
+        "staves": [
+          {
+            "id": "percussion-20",
+            "clefs": [
+              {
+                "id": "percussion-21",
+                "position": {
+                  "measureId": "percussion-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "percussion",
+                  "line": 3,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "percussion-22",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "percussion-77",
+                    "position": {
+                      "measureId": "percussion-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "rest"
+                  },
+                  {
+                    "id": "percussion-78",
+                    "position": {
+                      "measureId": "percussion-2",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-79",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "percussion-23",
+        "name": "Triangle",
+        "abbreviation": "Tri.",
+        "instrument": {
+          "id": "triangle",
+          "name": "Triangle",
+          "family": "percussion",
+          "transposition": {
+            "diatonic": 0,
+            "chromatic": 0
+          },
+          "midiProgram": 0,
+          "unpitched": {
+            "midiKey": 81,
+            "display": {
+              "step": "E",
+              "octave": 4
+            }
+          }
+        },
+        "staves": [
+          {
+            "id": "percussion-24",
+            "clefs": [
+              {
+                "id": "percussion-25",
+                "position": {
+                  "measureId": "percussion-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "percussion",
+                  "line": 3,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "percussion-26",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "percussion-80",
+                    "position": {
+                      "measureId": "percussion-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "rest"
+                  },
+                  {
+                    "id": "percussion-81",
+                    "position": {
+                      "measureId": "percussion-1",
+                      "offset": {
+                        "n": 1,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-82",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "percussion-83",
+                    "position": {
+                      "measureId": "percussion-1",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "rest"
+                  },
+                  {
+                    "id": "percussion-84",
+                    "position": {
+                      "measureId": "percussion-1",
+                      "offset": {
+                        "n": 3,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-85",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "percussion-86",
+                    "position": {
+                      "measureId": "percussion-2",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "half",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-87",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "percussion-88",
+                    "position": {
+                      "measureId": "percussion-2",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "half",
+                      "dots": 0
+                    },
+                    "kind": "rest"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "percussion-27",
+        "name": "Violin",
+        "abbreviation": "Vln.",
+        "instrument": {
+          "id": "violin",
+          "name": "Violin",
+          "family": "strings",
+          "transposition": {
+            "diatonic": 0,
+            "chromatic": 0
+          },
+          "range": {
+            "lowest": 55,
+            "highest": 103
+          },
+          "midiProgram": 40
+        },
+        "staves": [
+          {
+            "id": "percussion-28",
+            "clefs": [
+              {
+                "id": "percussion-29",
+                "position": {
+                  "measureId": "percussion-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "G",
+                  "line": 2,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "percussion-30",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "percussion-89",
+                    "position": {
+                      "measureId": "percussion-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-90",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 1,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "percussion-91",
+                    "position": {
+                      "measureId": "percussion-1",
+                      "offset": {
+                        "n": 1,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-92",
+                        "pitch": {
+                          "step": "A",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "percussion-93",
+                    "position": {
+                      "measureId": "percussion-1",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-94",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 6
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "percussion-95",
+                    "position": {
+                      "measureId": "percussion-1",
+                      "offset": {
+                        "n": 3,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-96",
+                        "pitch": {
+                          "step": "A",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "percussion-97",
+                    "position": {
+                      "measureId": "percussion-2",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "whole",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "percussion-98",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

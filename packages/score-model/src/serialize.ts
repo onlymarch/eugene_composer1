@@ -87,6 +87,7 @@ export const ProjectSchema = z.object({
   composer: z.string(),
   mode: z.enum(["classical", "contemporary"]),
   skillLevel: z.enum(["beginner", "intermediate", "advanced"]),
+  layout: z.object({ noteSpacing: z.number().min(0.7).max(1.6).optional() }).optional(),
   revision: z.number().int().nonnegative(),
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -114,6 +115,12 @@ export const ProjectSchema = z.object({
         range: z.object({ lowest: z.number().int(), highest: z.number().int() }).optional(),
         midiProgram: z.number().int().min(0).max(127),
         family: z.enum(["woodwind", "brass", "percussion", "keyboard", "plucked", "voice", "strings"]).optional(),
+        unpitched: z
+          .object({
+            midiKey: z.number().int().min(0).max(127),
+            display: z.object({ step: z.enum(["C", "D", "E", "F", "G", "A", "B"]), octave: z.number().int() }),
+          })
+          .optional(),
       }),
       staves: z.array(
         z.object({

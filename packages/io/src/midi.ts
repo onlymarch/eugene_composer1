@@ -75,12 +75,12 @@ export function exportMidi(project: Project): Uint8Array {
   const perf = buildPerformance(project, tl);
   const tracks = [track(conductor)];
   project.parts.forEach((part, pi) => {
-    const ch = pi < 9 ? pi : pi + 1; // 채널 10(인덱스 9)은 타악기용이므로 건너뛴다
+    // 채널 10(인덱스 9)은 General MIDI 타악기 채널: 음높이 없는 타악기만 쓰고 다른 파트는 건너뛴다.
+    const unpitched = !!part.instrument.unpitched;
+    const ch = unpitched ? 9 : pi < 9 ? pi : pi + 1;
     if (ch > 15) return;
-    const ev: TimedBytes[] = [
-      { tick: 0, order: 1, bytes: [0xff, 0x03, ...vlq(text(part.name).length), ...text(part.name)] },
-      { tick: 0, order: 1, bytes: [0xc0 | ch, part.instrument.midiProgram & 0x7f] },
-    ];
+    const ev: TimedBytes[] = [{ tick: 0, order: 1, bytes: [0xff, 0x03, ...vlq(text(part.name).length), ...text(part.name)] }];
+    if (!unpitched) ev.push({ tick: 0, order: 1, bytes: [0xc0 | ch, part.instrument.midiProgram & 0x7f] });
     for (const n of perf.filter((x) => x.partIndex === pi)) {
       const on = toTick(n.start);
       const off = toTick(n.end);

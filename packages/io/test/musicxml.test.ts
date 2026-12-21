@@ -221,3 +221,22 @@ describe("편성과 레이아웃 (M3-c)", () => {
     expect(r.ok && r.state.project.parts[9]!.name).toBe("Violin I");
   });
 });
+
+describe("음높이 없는 타악기 내보내기 (M3 잔여)", () => {
+  const xml = exportMusicXML(TEST_SCORES.percussion(sequentialIds("pc")));
+  const part = (n: number) => xml.slice(xml.indexOf(`<part id="P${n}">`), xml.indexOf("</part>", xml.indexOf(`<part id="P${n}">`)));
+  it("스네어 파트는 <unpitched> 표시 위치·타악기 음자리표·한 줄 오선·조표 0을 쓰고 <pitch>를 쓰지 않는다", () => {
+    const sd = part(2);
+    expect(sd).toContain("<unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched>");
+    expect(sd).not.toContain("<pitch>");
+    expect(sd).toContain("<sign>percussion</sign>");
+    expect(sd).toContain("<staff-details><staff-lines>1</staff-lines></staff-details>");
+    expect(part(1)).not.toContain("<staff-lines>");
+    expect(sd).toContain("<fifths>0</fifths>");
+    expect(part(1)).toContain("<fifths>2</fifths>"); // 팀파니는 음높이 있는 악기
+  });
+  it("part-list에 GM 타악기 채널 10과 midi-unpitched(키+1)를 쓴다", () => {
+    expect(xml).toContain("<midi-channel>10</midi-channel><midi-unpitched>39</midi-unpitched>");
+    expect(xml).toContain("<midi-unpitched>37</midi-unpitched>");
+  });
+});

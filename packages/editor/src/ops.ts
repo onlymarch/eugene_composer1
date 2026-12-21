@@ -35,6 +35,7 @@ import {
   writtenKeyFifths,
   ZERO,
   diatonicNumber,
+  normalizeForInstrument,
 } from "@composer-ai/score-model";
 import { ensureMeasures, eventsFromPieces, measureLengthFn, rebarCommands, splitAcrossBarlines, tieCleanup } from "./ties.js";
 
@@ -314,6 +315,10 @@ export function enterAtCursor(
   const mi = p.measures.findIndex((m) => m.id === cursor.measureId);
   if (mi < 0) return fail("마디를 찾을 수 없습니다.");
   const member = tupletMemberAt(p, cursor);
+  // 음높이 없는 타악기: 어느 음을 넣어도 악기의 표시 위치 한 음이 된다.
+  const vloc = locateVoice(p, cursor.voiceId);
+  if (content.kind === "chord" && vloc?.part.instrument.unpitched)
+    content = { kind: "chord", pitches: [normalizeForInstrument(vloc.part.instrument, content.pitches[0]!)] };
   if (member) return enterIntoTuplet(p, cursor, member, content, ids);
   const id = ids();
   const placed = placeEvent(
@@ -478,6 +483,10 @@ export function toggleTie(p: Project, eventId: Id, noteId: Id | null, inputDurat
 export function addPitchToEvent(p: Project, eventId: Id, pitch: Pitch, ids: IdGenerator): EditResult {
   const loc = locateEvent(p, eventId);
   if (!loc) return fail("선택한 음표를 찾을 수 없습니다.");
+  if (loc.part.instrument.unpitched) {
+    if (loc.event.kind === "chord") return fail("음높이 없는 타악기는 화음을 만들 수 없습니다.");
+    pitch = normalizeForInstrument(loc.part.instrument, pitch);
+  }
   if (loc.event.kind === "chord" && loc.event.notes.some((n) => toMidi(n.pitch) === toMidi(pitch) && n.pitch.step === pitch.step))
     return fail("이미 화음에 있는 음입니다.");
   const r = withRestFill(p, [{ type: "addNoteToChord", eventId, note: { id: ids(), pitch } }], ids);
@@ -543,6 +552,9 @@ function shiftCommands(p: Project, eventId: Id, semitones: number): Command[] | 
  * 붙임줄로 이어진 두 음을 함께 옮기면 붙임줄이 유지되고, 한쪽만 옮기면 붙임줄이 지워진다.
  */
 export function shiftEvents(p: Project, eventIds: Id[], semitones: number): EditResult {
+  // 음높이 없는 타악기 음은 옮기지 않는다(선택에 섞여 있으면 나머지만 옮긴다).
+  if (eventIds.length && eventIds.every((id) => locateEvent(p, id)?.part.instrument.unpitched)) return fail("음높이 없는 타악기 음은 옮길 수 없습니다.");
+  eventIds = eventIds.filter((id) => !locateEvent(p, id)?.part.instrument.unpitched);
   const commands = eventIds.flatMap((id) => shiftCommands(p, id, semitones) ?? []);
   if (!commands.length) return fail("음표를 선택하세요.");
   return { ok: true, commands: [...commands, ...tieCleanupAfter(p, commands)], selectEventId: eventIds.at(-1)! };
@@ -562,6 +574,8 @@ function tieCleanupAfter(p: Project, commands: Command[]): Command[] {
 
 /** 임시표 지정: 선택한 이벤트들의 모든 음의 변화량을 바꾼다 (-2~2). */
 export function setAlterMany(p: Project, eventIds: Id[], alter: number): EditResult {
+  if (eventIds.length && eventIds.every((id) => locateEvent(p, id)?.part.instrument.unpitched)) return fail("음높이 없는 타악기에는 임시표를 붙일 수 없습니다.");
+  eventIds = eventIds.filter((id) => !locateEvent(p, id)?.part.instrument.unpitched);
   const commands: Command[] = [];
   for (const id of eventIds) {
     const loc = locateEvent(p, id);

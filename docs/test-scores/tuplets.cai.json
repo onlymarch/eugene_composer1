@@ -1,0 +1,1021 @@
+{
+  "format": "composer-ai-project",
+  "schemaVersion": 1,
+  "project": {
+    "id": "tuplets-4",
+    "title": "Test 6 · Tuplets & double dots",
+    "composer": "",
+    "mode": "classical",
+    "skillLevel": "intermediate",
+    "revision": 1,
+    "createdAt": "2026-12-20T00:00:00.000Z",
+    "updatedAt": "2026-12-20T00:00:00.000Z",
+    "measures": [
+      {
+        "id": "tuplets-1"
+      },
+      {
+        "id": "tuplets-2"
+      },
+      {
+        "id": "tuplets-3"
+      }
+    ],
+    "timeline": {
+      "timeSignatures": [
+        {
+          "id": "tuplets-5",
+          "measureId": "tuplets-1",
+          "numerator": 4,
+          "denominator": 4
+        }
+      ],
+      "keySignatures": [
+        {
+          "id": "tuplets-6",
+          "measureId": "tuplets-1",
+          "fifths": 0,
+          "mode": "major"
+        }
+      ],
+      "tempos": [
+        {
+          "id": "tuplets-7",
+          "position": {
+            "measureId": "tuplets-1",
+            "offset": {
+              "n": 0,
+              "d": 1
+            }
+          },
+          "bpm": 72,
+          "beatUnit": {
+            "n": 1,
+            "d": 4
+          }
+        }
+      ]
+    },
+    "parts": [
+      {
+        "id": "tuplets-8",
+        "name": "Violin",
+        "abbreviation": "Vln.",
+        "instrument": {
+          "id": "violin",
+          "name": "Violin",
+          "family": "strings",
+          "transposition": {
+            "diatonic": 0,
+            "chromatic": 0
+          },
+          "range": {
+            "lowest": 55,
+            "highest": 103
+          },
+          "midiProgram": 40
+        },
+        "staves": [
+          {
+            "id": "tuplets-9",
+            "clefs": [
+              {
+                "id": "tuplets-10",
+                "position": {
+                  "measureId": "tuplets-1",
+                  "offset": {
+                    "n": 0,
+                    "d": 1
+                  }
+                },
+                "clef": {
+                  "sign": "G",
+                  "line": 2,
+                  "octaveChange": 0
+                }
+              }
+            ],
+            "voices": [
+              {
+                "id": "tuplets-11",
+                "number": 1,
+                "events": [
+                  {
+                    "id": "tuplets-13",
+                    "position": {
+                      "measureId": "tuplets-1",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 5,
+                        "normal": 4
+                      }
+                    },
+                    "tupletGroupId": "tuplets-12",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-14",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-15",
+                    "position": {
+                      "measureId": "tuplets-1",
+                      "offset": {
+                        "n": 1,
+                        "d": 20
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 5,
+                        "normal": 4
+                      }
+                    },
+                    "tupletGroupId": "tuplets-12",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-16",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-17",
+                    "position": {
+                      "measureId": "tuplets-1",
+                      "offset": {
+                        "n": 1,
+                        "d": 10
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 5,
+                        "normal": 4
+                      }
+                    },
+                    "tupletGroupId": "tuplets-12",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-18",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-19",
+                    "position": {
+                      "measureId": "tuplets-1",
+                      "offset": {
+                        "n": 3,
+                        "d": 20
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 5,
+                        "normal": 4
+                      }
+                    },
+                    "tupletGroupId": "tuplets-12",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-20",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-21",
+                    "position": {
+                      "measureId": "tuplets-1",
+                      "offset": {
+                        "n": 1,
+                        "d": 5
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 5,
+                        "normal": 4
+                      }
+                    },
+                    "tupletGroupId": "tuplets-12",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-22",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-24",
+                    "position": {
+                      "measureId": "tuplets-1",
+                      "offset": {
+                        "n": 1,
+                        "d": 4
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 6,
+                        "normal": 4
+                      }
+                    },
+                    "tupletGroupId": "tuplets-23",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-25",
+                        "pitch": {
+                          "step": "A",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-26",
+                    "position": {
+                      "measureId": "tuplets-1",
+                      "offset": {
+                        "n": 7,
+                        "d": 24
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 6,
+                        "normal": 4
+                      }
+                    },
+                    "tupletGroupId": "tuplets-23",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-27",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-28",
+                    "position": {
+                      "measureId": "tuplets-1",
+                      "offset": {
+                        "n": 1,
+                        "d": 3
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 6,
+                        "normal": 4
+                      }
+                    },
+                    "tupletGroupId": "tuplets-23",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-29",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-30",
+                    "position": {
+                      "measureId": "tuplets-1",
+                      "offset": {
+                        "n": 3,
+                        "d": 8
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 6,
+                        "normal": 4
+                      }
+                    },
+                    "tupletGroupId": "tuplets-23",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-31",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-32",
+                    "position": {
+                      "measureId": "tuplets-1",
+                      "offset": {
+                        "n": 5,
+                        "d": 12
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 6,
+                        "normal": 4
+                      }
+                    },
+                    "tupletGroupId": "tuplets-23",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-33",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-34",
+                    "position": {
+                      "measureId": "tuplets-1",
+                      "offset": {
+                        "n": 11,
+                        "d": 24
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 6,
+                        "normal": 4
+                      }
+                    },
+                    "tupletGroupId": "tuplets-23",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-35",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-37",
+                    "position": {
+                      "measureId": "tuplets-1",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 2,
+                        "normal": 3
+                      }
+                    },
+                    "tupletGroupId": "tuplets-36",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-38",
+                        "pitch": {
+                          "step": "B",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-39",
+                    "position": {
+                      "measureId": "tuplets-1",
+                      "offset": {
+                        "n": 11,
+                        "d": 16
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 2,
+                        "normal": 3
+                      }
+                    },
+                    "tupletGroupId": "tuplets-36",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-40",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-41",
+                    "position": {
+                      "measureId": "tuplets-1",
+                      "offset": {
+                        "n": 7,
+                        "d": 8
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-42",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-43",
+                    "position": {
+                      "measureId": "tuplets-2",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 2
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-44",
+                        "pitch": {
+                          "step": "A",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-45",
+                    "position": {
+                      "measureId": "tuplets-2",
+                      "offset": {
+                        "n": 7,
+                        "d": 16
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-46",
+                        "pitch": {
+                          "step": "B",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-48",
+                    "position": {
+                      "measureId": "tuplets-2",
+                      "offset": {
+                        "n": 1,
+                        "d": 2
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 3,
+                        "normal": 2
+                      }
+                    },
+                    "tupletGroupId": "tuplets-47",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-49",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-50",
+                    "position": {
+                      "measureId": "tuplets-2",
+                      "offset": {
+                        "n": 2,
+                        "d": 3
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 3,
+                        "normal": 2
+                      }
+                    },
+                    "tupletGroupId": "tuplets-47",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-51",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-52",
+                    "position": {
+                      "measureId": "tuplets-2",
+                      "offset": {
+                        "n": 5,
+                        "d": 6
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 3,
+                        "normal": 2
+                      }
+                    },
+                    "tupletGroupId": "tuplets-47",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-53",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-55",
+                    "position": {
+                      "measureId": "tuplets-3",
+                      "offset": {
+                        "n": 0,
+                        "d": 1
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 4,
+                        "normal": 3
+                      }
+                    },
+                    "tupletGroupId": "tuplets-54",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-56",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-57",
+                    "position": {
+                      "measureId": "tuplets-3",
+                      "offset": {
+                        "n": 3,
+                        "d": 32
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 4,
+                        "normal": 3
+                      }
+                    },
+                    "tupletGroupId": "tuplets-54",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-58",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-59",
+                    "position": {
+                      "measureId": "tuplets-3",
+                      "offset": {
+                        "n": 3,
+                        "d": 16
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 4,
+                        "normal": 3
+                      }
+                    },
+                    "tupletGroupId": "tuplets-54",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-60",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-61",
+                    "position": {
+                      "measureId": "tuplets-3",
+                      "offset": {
+                        "n": 9,
+                        "d": 32
+                      }
+                    },
+                    "duration": {
+                      "value": "eighth",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 4,
+                        "normal": 3
+                      }
+                    },
+                    "tupletGroupId": "tuplets-54",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-62",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-64",
+                    "position": {
+                      "measureId": "tuplets-3",
+                      "offset": {
+                        "n": 3,
+                        "d": 8
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 7,
+                        "normal": 4
+                      }
+                    },
+                    "tupletGroupId": "tuplets-63",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-65",
+                        "pitch": {
+                          "step": "B",
+                          "alter": 0,
+                          "octave": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-66",
+                    "position": {
+                      "measureId": "tuplets-3",
+                      "offset": {
+                        "n": 23,
+                        "d": 56
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 7,
+                        "normal": 4
+                      }
+                    },
+                    "tupletGroupId": "tuplets-63",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-67",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-68",
+                    "position": {
+                      "measureId": "tuplets-3",
+                      "offset": {
+                        "n": 25,
+                        "d": 56
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 7,
+                        "normal": 4
+                      }
+                    },
+                    "tupletGroupId": "tuplets-63",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-69",
+                        "pitch": {
+                          "step": "D",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-70",
+                    "position": {
+                      "measureId": "tuplets-3",
+                      "offset": {
+                        "n": 27,
+                        "d": 56
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 7,
+                        "normal": 4
+                      }
+                    },
+                    "tupletGroupId": "tuplets-63",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-71",
+                        "pitch": {
+                          "step": "E",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-72",
+                    "position": {
+                      "measureId": "tuplets-3",
+                      "offset": {
+                        "n": 29,
+                        "d": 56
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 7,
+                        "normal": 4
+                      }
+                    },
+                    "tupletGroupId": "tuplets-63",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-73",
+                        "pitch": {
+                          "step": "F",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-74",
+                    "position": {
+                      "measureId": "tuplets-3",
+                      "offset": {
+                        "n": 31,
+                        "d": 56
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 7,
+                        "normal": 4
+                      }
+                    },
+                    "tupletGroupId": "tuplets-63",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-75",
+                        "pitch": {
+                          "step": "G",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-76",
+                    "position": {
+                      "measureId": "tuplets-3",
+                      "offset": {
+                        "n": 33,
+                        "d": 56
+                      }
+                    },
+                    "duration": {
+                      "value": "16th",
+                      "dots": 0,
+                      "tuplet": {
+                        "actual": 7,
+                        "normal": 4
+                      }
+                    },
+                    "tupletGroupId": "tuplets-63",
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-77",
+                        "pitch": {
+                          "step": "A",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tuplets-78",
+                    "position": {
+                      "measureId": "tuplets-3",
+                      "offset": {
+                        "n": 5,
+                        "d": 8
+                      }
+                    },
+                    "duration": {
+                      "value": "quarter",
+                      "dots": 1
+                    },
+                    "kind": "chord",
+                    "notes": [
+                      {
+                        "id": "tuplets-79",
+                        "pitch": {
+                          "step": "C",
+                          "alter": 0,
+                          "octave": 5
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

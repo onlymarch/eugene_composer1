@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-21T01:00:22.751Z",
+  "date": "2026-12-21T01:29:20.996Z",
   "browser": "chromium (Playwright 1.63.0), 1280×900",
   "pageErrors": [],
-  "passed": 17,
-  "total": 17,
+  "passed": 19,
+  "total": 19,
   "results": [
     {
       "id": 1,
@@ -228,7 +228,7 @@
         {
           "name": "모든 음의 음높이·시작·길이가 악보 계산값과 일치(오차 < 2ms)",
           "ok": true,
-          "detail": "[{\"midi\":72,\"start\":0,\"dur\":0.5999999999999999},{\"midi\":75,\"start\":0.6000000000000001,\"dur\":0.29999999999999966},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.5999999999999999}] vs [{\"midi\":72,\"start\":0,\"dur\":0.6},{\"midi\":75,\"start\":0.6,\"dur\":0.3},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.6}]"
+          "detail": "[{\"midi\":72,\"start\":0,\"dur\":0.5999999999999999},{\"midi\":75,\"start\":0.5999999999999999,\"dur\":0.29999999999999966},{\"midi\":76,\"start\":1.8,\"dur\":0.5999999999999999}] vs [{\"midi\":72,\"start\":0,\"dur\":0.6},{\"midi\":75,\"start\":0.6,\"dur\":0.3},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.6}]"
         }
       ]
     },
@@ -270,7 +270,7 @@
         {
           "name": "화음의 위 음표머리 클릭 → 그 음만 선택",
           "ok": true,
-          "detail": "n3346a147b7a4439 vs n3346a147b7a4439"
+          "detail": "nba3c4dbdf1884e2 vs nba3c4dbdf1884e2"
         }
       ]
     },
@@ -430,12 +430,12 @@
         {
           "name": "범위 선택 후 S → 성부 1 이음줄 (끝 = 넷째 음 시작 3/8)",
           "ok": true,
-          "detail": "{\"id\":\"n079ae89dc66e4f9\",\"kind\":\"slur\",\"voice\":1,\"start\":{\"measureId\":\"nf900d07d69484d7\",\"offset\":{\"n\":0,\"d\":1}},\"end\":{\"measureId\":\"nf900d07d69484d7\",\"offset\":{\"n\":3,\"d\":8}}}"
+          "detail": "{\"id\":\"n2445dc10438c4b3\",\"kind\":\"slur\",\"voice\":1,\"start\":{\"measureId\":\"nae39826385c44b8\",\"offset\":{\"n\":0,\"d\":1}},\"end\":{\"measureId\":\"nae39826385c44b8\",\"offset\":{\"n\":3,\"d\":8}}}"
         },
         {
           "name": "크레셴도: 선택 시작 ~ 넷째 음 끝(1/2)",
           "ok": true,
-          "detail": "{\"id\":\"n65fa91ec50de469\",\"kind\":\"hairpin\",\"type\":\"crescendo\",\"start\":{\"measureId\":\"nf900d07d69484d7\",\"offset\":{\"n\":0,\"d\":1}},\"end\":{\"measureId\":\"nf900d07d69484d7\",\"offset\":{\"n\":1,\"d\":2}}}"
+          "detail": "{\"id\":\"n2e25f4077db14d8\",\"kind\":\"hairpin\",\"type\":\"crescendo\",\"start\":{\"measureId\":\"nae39826385c44b8\",\"offset\":{\"n\":0,\"d\":1}},\"end\":{\"measureId\":\"nae39826385c44b8\",\"offset\":{\"n\":1,\"d\":2}}}"
         },
         {
           "name": "스타카토 버튼 → 첫 음 marks=[staccato]",
@@ -445,7 +445,7 @@
         {
           "name": "셈여림 mf → 첫 음 위치",
           "ok": true,
-          "detail": "{\"id\":\"n7f6a1717468f4fb\",\"kind\":\"dynamic\",\"position\":{\"measureId\":\"nf900d07d69484d7\",\"offset\":{\"n\":0,\"d\":1}},\"value\":\"mf\"}"
+          "detail": "{\"id\":\"neb87b5c185454fc\",\"kind\":\"dynamic\",\"position\":{\"measureId\":\"nae39826385c44b8\",\"offset\":{\"n\":0,\"d\":1}},\"value\":\"mf\"}"
         },
         {
           "name": "패널에 선택 범위 기호 표시",
@@ -528,6 +528,80 @@
           "name": "검증 오류 0건",
           "ok": true,
           "detail": "0"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "(M3) 시험 악보 10종 겹침 검사·화면 연결",
+      "pass": true,
+      "checks": [
+        {
+          "name": "폭 1280: 10종 모두 음표머리·임시표·셈여림·글자 겹침 0건",
+          "ok": true,
+          "detail": "chamber:{\"notehead\":33} dense:{\"notehead\":67,\"accidental\":44,\"dynamic\":24,\"words\":3} ensemble:{\"notehead\":52} expressions:{\"notehead\":32,\"dynamic\":3,\"words\":2} keyTime:{\"notehead\":39,\"accidental\":3} percussion:{\"notehead\":38} piano8:{\"notehead\":88,\"accidental\":3} rhythms:{\"notehead\":23} tuplets:{\"notehead\":31} voices:{\"notehead\":10}"
+        },
+        {
+          "name": "폭 1280: 10종 모든 음표가 화면 음표머리에 연결",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "폭 390: 10종 모두 음표머리·임시표·셈여림·글자 겹침 0건",
+          "ok": true,
+          "detail": "chamber:{\"notehead\":33} dense:{\"notehead\":67,\"accidental\":44,\"dynamic\":24,\"words\":3} 넓힘 1314px ensemble:{\"notehead\":52} expressions:{\"notehead\":32,\"dynamic\":3,\"words\":2} keyTime:{\"notehead\":39,\"accidental\":3} percussion:{\"notehead\":38} piano8:{\"notehead\":88,\"accidental\":3} rhythms:{\"notehead\":23} 넓힘 452px tuplets:{\"notehead\":31} 넓힘 547px voices:{\"notehead\":10}"
+        },
+        {
+          "name": "폭 390: 10종 모든 음표가 화면 음표머리에 연결",
+          "ok": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "title": "(M3) 타악기 오선 입력·조표 없음, 음표 간격 설정",
+      "pass": true,
+      "checks": [
+        {
+          "name": "스네어·베이스 드럼·심벌·트라이앵글은 unpitched, 팀파니·바이올린은 음높이 있음",
+          "ok": true,
+          "detail": "[false,true,true,true,true,false]"
+        },
+        {
+          "name": "타악기 4파트는 한 줄 오선, 팀파니·바이올린은 5줄",
+          "ok": true,
+          "detail": "[5,1,1,1,1,5]"
+        },
+        {
+          "name": "D장조에서 팀파니·바이올린에만 조표, 타악기 오선 4개에는 조표 없음",
+          "ok": true,
+          "detail": "[true,false,false,false,false,true]"
+        },
+        {
+          "name": "트라이앵글에 D를 입력해도 표시 위치 E4(변화량 0)로 저장",
+          "ok": true,
+          "detail": "{\"step\":\"E\",\"alter\":0,\"octave\":4}"
+        },
+        {
+          "name": "화면에서 한 줄 오선의 줄 위(오선 위치 0)에 그려짐",
+          "ok": true,
+          "detail": "-0.003002991547219677"
+        },
+        {
+          "name": "반음 올리기 뒤에도 E4 그대로",
+          "ok": true,
+          "detail": "{\"step\":\"E\",\"alter\":0,\"octave\":4}"
+        },
+        {
+          "name": "음표 간격 '아주 넓게'(1.6)로 저장하고 첫 음~끝 음 거리 증가 169→227px",
+          "ok": true,
+          "detail": "168.5765380859375→226.75534057617188"
+        },
+        {
+          "name": "Undo로 간격 설정 해제·거리 복원",
+          "ok": true,
+          "detail": "168.5765380859375 vs 168.5765380859375"
         }
       ]
     }

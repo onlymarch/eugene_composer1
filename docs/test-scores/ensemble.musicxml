@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
+<score-partwise version="4.0">
+<work><work-title>Test 9 · Ensemble</work-title></work>
+<identification>
+<encoding><software>COMPOSER AI</software></encoding></identification>
+<part-list>
+<part-group type="start" number="1"><group-symbol>bracket</group-symbol><group-barline>yes</group-barline></part-group>
+<score-part id="P1"><part-name>Flute</part-name><part-abbreviation>Fl.</part-abbreviation><score-instrument id="P1-I1"><instrument-name>Flute</instrument-name></score-instrument><midi-instrument id="P1-I1"><midi-channel>1</midi-channel><midi-program>74</midi-program></midi-instrument></score-part>
+<score-part id="P2"><part-name>Oboe</part-name><part-abbreviation>Ob.</part-abbreviation><score-instrument id="P2-I1"><instrument-name>Oboe</instrument-name></score-instrument><midi-instrument id="P2-I1"><midi-channel>2</midi-channel><midi-program>69</midi-program></midi-instrument></score-part>
+<score-part id="P3"><part-name>Clarinet in B♭</part-name><part-abbreviation>Cl.</part-abbreviation><score-instrument id="P3-I1"><instrument-name>Clarinet in B♭</instrument-name></score-instrument><midi-instrument id="P3-I1"><midi-channel>3</midi-channel><midi-program>72</midi-program></midi-instrument></score-part>
+<part-group type="stop" number="1"/>
+<part-group type="start" number="2"><group-symbol>bracket</group-symbol><group-barline>yes</group-barline></part-group>
+<score-part id="P4"><part-name>Horn in F</part-name><part-abbreviation>Hn.</part-abbreviation><score-instrument id="P4-I1"><instrument-name>Horn in F</instrument-name></score-instrument><midi-instrument id="P4-I1"><midi-channel>4</midi-channel><midi-program>61</midi-program></midi-instrument></score-part>
+<score-part id="P5"><part-name>Trumpet in B♭</part-name><part-abbreviation>Tpt.</part-abbreviation><score-instrument id="P5-I1"><instrument-name>Trumpet in B♭</instrument-name></score-instrument><midi-instrument id="P5-I1"><midi-channel>5</midi-channel><midi-program>57</midi-program></midi-instrument></score-part>
+<part-group type="stop" number="2"/>
+<part-group type="start" number="3"><group-symbol>bracket</group-symbol><group-barline>no</group-barline></part-group>
+<score-part id="P6"><part-name>Soprano</part-name><part-abbreviation>S.</part-abbreviation><score-instrument id="P6-I1"><instrument-name>Soprano</instrument-name></score-instrument><midi-instrument id="P6-I1"><midi-channel>6</midi-channel><midi-program>53</midi-program></midi-instrument></score-part>
+<score-part id="P7"><part-name>Alto</part-name><part-abbreviation>A.</part-abbreviation><score-instrument id="P7-I1"><instrument-name>Alto</instrument-name></score-instrument><midi-instrument id="P7-I1"><midi-channel>7</midi-channel><midi-program>53</midi-program></midi-instrument></score-part>
+<score-part id="P8"><part-name>Tenor</part-name><part-abbreviation>T.</part-abbreviation><score-instrument id="P8-I1"><instrument-name>Tenor</instrument-name></score-instrument><midi-instrument id="P8-I1"><midi-channel>8</midi-channel><midi-program>53</midi-program></midi-instrument></score-part>
+<score-part id="P9"><part-name>Bass</part-name><part-abbreviation>B.</part-abbreviation><score-instrument id="P9-I1"><instrument-name>Bass</instrument-name></score-instrument><midi-instrument id="P9-I1"><midi-channel>9</midi-channel><midi-program>53</midi-program></midi-instrument></score-part>
+<part-group type="stop" number="3"/>
+<part-group type="start" number="4"><group-symbol>bracket</group-symbol><group-barline>yes</group-barline></part-group>
+<score-part id="P10"><part-name>Violin</part-name><part-abbreviation>Vln.</part-abbreviation><score-instrument id="P10-I1"><instrument-name>Violin</instrument-name></score-instrument><midi-instrument id="P10-I1"><midi-channel>11</midi-channel><midi-program>41</midi-program></midi-instrument></score-part>
+<score-part id="P11"><part-name>Viola</part-name><part-abbreviation>Vla.</part-abbreviation><score-instrument id="P11-I1"><instrument-name>Viola</instrument-name></score-instrument><midi-instrument id="P11-I1"><midi-channel>12</midi-channel><midi-program>42</midi-program></midi-instrument></score-part>
+<score-part id="P12"><part-name>Violoncello</part-name><part-abbreviation>Vc.</part-abbreviation><score-instrument id="P12-I1"><instrument-name>Violoncello</instrument-name></score-instrument><midi-instrument id="P12-I1"><midi-channel>13</midi-channel><midi-program>43</midi-program></midi-instrument></score-part>
+<score-part id="P13"><part-name>Contrabass</part-name><part-abbreviation>Cb.</part-abbreviation><score-instrument id="P13-I1"><instrument-name>Contrabass</instrument-name></score-instrument><midi-instrument id="P13-I1"><midi-channel>14</midi-channel><midi-program>44</midi-program></midi-instrument></score-part>
+<part-group type="stop" number="4"/>
+</part-list>
+<part id="P1">
+<measure number="1">
+<attributes><divisions>1</divisions><key><fifths>0</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>
+<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>80</per-minute></metronome></direction-type><staff>1</staff><sound tempo="80"/></direction>
+<note id="ensemble-62"><pitch><step>G</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="2">
+<note id="ensemble-64"><pitch><step>E</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="3">
+<print new-system="yes"/>
+<note id="ensemble-66"><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="4">
+<note id="ensemble-68"><pitch><step>G</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+<barline location="right"><bar-style>light-heavy</bar-style></barline>
+</measure>
+</part>
+<part id="P2">
+<measure number="1">
+<attributes><divisions>1</divisions><key><fifths>0</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>
+<note id="ensemble-70"><pitch><step>E</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="2">
+<note id="ensemble-72"><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="3">
+<print new-system="yes"/>
+<note id="ensemble-74"><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="4">
+<note id="ensemble-76"><pitch><step>E</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+<barline location="right"><bar-style>light-heavy</bar-style></barline>
+</measure>
+</part>
+<part id="P3">
+<measure number="1">
+<attributes><divisions>1</divisions><key><fifths>2</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef><transpose><diatonic>-1</diatonic><chromatic>-2</chromatic></transpose></attributes>
+<note id="ensemble-78"><pitch><step>D</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="2">
+<note id="ensemble-80"><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="3">
+<print new-system="yes"/>
+<note id="ensemble-82"><pitch><step>D</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="4">
+<note id="ensemble-84"><pitch><step>D</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+<barline location="right"><bar-style>light-heavy</bar-style></barline>
+</measure>
+</part>
+<part id="P4">
+<measure number="1">
+<attributes><divisions>1</divisions><key><fifths>1</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef><transpose><diatonic>-4</diatonic><chromatic>-7</chromatic></transpose></attributes>
+<note id="ensemble-86"><pitch><step>D</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="2">
+<note id="ensemble-88"><pitch><step>B</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="3">
+<print new-system="yes"/>
+<note id="ensemble-90"><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="4">
+<note id="ensemble-92"><pitch><step>D</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+<barline location="right"><bar-style>light-heavy</bar-style></barline>
+</measure>
+</part>
+<part id="P5">
+<measure number="1">
+<attributes><divisions>1</divisions><key><fifths>2</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef><transpose><diatonic>-1</diatonic><chromatic>-2</chromatic></transpose></attributes>
+<note id="ensemble-94"><pitch><step>D</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="2">
+<note id="ensemble-96"><pitch><step>D</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="3">
+<print new-system="yes"/>
+<note id="ensemble-98"><pitch><step>A</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="4">
+<note id="ensemble-100"><pitch><step>D</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+<barline location="right"><bar-style>light-heavy</bar-style></barline>
+</measure>
+</part>
+<part id="P6">
+<measure number="1">
+<attributes><divisions>1</divisions><key><fifths>0</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>
+<note id="ensemble-102"><pitch><step>G</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="2">
+<note id="ensemble-104"><pitch><step>E</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="3">
+<print new-system="yes"/>
+<note id="ensemble-106"><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="4">
+<note id="ensemble-108"><pitch><step>G</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+<barline location="right"><bar-style>light-heavy</bar-style></barline>
+</measure>
+</part>
+<part id="P7">
+<measure number="1">
+<attributes><divisions>1</divisions><key><fifths>0</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>
+<note id="ensemble-110"><pitch><step>E</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="2">
+<note id="ensemble-112"><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="3">
+<print new-system="yes"/>
+<note id="ensemble-114"><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="4">
+<note id="ensemble-116"><pitch><step>E</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+<barline location="right"><bar-style>light-heavy</bar-style></barline>
+</measure>
+</part>
+<part id="P8">
+<measure number="1">
+<attributes><divisions>1</divisions><key><fifths>0</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line><clef-octave-change>-1</clef-octave-change></clef></attributes>
+<note id="ensemble-118"><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="2">
+<note id="ensemble-120"><pitch><step>G</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="3">
+<print new-system="yes"/>
+<note id="ensemble-122"><pitch><step>E</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="4">
+<note id="ensemble-124"><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+<barline location="right"><bar-style>light-heavy</bar-style></barline>
+</measure>
+</part>
+<part id="P9">
+<measure number="1">
+<attributes><divisions>1</divisions><key><fifths>0</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes>
+<note id="ensemble-126"><pitch><step>C</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="2">
+<note id="ensemble-128"><pitch><step>C</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="3">
+<print new-system="yes"/>
+<note id="ensemble-130"><pitch><step>C</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="4">
+<note id="ensemble-132"><pitch><step>C</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+<barline location="right"><bar-style>light-heavy</bar-style></barline>
+</measure>
+</part>
+<part id="P10">
+<measure number="1">
+<attributes><divisions>1</divisions><key><fifths>0</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>
+<note id="ensemble-134"><pitch><step>G</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="2">
+<note id="ensemble-136"><pitch><step>E</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="3">
+<print new-system="yes"/>
+<note id="ensemble-138"><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="4">
+<note id="ensemble-140"><pitch><step>G</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+<barline location="right"><bar-style>light-heavy</bar-style></barline>
+</measure>
+</part>
+<part id="P11">
+<measure number="1">
+<attributes><divisions>1</divisions><key><fifths>0</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>C</sign><line>3</line></clef></attributes>
+<note id="ensemble-142"><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="2">
+<note id="ensemble-144"><pitch><step>G</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="3">
+<print new-system="yes"/>
+<note id="ensemble-146"><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="4">
+<note id="ensemble-148"><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+<barline location="right"><bar-style>light-heavy</bar-style></barline>
+</measure>
+</part>
+<part id="P12">
+<measure number="1">
+<attributes><divisions>1</divisions><key><fifths>0</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes>
+<note id="ensemble-150"><pitch><step>C</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="2">
+<note id="ensemble-152"><pitch><step>E</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="3">
+<print new-system="yes"/>
+<note id="ensemble-154"><pitch><step>G</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="4">
+<note id="ensemble-156"><pitch><step>C</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+<barline location="right"><bar-style>light-heavy</bar-style></barline>
+</measure>
+</part>
+<part id="P13">
+<measure number="1">
+<attributes><divisions>1</divisions><key><fifths>0</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>F</sign><line>4</line></clef><transpose><diatonic>-7</diatonic><chromatic>-12</chromatic></transpose></attributes>
+<note id="ensemble-158"><pitch><step>C</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="2">
+<note id="ensemble-160"><pitch><step>C</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="3">
+<print new-system="yes"/>
+<note id="ensemble-162"><pitch><step>G</step><octave>2</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+</measure>
+<measure number="4">
+<note id="ensemble-164"><pitch><step>C</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+<barline location="right"><bar-style>light-heavy</bar-style></barline>
+</measure>
+</part>
+</score-partwise>

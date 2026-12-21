@@ -149,5 +149,6 @@ export function clefAt(staff: Staff, pos: Position, tl: Timeline): ClefEvent {
  * B♭ 클라리넷: 실음 C장조(0) → 기보 D장조(+2).
  */
 export function writtenKeyFifths(concertFifths: number, part: Part): number {
+  if (part.instrument.unpitched) return 0; // 음높이 없는 타악기 오선에는 조표가 없다
   return concertFifths - intervalFifths(part.instrument.transposition);
 }

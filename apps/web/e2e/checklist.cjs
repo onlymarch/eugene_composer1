@@ -826,6 +826,110 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
       await p.close();
     }
 
+    // ── 18. (M3) 시험 악보 전체(docs/test-scores): 앱으로 가져와 그린 뒤 겹침 0건·음표 연결 (데스크톱 1280, 좁은 화면 390) ──
+    {
+      const fixtures = fs.readdirSync(path.join(root, "docs/test-scores")).filter((f) => f.endsWith(".cai.json")).sort();
+      const checks = [];
+      for (const vw of [1280, 390]) {
+        const p = await ctx.newPage();
+        p.on("pageerror", (e) => errors.push(e.message));
+        await p.setViewportSize({ width: vw, height: 900 });
+        const rows = [];
+        for (const f of fixtures) {
+          await p.goto(URL);
+          await p.locator('input[type="file"]').setInputFiles(path.join(root, "docs/test-scores", f));
+          await p.waitForFunction(() => window.__composer && window.__layout && window.__layoutRevision === window.__composer.state.editor.project.revision, null, { timeout: 30000 });
+          await p.addScriptTag({ path: path.join(__dirname, "collide.js") });
+          const r = await S(p, () => {
+            const proj = window.__composer.state.editor.project;
+            let expected = 0;
+            for (const part of proj.parts) for (const st of part.staves) for (const v of st.voices) for (const e of v.events) if (e.kind === "chord") expected += e.notes.length;
+            const mapped = new Set(window.__layout.mappedIds());
+            let mappedNotes = 0;
+            for (const part of proj.parts) for (const st of part.staves) for (const v of st.voices) for (const e of v.events) if (e.kind === "chord") for (const n of e.notes) if (mapped.has(n.id)) mappedNotes++;
+            const c = window.__findCollisions(document.querySelector('[data-testid="score"]'));
+            const sheet = document.querySelector('[data-testid="score"]');
+            return { expected, mappedNotes, counts: c.counts, overlaps: c.overlaps.length, first: c.overlaps[0], widened: sheet.style.width || "" };
+          });
+          rows.push({ f, ...r });
+          if (f.startsWith("dense")) await shot(p, `18-dense-${vw}px.png`);
+          if (f.startsWith("percussion") && vw === 1280) await shot(p, `18-percussion-1280px.png`);
+        }
+        await p.close();
+        const bad = rows.filter((x) => x.overlaps > 0);
+        const unmapped = rows.filter((x) => x.mappedNotes !== x.expected);
+        checks.push(check(`폭 ${vw}: ${fixtures.length}종 모두 음표머리·임시표·셈여림·글자 겹침 0건`, bad.length === 0, bad.map((x) => `${x.f} ${x.overlaps}건 ${JSON.stringify(x.first)}`).join(" | ") || rows.map((x) => `${x.f.replace(".cai.json", "")}:${JSON.stringify(x.counts)}${x.widened ? ` 넓힘 ${x.widened}` : ""}`).join(" ")));
+        checks.push(check(`폭 ${vw}: ${fixtures.length}종 모든 음표가 화면 음표머리에 연결`, unmapped.length === 0, unmapped.map((x) => `${x.f} ${x.mappedNotes}/${x.expected}`).join(" | ")));
+      }
+      record(18, `(M3) 시험 악보 ${fixtures.length}종 겹침 검사·화면 연결`, checks);
+    }
+
+    // ── 19. (M3) 음높이 없는 타악기 오선 입력·조표 없음, 음표 간격 설정 ──
+    {
+      const p = await ctx.newPage();
+      p.on("pageerror", (e) => errors.push(e.message));
+      await p.setViewportSize({ width: 1280, height: 900 });
+      await p.goto(URL);
+      await p.locator('input[type="file"]').setInputFiles(path.join(root, "docs/test-scores", "percussion.cai.json"));
+      await rendered(p);
+      let mm = await model(p);
+      const unp = mm.project.parts.map((x) => !!x.instrument.unpitched);
+      const sig = await S(p, () => window.__layout.signatures(0).map((x) => x.key));
+      const lineCounts = await S(p, () => [0, 1, 2, 3, 4, 5].map((si) => window.__layout.staffBox(0, si)?.lines ?? null));
+      // 트라이앵글(5번째 오선) 첫 마디 온쉼표 선택 → 입력 모드에서 D 입력 → 저장은 표시 위치 E4, 화면은 한 줄 오선의 줄(위치 0)
+      await setInput(p, false);
+      {
+        const rid = mm.project.parts[4].staves[0].voices[0].events.find((e) => e.kind === "rest" && e.position.measureId === mm.project.measures[0].id).id;
+        const c = await centerOf(p, rid);
+        await p.mouse.click(c.x, c.y);
+      }
+      await setInput(p, true);
+      await key(p, "d");
+      await setInput(p, false);
+      await rendered(p);
+      mm = await model(p);
+      const tri = mm.project.parts[4].staves[0].voices[0].events.filter((e) => e.kind === "chord" && e.position.measureId === mm.project.measures[0].id);
+      const triPitch = tri[0]?.notes[0]?.pitch;
+      const triPos = tri[0] ? await S(p, (i) => window.__layout.staffPositionOf(i), tri[0].notes[0].id) : null;
+      // 반음 올리기(↑)는 타악기 음을 바꾸지 않는다
+      await key(p, "ArrowUp");
+      await rendered(p);
+      mm = await model(p);
+      const triAfter = mm.project.parts[4].staves[0].voices[0].events.find((e) => e.id === tri[0]?.id)?.notes[0]?.pitch;
+      // 음표 간격: 스네어 1마디 첫 음~마지막 음 가로 거리
+      const span = () =>
+        S(p, () => {
+          const pr = window.__composer.state.editor.project;
+          const ev = pr.parts[1].staves[0].voices[0].events.filter((e) => e.kind === "chord" && e.position.measureId === pr.measures[0].id);
+          ev.sort((a, b) => a.position.offset.n / a.position.offset.d - b.position.offset.n / b.position.offset.d);
+          const x = (e) => window.__layout.noteHead(e.notes[0].id).getBoundingClientRect().x;
+          return x(ev.at(-1)) - x(ev[0]);
+        });
+      const w1 = await span();
+      await p.getByRole("button", { name: "마디·조표·박자" }).click();
+      await p.getByLabel("음표 간격").selectOption("1.6");
+      await rendered(p);
+      const w16 = await span();
+      mm = await model(p);
+      const stored = mm.project.layout?.noteSpacing;
+      await key(p, "Control+z");
+      await rendered(p);
+      const wUndo = await span();
+      mm = await model(p);
+      await shot(p, "19-percussion-spacing.png");
+      await p.close();
+      record(19, "(M3) 타악기 오선 입력·조표 없음, 음표 간격 설정", [
+        check("스네어·베이스 드럼·심벌·트라이앵글은 unpitched, 팀파니·바이올린은 음높이 있음", JSON.stringify(unp) === JSON.stringify([false, true, true, true, true, false]), JSON.stringify(unp)),
+        check("타악기 4파트는 한 줄 오선, 팀파니·바이올린은 5줄", JSON.stringify(lineCounts) === JSON.stringify([5, 1, 1, 1, 1, 5]), JSON.stringify(lineCounts)),
+        check("D장조에서 팀파니·바이올린에만 조표, 타악기 오선 4개에는 조표 없음", JSON.stringify(sig) === JSON.stringify([true, false, false, false, false, true]), JSON.stringify(sig)),
+        check("트라이앵글에 D를 입력해도 표시 위치 E4(변화량 0)로 저장", triPitch && triPitch.step === "E" && triPitch.octave === 4 && triPitch.alter === 0, JSON.stringify(triPitch)),
+        check("화면에서 한 줄 오선의 줄 위(오선 위치 0)에 그려짐", triPos !== null && Math.round(triPos) === 0, triPos),
+        check("반음 올리기 뒤에도 E4 그대로", JSON.stringify(triAfter) === JSON.stringify(triPitch), JSON.stringify(triAfter)),
+        check(`음표 간격 '아주 넓게'(1.6)로 저장하고 첫 음~끝 음 거리 증가 ${w1.toFixed(0)}→${w16.toFixed(0)}px`, stored === 1.6 && w16 > w1 * 1.2, `${w1}→${w16}`),
+        check("Undo로 간격 설정 해제·거리 복원", mm.project.layout?.noteSpacing === undefined && Math.abs(wUndo - w1) < 1, `${wUndo} vs ${w1}`),
+      ]);
+    }
+
     // 재생 강조 스크린숏 (참고용)
     await key(page2, " ");
     await page2.waitForTimeout(900);
