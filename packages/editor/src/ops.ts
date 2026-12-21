@@ -9,6 +9,7 @@ import {
   CommandError,
   cmp,
   type Duration,
+  type EventMark,
   durationLength,
   type Fraction,
   frac,
@@ -277,7 +278,7 @@ function placeEvent(
   voiceId: Id,
   measureIndex: number,
   offset: Fraction,
-  content: { kind: "rest" } | { kind: "chord"; notes: Omit<Note, "id">[]; noteIds?: Id[] },
+  content: { kind: "rest" } | { kind: "chord"; notes: Omit<Note, "id">[]; noteIds?: Id[]; marks?: EventMark[] },
   duration: Duration,
   firstId: Id,
   ids: IdGenerator,
@@ -496,7 +497,7 @@ export function changeDuration(p: Project, eventId: Id, duration: Duration, ids:
   const content =
     e.kind === "rest"
       ? ({ kind: "rest" } as const)
-      : { kind: "chord" as const, notes: e.notes.map(({ id: _id, ...n }) => n), noteIds: e.notes.map((n) => n.id) };
+      : { kind: "chord" as const, notes: e.notes.map(({ id: _id, ...n }) => n), noteIds: e.notes.map((n) => n.id), marks: e.marks };
   const placed = placeEvent(p, loc.voice.id, mi, e.position.offset, content, duration, eventId, ids);
   if (!placed.ok) return placed;
   const r = withRestFill(p, [{ type: "deleteEvent", eventId, remove: true }, ...placed.commands], ids);

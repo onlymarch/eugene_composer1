@@ -3,6 +3,7 @@ import { type Clef } from "./clef.js";
 import { type Duration, durationLength } from "./duration.js";
 import { type Fraction, add, cmp, gt, isZero, lt, ZERO } from "./fraction.js";
 import { type Interval, transposePitch } from "./pitch.js";
+import { type EventMark, type MeasureStructure, markPositions, type StaffMark } from "./marks.js";
 import type {
   Id,
   Measure,
@@ -52,7 +53,15 @@ export type Command =
   | { type: "transpose"; eventIds: Id[]; interval: Interval }
   /** 수동 빔 지정. "auto"는 지정을 지운다. */
   | { type: "setBeam"; eventId: Id; beam: "auto" | "break" | "join" }
-  | { type: "setVoiceHideRests"; voiceId: Id; hide: boolean };
+  | { type: "setVoiceHideRests"; voiceId: Id; hide: boolean }
+  /** 화음의 음표 기호 전체를 바꾼다 (빈 배열이면 지운다). */
+  | { type: "setEventMarks"; eventId: Id; marks: EventMark[] }
+  | { type: "addStaffMark"; staffId: Id; mark: StaffMark }
+  | { type: "removeStaffMark"; markId: Id }
+  /** 같은 ID의 오선 기호를 통째로 바꾼다 (재마디화로 위치를 옮길 때). */
+  | { type: "replaceStaffMark"; mark: StaffMark }
+  /** 마디 구조 표시. 값이 undefined인 키는 지운다. */
+  | { type: "setMeasureStructure"; measureId: Id; patch: { [K in keyof MeasureStructure]?: MeasureStructure[K] | undefined } };
 
 export class CommandError extends Error {}
 
@@ -170,6 +179,7 @@ export function applyCommand(p: D, c: Command): void {
       for (const part of p.parts)
         for (const s of part.staves) {
           s.clefs = s.clefs.filter((e) => !del.has(e.position.measureId));
+          if (s.marks) s.marks = s.marks.filter((mk) => !markPositions(mk).some((pos) => del.has(pos.measureId)));
           for (const v of s.voices) v.events = v.events.filter((e) => !del.has(e.position.measureId));
         }
       return;
@@ -364,6 +374,47 @@ export function applyCommand(p: D, c: Command): void {
       const e = voice.events[index]!;
       if (c.beam === "auto") delete e.beam;
       else e.beam = c.beam;
+      return;
+    }
+    case "setEventMarks": {
+      const { voice, index } = findEvent(p, c.eventId);
+      const e = voice.events[index]!;
+      if (e.kind !== "chord") throw new CommandError("Marks can only be set on chords");
+      if (c.marks.length) e.marks = [...new Set(c.marks)];
+      else delete e.marks;
+      return;
+    }
+    case "addStaffMark": {
+      const s = findStaff(p, c.staffId);
+      for (const pos of markPositions(c.mark)) requireMeasure(p, pos.measureId);
+      (s.marks ??= []).push(structuredClone(c.mark) as Draft<StaffMark>);
+      return;
+    }
+    case "removeStaffMark":
+    case "replaceStaffMark": {
+      const id = c.type === "removeStaffMark" ? c.markId : c.mark.id;
+      for (const part of p.parts)
+        for (const s of part.staves) {
+          const i = s.marks?.findIndex((m) => m.id === id) ?? -1;
+          if (i < 0) continue;
+          if (c.type === "removeStaffMark") {
+            s.marks!.splice(i, 1);
+            if (!s.marks!.length) delete s.marks;
+          } else {
+            for (const pos of markPositions(c.mark)) requireMeasure(p, pos.measureId);
+            s.marks![i] = structuredClone(c.mark) as Draft<StaffMark>;
+          }
+          return;
+        }
+      throw new CommandError(`Unknown mark ${id}`);
+    }
+    case "setMeasureStructure": {
+      const m = p.measures[requireMeasure(p, c.measureId)]!;
+      for (const [k, v] of Object.entries(c.patch)) {
+        const key = k as keyof MeasureStructure;
+        if (v === undefined || v === false || (Array.isArray(v) && v.length === 0)) delete m[key];
+        else (m as Record<string, unknown>)[key] = structuredClone(v);
+      }
       return;
     }
     case "setVoiceHideRests": {

@@ -2,77 +2,77 @@
   "format": "composer-ai-project",
   "schemaVersion": 1,
   "project": {
-    "id": "n2d70835d44a5420",
+    "id": "nc40ce177b5a748c",
     "title": "E2E 체크리스트",
     "composer": "",
     "mode": "classical",
     "skillLevel": "intermediate",
     "revision": 29,
-    "createdAt": "2026-12-21T00:40:57.593Z",
-    "updatedAt": "2026-12-21T00:40:58.861Z",
+    "createdAt": "2026-12-21T00:52:27.231Z",
+    "updatedAt": "2026-12-21T00:52:28.680Z",
     "measures": [
       {
-        "id": "n762ee180c9d04b1"
+        "id": "ndbe6d3983c914ca"
       },
       {
-        "id": "n30c49e461c204a7"
+        "id": "nfdd87e071ccc477"
       },
       {
-        "id": "nd633b8f7699c490"
+        "id": "n388c96ea7fb943b"
       },
       {
-        "id": "nb9ce5a1aae3c4c5"
+        "id": "n296333993129442"
       },
       {
-        "id": "nba4c0c62c9b5431"
+        "id": "nde8274fe4c7b45d"
       },
       {
-        "id": "n1d7acaad2038499"
+        "id": "n42a76a80c877480"
       },
       {
-        "id": "n8a9a9f1159b94c7"
+        "id": "n3d8196112eea40f"
       },
       {
-        "id": "nfafeba06735f446"
+        "id": "n05a7715fdd8940b"
       },
       {
-        "id": "naae0cd708a6641d"
+        "id": "n21230dbec00542a"
       }
     ],
     "timeline": {
       "timeSignatures": [
         {
-          "id": "n243b830698b74fb",
-          "measureId": "n762ee180c9d04b1",
+          "id": "nc8481a9981384f7",
+          "measureId": "ndbe6d3983c914ca",
           "numerator": 4,
           "denominator": 4
         },
         {
-          "id": "naa2c4e86d76a4fa",
-          "measureId": "nd633b8f7699c490",
+          "id": "n959934c1a12341f",
+          "measureId": "n388c96ea7fb943b",
           "numerator": 3,
           "denominator": 4
         }
       ],
       "keySignatures": [
         {
-          "id": "nd5f390e3c3a8419",
-          "measureId": "n762ee180c9d04b1",
+          "id": "nc31387818d7e49b",
+          "measureId": "ndbe6d3983c914ca",
           "fifths": 0,
           "mode": "major"
         },
         {
-          "id": "n7a043ed4c8214ad",
-          "measureId": "nd633b8f7699c490",
+          "id": "nf04501621fd5425",
+          "measureId": "n388c96ea7fb943b",
           "fifths": 2,
           "mode": "major"
         }
       ],
       "tempos": [
         {
-          "id": "nd42ec6fd6f824f0",
+          "id": "ned1f1280149f4cc",
           "position": {
-            "measureId": "n762ee180c9d04b1",
+            "measureId": "ndbe6d3983c914ca",
             "offset": {
               "n": 0,
               "d": 1
@@ -88,7 +88,7 @@
     },
     "parts": [
       {
-        "id": "nd60426a8e89248e",
+        "id": "n85a2a39cf6904c1",
         "name": "Piano",
         "abbreviation": "Pno.",
         "instrument": {
@@ -106,12 +106,12 @@
         },
         "staves": [
           {
-            "id": "n1a84b1478bef46e",
+            "id": "n064d78b5fa0e4f1",
             "clefs": [
               {
-                "id": "n68fc515aa235478",
+                "id": "n83c9314ff07047a",
                 "position": {
-                  "measureId": "n762ee180c9d04b1",
+                  "measureId": "ndbe6d3983c914ca",
                   "offset": {
                     "n": 0,
                     "d": 1
@@ -124,9 +124,9 @@
                 }
               },
               {
-                "id": "n8b3f1e6b7c8947e",
+                "id": "n0adc61b94b584d6",
                 "position": {
-                  "measureId": "n30c49e461c204a7",
+                  "measureId": "nfdd87e071ccc477",
                   "offset": {
                     "n": 0,
                     "d": 1
@@ -141,14 +141,14 @@
             ],
             "voices": [
               {
-                "id": "n6bbc6f5bba00439",
+                "id": "n5761143acbb9455",
                 "number": 1,
                 "events": [
                   {
-                    "id": "ne03a0beb8619471",
+                    "id": "ncf3deb2913e5485",
                     "kind": "chord",
                     "position": {
-                      "measureId": "n762ee180c9d04b1",
+                      "measureId": "ndbe6d3983c914ca",
                       "offset": {
                         "n": 0,
                         "d": 1
@@ -165,15 +165,15 @@
                           "alter": 0,
                           "octave": 5
                         },
-                        "id": "nc6d5d5dc8f7f478"
+                        "id": "nd170d564991642d"
                       }
                     ]
                   },
                   {
-                    "id": "n94d95a7ded40429",
+                    "id": "nafa3fe379a4144b",
                     "kind": "rest",
                     "position": {
-                      "measureId": "n762ee180c9d04b1",
+                      "measureId": "ndbe6d3983c914ca",
                       "offset": {
                         "n": 1,
                         "d": 2
@@ -185,10 +185,10 @@
                     }
                   },
                   {
-                    "id": "n5c0c5ce1e5d0467",
+                    "id": "n43778ee79e494e4",
                     "kind": "chord",
                     "position": {
-                      "measureId": "n762ee180c9d04b1",
+                      "measureId": "ndbe6d3983c914ca",
                       "offset": {
                         "n": 3,
                         "d": 4
@@ -205,10 +205,10 @@
                           "alter": 0,
                           "octave": 5
                         },
-                        "id": "n4ff9ce46eb734f1"
+                        "id": "n3b232c609c264f6"
                       },
                       {
-                        "id": "nf390eadf9602400",
+                        "id": "n768791b7bbbb40b",
                         "pitch": {
                           "step": "G",
                           "alter": 0,
@@ -218,10 +218,10 @@
                     ]
                   },
                   {
-                    "id": "n7b339649577a43a",
+                    "id": "n905033c2178e42f",
                     "kind": "chord",
                     "position": {
-                      "measureId": "n30c49e461c204a7",
+                      "measureId": "nfdd87e071ccc477",
                       "offset": {
                         "n": 0,
                         "d": 1
@@ -238,15 +238,15 @@
                           "alter": 0,
                           "octave": 5
                         },
-                        "id": "n0967462f0c4e425"
+                        "id": "ne4749141b9f0418"
                       }
                     ]
                   },
                   {
-                    "id": "ncbb1188aa1fe499",
+                    "id": "n5df5aa8bb8f24c9",
                     "kind": "chord",
                     "position": {
-                      "measureId": "n30c49e461c204a7",
+                      "measureId": "nfdd87e071ccc477",
                       "offset": {
                         "n": 3,
                         "d": 4
@@ -263,15 +263,15 @@
                           "alter": 1,
                           "octave": 5
                         },
-                        "id": "na9b0542290e14c9"
+                        "id": "n09f67642a4ea4d4"
                       }
                     ]
                   },
                   {
-                    "id": "need86116f91a4ad",
+                    "id": "n1a894aa334fb4ad",
                     "kind": "rest",
                     "position": {
-                      "measureId": "n30c49e461c204a7",
+                      "measureId": "nfdd87e071ccc477",
                       "offset": {
                         "n": 7,
                         "d": 8
@@ -283,10 +283,10 @@
                     }
                   },
                   {
-                    "id": "nafd20fce93f14e9",
+                    "id": "n4bce8fe7489648b",
                     "kind": "chord",
                     "position": {
-                      "measureId": "n762ee180c9d04b1",
+                      "measureId": "ndbe6d3983c914ca",
                       "offset": {
                         "n": 1,
                         "d": 4
@@ -303,15 +303,15 @@
                           "alter": 1,
                           "octave": 5
                         },
-                        "id": "n7c3a794c0c0d441"
+                        "id": "n6ea88cec6add406"
                       }
                     ]
                   },
                   {
-                    "id": "n51698fa4e6c14db",
+                    "id": "ne0c0b3d3a0884e2",
                     "kind": "rest",
                     "position": {
-                      "measureId": "n762ee180c9d04b1",
+                      "measureId": "ndbe6d3983c914ca",
                       "offset": {
                         "n": 3,
                         "d": 8
@@ -323,10 +323,10 @@
                     }
                   },
                   {
-                    "id": "n4d88401f5746436",
+                    "id": "n8b47e14aa0ff48a",
                     "kind": "chord",
                     "position": {
-                      "measureId": "nd633b8f7699c490",
+                      "measureId": "n388c96ea7fb943b",
                       "offset": {
                         "n": 0,
                         "d": 1
@@ -343,15 +343,15 @@
                           "alter": 1,
                           "octave": 5
                         },
-                        "id": "n61539c70332c40c"
+                        "id": "nf182b475fc9b487"
                       }
                     ]
                   },
                   {
-                    "id": "n5dc88c2f35514fc",
+                    "id": "n1e829411fc81469",
                     "kind": "chord",
                     "position": {
-                      "measureId": "nd633b8f7699c490",
+                      "measureId": "n388c96ea7fb943b",
                       "offset": {
                         "n": 1,
                         "d": 4
@@ -368,15 +368,15 @@
                           "alter": 1,
                           "octave": 5
                         },
-                        "id": "n047667ec597f4b4"
+                        "id": "n96dcba6cd5784f4"
                       }
                     ]
                   },
                   {
-                    "id": "n7b1de040ee0e4db",
+                    "id": "n8254c4e30cec4ba",
                     "kind": "chord",
                     "position": {
-                      "measureId": "nd633b8f7699c490",
+                      "measureId": "n388c96ea7fb943b",
                       "offset": {
                         "n": 1,
                         "d": 2
@@ -393,15 +393,15 @@
                           "alter": 1,
                           "octave": 5
                         },
-                        "id": "ne8ab8e862086488"
+                        "id": "nfb045d28584d44f"
                       }
                     ]
                   },
                   {
-                    "id": "n1fdb3b542739494",
+                    "id": "n9454f24fc38640f",
                     "kind": "chord",
                     "position": {
-                      "measureId": "nb9ce5a1aae3c4c5",
+                      "measureId": "n296333993129442",
                       "offset": {
                         "n": 0,
                         "d": 1
@@ -418,15 +418,15 @@
                           "alter": 1,
                           "octave": 5
                         },
-                        "id": "n2bcad50ab51e474"
+                        "id": "n9f6ad773e4724b5"
                       }
                     ]
                   },
                   {
-                    "id": "n116938562db7428",
+                    "id": "n30259606c621462",
                     "kind": "rest",
                     "position": {
-                      "measureId": "nb9ce5a1aae3c4c5",
+                      "measureId": "n296333993129442",
                       "offset": {
                         "n": 1,
                         "d": 4
@@ -438,10 +438,10 @@
                     }
                   },
                   {
-                    "id": "n86021d5d4bd841d",
+                    "id": "nd23aef3c149a4d0",
                     "kind": "rest",
                     "position": {
-                      "measureId": "nb9ce5a1aae3c4c5",
+                      "measureId": "n296333993129442",
                       "offset": {
                         "n": 1,
                         "d": 2
@@ -457,12 +457,12 @@
             ]
           },
           {
-            "id": "nc445e714c5ac404",
+            "id": "n10d46afdba4e474",
             "clefs": [
               {
-                "id": "nb2ae1aa35465489",
+                "id": "n2df60929f77543a",
                 "position": {
-                  "measureId": "n762ee180c9d04b1",
+                  "measureId": "ndbe6d3983c914ca",
                   "offset": {
                     "n": 0,
                     "d": 1
@@ -477,7 +477,7 @@
             ],
             "voices": [
               {
-                "id": "na0deb4b09969490",
+                "id": "ncf797fb5c6614f5",
                 "number": 1,
                 "events": []
               }

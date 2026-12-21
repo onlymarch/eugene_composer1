@@ -34,6 +34,12 @@ import {
   setBeamMode,
   voiceForStaff,
   toggleTie,
+  toggleEventMark,
+  addRangeMark,
+  setDynamic,
+  addText,
+  clearMarks,
+  marksInSelection,
 } from "../src/index.js";
 
 function setup(measures = 2, keyFifths = 0) {
@@ -446,5 +452,120 @@ describe("spellMidi (가상 건반 철자)", () => {
     expect(s(61, -2)).toBe("Db4"); // B♭장조: 조표 밖 검은건반은 ♭
     expect(s(71, -7)).toBe("Cb5"); // C♭장조: B 자리 = C♭5
     expect(s(64, 6)).toBe("E4"); // F♯장조: E#은 F 자리, E4는 제자리 E
+  });
+});
+
+describe("표현 기호 (M3-b)", () => {
+  const four = (pitches: string[]) => {
+    let { state, ids, rh, m } = setup(2);
+    let cur: Cursor = { voiceId: rh, measureId: m(0), offset: ZERO };
+    const evIds: string[] = [];
+    for (const x of pitches) {
+      const r = enterAtCursor(state.project, cur, { kind: "chord", pitches: [parsePitch(x)] }, dur("quarter"), ids);
+      if (!r.ok) throw new Error(r.message);
+      state = apply(state, r);
+      cur = r.cursor!;
+      evIds.push(r.selectEventId!);
+    }
+    return { state, ids, m, evIds };
+  };
+  const staffMarks = (s: EditorState) => s.project.parts[0]!.staves[0]!.marks ?? [];
+
+  it("아티큘레이션 토글: 모두 있으면 끄고, 배타 묶음(스타카토/스타카티시모)은 서로 바꾼다", () => {
+    let { state, evIds } = four(["C5", "D5", "E5", "F5"]);
+    state = apply(state, toggleEventMark(state.project, evIds.slice(0, 2), "staccato"));
+    expect(voiceEvents(state).slice(0, 2).map((e) => (e.kind === "chord" ? e.marks : null))).toEqual([["staccato"], ["staccato"]]);
+    state = apply(state, toggleEventMark(state.project, [evIds[0]!], "staccatissimo"));
+    expect((voiceEvents(state)[0] as { marks?: string[] }).marks).toEqual(["staccatissimo"]);
+    state = apply(state, toggleEventMark(state.project, [evIds[1]!], "staccato"));
+    expect((voiceEvents(state)[1] as { marks?: string[] }).marks).toBeUndefined();
+  });
+
+  it("음표 기호는 길이 변경(마디 넘김 분할) 뒤에도 첫 조각에 남는다", () => {
+    let { state, ids, evIds } = four(["C5", "D5", "E5", "F5"]);
+    state = apply(state, toggleEventMark(state.project, [evIds[3]!], "accent"));
+    state = apply(state, changeDuration(state.project, evIds[3]!, dur("half"), ids));
+    const ev = voiceEvents(state).filter((e) => e.kind === "chord");
+    expect(ev.map(describeEv).slice(3)).toEqual(["F5:quarter~", "F5:quarter"]);
+    expect(ev.map((e) => (e.kind === "chord" ? e.marks ?? [] : [])).slice(3)).toEqual([["accent"], []]);
+  });
+
+  it("이음줄: 한 성부의 두 음 이상, 끝은 마지막 음의 시작", () => {
+    let { state, ids, evIds } = four(["C5", "D5", "E5", "F5"]);
+    expect(addRangeMark(state.project, [evIds[0]!], { kind: "slur" }, ids).ok).toBe(false);
+    state = apply(state, addRangeMark(state.project, evIds.slice(0, 3), { kind: "slur" }, ids));
+    const sl = staffMarks(state)[0]!;
+    expect(sl.kind).toBe("slur");
+    if (sl.kind === "slur") expect(sl.end.offset).toEqual(frac(1, 2));
+    expect(validateProject(state.project).filter((i) => i.severity === "error" || i.severity === "warning")).toEqual([]);
+  });
+
+  it("헤어핀·페달·옥타브 선은 선택의 시작~끝나는 시점, 셈여림은 같은 위치면 바꾼다", () => {
+    let { state, ids, evIds } = four(["C5", "D5", "E5", "F5"]);
+    state = apply(state, addRangeMark(state.project, evIds, { kind: "hairpin", type: "crescendo" }, ids));
+    const h = staffMarks(state)[0]!;
+    if (h.kind === "hairpin") expect(h.end.offset).toEqual(frac(1)); // 마디 끝
+    state = apply(state, setDynamic(state.project, [evIds[0]!], "p", ids));
+    state = apply(state, setDynamic(state.project, [evIds[0]!], "mf", ids));
+    const dyn = staffMarks(state).filter((x) => x.kind === "dynamic");
+    expect(dyn).toHaveLength(1);
+    expect(dyn[0]!.kind === "dynamic" && dyn[0]!.value).toBe("mf");
+    state = apply(state, addText(state.project, [evIds[1]!], "dolce", "above", ids));
+    expect(marksInSelection(state.project, [evIds[1]!]).map((x) => x.kind).sort()).toEqual(["hairpin", "text"]);
+    expect(validateProject(state.project).filter((i) => i.severity === "error")).toEqual([]);
+  });
+
+  it("기호 지우기: 선택 범위 안에서 시작하는 오선 기호와 선택 화음의 음표 기호", () => {
+    let { state, ids, evIds } = four(["C5", "D5", "E5", "F5"]);
+    state = apply(state, setDynamic(state.project, [evIds[0]!], "f", ids));
+    state = apply(state, setDynamic(state.project, [evIds[2]!], "p", ids));
+    state = apply(state, toggleEventMark(state.project, [evIds[0]!], "tenuto"));
+    state = apply(state, clearMarks(state.project, evIds.slice(0, 2)));
+    expect(staffMarks(state).map((x) => (x.kind === "dynamic" ? x.value : x.kind))).toEqual(["p"]);
+    expect((voiceEvents(state)[0] as { marks?: string[] }).marks).toBeUndefined();
+  });
+
+  it("박자 변경(재마디화)에서 오선 기호는 절대 위치를 유지하고, 끝이 마디선에 닿으면 앞 마디 끝에 둔다", () => {
+    let { state, ids, m } = setup(2);
+    const rh = state.project.parts[0]!.staves[0]!.voices[0]!.id;
+    const a = enterAtCursor(state.project, { voiceId: rh, measureId: m(0), offset: ZERO }, { kind: "chord", pitches: [parsePitch("C5")] }, dur("whole"), ids);
+    state = apply(state, a);
+    const b = enterAtCursor(state.project, { voiceId: rh, measureId: m(1), offset: ZERO }, { kind: "chord", pitches: [parsePitch("D5")] }, dur("half"), ids);
+    state = apply(state, b);
+    // 절대 위치 1(둘째 마디 시작)의 셈여림, 0~3/2 헤어핀
+    state = apply(state, setDynamic(state.project, [b.ok ? b.selectEventId! : ""], "f", ids));
+    state = apply(state, addRangeMark(state.project, [a.ok ? a.selectEventId! : "", b.ok ? b.selectEventId! : ""], { kind: "hairpin", type: "crescendo" }, ids));
+    state = apply(state, changeTimeSignature(state.project, m(0), 3, 4, ids));
+    const tl = (x: { measureId: string; offset: { n: number; d: number } }) => {
+      const i = state.project.measures.findIndex((mm) => mm.id === x.measureId);
+      return i * 0.75 + x.offset.n / x.offset.d;
+    };
+    const mk = staffMarks(state);
+    const dyn = mk.find((x) => x.kind === "dynamic")!;
+    const hp = mk.find((x) => x.kind === "hairpin")!;
+    if (dyn.kind === "dynamic") expect(tl(dyn.position)).toBe(1);
+    if (hp.kind === "hairpin") {
+      expect(tl(hp.start)).toBe(0);
+      expect(tl(hp.end)).toBe(1.5);
+      expect(hp.end.offset).toEqual(frac(3, 4)); // 마디선 위 끝 → 둘째 3/4 마디의 끝
+    }
+    expect(validateProject(state.project).filter((i) => i.severity === "error")).toEqual([]);
+  });
+
+  it("박자 변경에서 구간 안 템포·중간 음자리표도 절대 위치를 유지한다", () => {
+    let { state, ids, m } = setup(2);
+    const staffId = state.project.parts[0]!.staves[1]!.id;
+    const cmds = [
+      { type: "setTempo" as const, id: "tp", position: { measureId: m(1), offset: ZERO }, bpm: 60, beatUnit: frac(1, 4) },
+      { type: "setClef" as const, id: "cl", staffId, position: { measureId: m(1), offset: frac(1, 2) }, clef: { sign: "G" as const, line: 2, octaveChange: 0 } },
+    ];
+    state = apply(state, { ok: true, commands: cmds });
+    state = apply(state, changeTimeSignature(state.project, m(0), 3, 4, ids));
+    const idx = (id: string) => state.project.measures.findIndex((x) => x.id === id);
+    const t = state.project.timeline.tempos.find((x) => x.id === "tp")!;
+    expect([idx(t.position.measureId), t.position.offset]).toEqual([1, frac(1, 4)]);
+    const c = state.project.parts[0]!.staves[1]!.clefs.find((x) => x.id === "cl")!;
+    expect([idx(c.position.measureId), c.position.offset]).toEqual([2, ZERO]); // 절대 위치 3/2 = 셋째 3/4 마디 시작
+    expect(validateProject(state.project).filter((i) => i.severity === "error")).toEqual([]);
   });
 });

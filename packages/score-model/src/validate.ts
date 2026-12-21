@@ -3,6 +3,7 @@ import { cmp, gt, isNormalized, isZero, lt, ZERO } from "./fraction.js";
 import { toMidi, transposePitch } from "./pitch.js";
 import { buildTimeline, eventEnd, TimelineError } from "./timeline.js";
 import type { Id, Project, VoiceEvent } from "./types.js";
+import { markPositions } from "./marks.js";
 
 /**
  * 검사 결과 등급 (기획서 4.6):
@@ -46,6 +47,7 @@ export function validateProject(p: Project): Issue[] {
     for (const st of part.staves) {
       checkId(st.id);
       st.clefs.forEach((c) => checkId(c.id));
+      st.marks?.forEach((m) => checkId(m.id));
       for (const v of st.voices) {
         checkId(v.id);
         for (const e of v.events) {
@@ -66,6 +68,7 @@ export function validateProject(p: Project): Issue[] {
   for (const part of p.parts)
     for (const st of part.staves) {
       st.clefs.forEach((c) => checkFrac(c.position.offset, c.id));
+      st.marks?.forEach((m) => markPositions(m).forEach((pos) => checkFrac(pos.offset, m.id)));
       st.voices.forEach((v) => v.events.forEach((e) => checkFrac(e.position.offset, e.id)));
     }
 
@@ -107,6 +110,7 @@ export function validateProject(p: Project): Issue[] {
   }
   for (const m of p.measures) {
     if (m.actualLength && !gt(m.actualLength, ZERO)) err("invalid-measure-length", "마디 길이는 0보다 커야 합니다.", m.id);
+    if (m.ending?.some((n) => !Number.isInteger(n) || n < 1)) err("invalid-ending", "번호 괄호 번호는 1 이상의 정수여야 합니다.", m.id);
   }
 
   let tl;
@@ -130,6 +134,30 @@ export function validateProject(p: Project): Issue[] {
       if (!hasInitialClef) err("missing-initial-clef", "오선 시작에 음자리표가 없습니다.", st.id);
       for (const c of st.clefs)
         if (!measureIds.has(c.position.measureId)) err("dangling-measure-ref", `없는 마디 참조: ${c.position.measureId}`, c.id);
+
+      // 오선 기호: 위치가 마디 안(끝 포함)이고 범위는 앞에서 뒤로
+      for (const mk of st.marks ?? []) {
+        const ps = markPositions(mk);
+        if (ps.some((pos) => !measureIds.has(pos.measureId))) {
+          err("dangling-measure-ref", "기호가 없는 마디를 가리킵니다.", mk.id);
+          continue;
+        }
+        for (const pos of ps) {
+          const L = tl.measureLengths[tl.measureIndex.get(pos.measureId)!]!;
+          if (lt(pos.offset, ZERO) || gt(pos.offset, L)) err("mark-out-of-measure", "기호 위치가 마디 밖입니다.", mk.id);
+        }
+        if (ps.length === 2) {
+          const c = cmp(tl.absolute(ps[0]!), tl.absolute(ps[1]!));
+          if (mk.kind === "slur" ? c >= 0 : c > 0) err("mark-reversed", "기호의 끝이 시작보다 앞에 있습니다.", mk.id);
+        }
+        if (mk.kind === "slur") {
+          const v = st.voices.find((x) => x.number === mk.voice);
+          const at = (pos: { measureId: Id; offset: { n: number; d: number } }) =>
+            v?.events.some((e) => e.kind === "chord" && e.position.measureId === pos.measureId && cmp(e.position.offset, pos.offset) === 0);
+          if (!at(mk.start) || !at(mk.end)) warn("slur-without-note", "이음줄 시작이나 끝에 음표가 없습니다. 내보내기에서 빠집니다.", mk.id);
+        }
+        if (mk.kind === "text" && !mk.text.trim()) warn("empty-text", "빈 글자 기호입니다.", mk.id);
+      }
 
       for (const v of st.voices) {
         const byMeasure = new Map<Id, VoiceEvent[]>();

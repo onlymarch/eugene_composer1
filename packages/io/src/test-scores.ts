@@ -17,6 +17,8 @@ import {
   type TupletRatio,
   ZERO,
   CLEFS,
+  type EventMark,
+  type StaffMark,
 } from "@composer-ai/score-model";
 
 /**
@@ -25,7 +27,9 @@ import {
  */
 
 /** [음길이, 음높이 목록 | "r", 옵션] */
-type Item = [NoteValue, string[] | "r", { dots?: number; tuplet?: TupletRatio; group?: string; tie?: boolean }?];
+type Item = [NoteValue, string[] | "r", { dots?: number; tuplet?: TupletRatio; group?: string; tie?: boolean; marks?: EventMark[] }?];
+
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
 class Builder {
   readonly commands: Command[] = [];
@@ -59,11 +63,26 @@ class Builder {
         event:
           pitches === "r"
             ? { ...base, kind: "rest" }
-            : { ...base, kind: "chord", notes: pitches.map((p) => ({ id: this.ids(), pitch: parsePitch(p), ...(o.tie ? { tieToNext: true } : {}) })) },
+            : {
+                ...base,
+                kind: "chord",
+                notes: pitches.map((p) => ({ id: this.ids(), pitch: parsePitch(p), ...(o.tie ? { tieToNext: true } : {}) })),
+                ...(o.marks ? { marks: o.marks } : {}),
+              },
       });
       at = add(at, durationLength(duration));
     }
     return this;
+  }
+
+  /** 오선 기호. 위치는 [마디 번호, 오프셋 분자, 분모]. */
+  mark(partIdx: number, staffIdx: number, mark: DistributiveOmit<StaffMark, "id">) {
+    const staffId = this.project.parts[partIdx]!.staves[staffIdx]!.id;
+    return this.cmd({ type: "addStaffMark", staffId, mark: { ...mark, id: this.ids() } as StaffMark });
+  }
+
+  pos(measure: number, n = 0, d = 1) {
+    return { measureId: this.project.measures[measure]!.id, offset: frac(n, d) };
   }
 
   cmd(c: Command) {
@@ -237,6 +256,44 @@ export function voices(ids: IdGenerator = randomId): Project {
   return b.build();
 }
 
+/** 8. 표현 기호: 아티큘레이션·장식음·페르마타·이음줄·셈여림·헤어핀·글자·페달·8va, 도돌이표·번호 괄호·Segno·Coda·Fine·D.S. */
+export function expressions(ids: IdGenerator = randomId): Project {
+  const p = base("Test 8 · Expressions", 6, { bpm: 84 }, ids);
+  p.parts.push(createPart("piano", p.measures[0]!.id, ids));
+  const b = new Builder(p, ids);
+  b.seq(0, 0, 1, 0, [
+    ["quarter", ["C5"], { marks: ["staccato"] }],
+    ["quarter", ["D5"], { marks: ["accent"] }],
+    ["quarter", ["E5"], { marks: ["tenuto"] }],
+    ["quarter", ["F5"], { marks: ["marcato", "staccato"] }],
+  ]);
+  b.seq(0, 0, 1, 1, ["G5", "F5", "E5", "D5", "C5", "D5", "E5", "F5"].map((x): Item => ["eighth", [x]]));
+  b.seq(0, 0, 1, 2, [["half", ["G5"], { marks: ["trill"] }], ["quarter", ["E5"], { marks: ["mordent"] }], ["quarter", ["D5"], { marks: ["turn"] }]]);
+  b.seq(0, 0, 1, 3, [["quarter", ["E6"]], ["quarter", ["F6"], { marks: ["inverted-mordent"] }], ["quarter", ["G6"]], ["quarter", ["A6"], { marks: ["staccatissimo"] }]]);
+  b.seq(0, 0, 1, 4, [["whole", ["C6"], { marks: ["fermata"] }]]);
+  for (let m = 0; m < 5; m++) b.seq(0, 1, 1, m, [["whole", ["C3", "G3"]]]);
+  b.mark(0, 0, { kind: "dynamic", position: b.pos(0), value: "p" })
+    .mark(0, 0, { kind: "text", position: b.pos(0), text: "dolce", placement: "above" })
+    .mark(0, 0, { kind: "slur", voice: 1, start: b.pos(1), end: b.pos(1, 3, 8) })
+    .mark(0, 0, { kind: "slur", voice: 1, start: b.pos(1, 1, 2), end: b.pos(1, 7, 8) })
+    .mark(0, 0, { kind: "hairpin", start: b.pos(1), end: b.pos(1, 1), type: "crescendo" })
+    .mark(0, 0, { kind: "dynamic", position: b.pos(2), value: "f" })
+    .mark(0, 0, { kind: "hairpin", start: b.pos(2, 1, 2), end: b.pos(3, 1), type: "diminuendo" })
+    .mark(0, 0, { kind: "octave", start: b.pos(3), end: b.pos(3, 1), shift: 8 })
+    .mark(0, 0, { kind: "dynamic", position: b.pos(5), value: "pp" })
+    .mark(0, 1, { kind: "pedal", start: b.pos(0), end: b.pos(1, 1) })
+    .mark(0, 1, { kind: "text", position: b.pos(2), text: "legato", placement: "below" });
+  const ms = (m: number, patch: Extract<Command, { type: "setMeasureStructure" }>["patch"]) =>
+    b.cmd({ type: "setMeasureStructure", measureId: p.measures[m]!.id, patch });
+  ms(0, { repeatStart: true });
+  ms(1, { ending: [1], repeatEnd: true });
+  ms(2, { ending: [2] });
+  ms(3, { segno: true, barline: "double" });
+  ms(4, { jump: "fine" });
+  ms(5, { coda: true, jump: "ds-al-fine" });
+  return b.build();
+}
+
 export const TEST_SCORES = {
   piano8: pianoEight,
   keyTime: keyTimeChanges,
@@ -244,4 +301,5 @@ export const TEST_SCORES = {
   chamber,
   tuplets,
   voices,
+  expressions,
 } as const;

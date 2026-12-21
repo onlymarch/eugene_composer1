@@ -3,6 +3,7 @@ import { NOTE_VALUES } from "./duration.js";
 import { isNormalized } from "./fraction.js";
 import { STEPS } from "./pitch.js";
 import type { Project } from "./types.js";
+import { BARLINES, DYNAMICS, EVENT_MARKS, JUMPS } from "./marks.js";
 import { type Issue, validateProject } from "./validate.js";
 
 /**
@@ -12,7 +13,7 @@ import { type Issue, validateProject } from "./validate.js";
  *
  * 스키마가 바뀌면 schemaVersion을 올리고 MIGRATIONS에 이전 버전 → 다음 버전 변환을 추가한다.
  * 선택(optional) 필드만 더하는 변경은 이전 파일을 그대로 읽을 수 있으므로 버전을 올리지 않는다
- * (M3에서 추가: 이벤트 beam, 성부 hideRests).
+ * (M3에서 추가: 이벤트 beam·marks, 성부 hideRests, 오선 marks, 마디 구조 표시).
  * 이전 버전 파일은 차례로 변환한 뒤 현재 스키마로 검증한다.
  */
 export const FORMAT_ID = "composer-ai-project";
@@ -49,9 +50,35 @@ const EventBase = {
   beam: z.enum(["break", "join"]).optional(),
 };
 const VoiceEventS = z.discriminatedUnion("kind", [
-  z.object({ ...EventBase, kind: z.literal("chord"), notes: z.array(NoteS) }),
+  z.object({ ...EventBase, kind: z.literal("chord"), notes: z.array(NoteS), marks: z.array(z.enum(EVENT_MARKS)).optional() }),
   z.object({ ...EventBase, kind: z.literal("rest") }),
 ]);
+
+const StaffMarkS = z.discriminatedUnion("kind", [
+  z.object({ id: Id, kind: z.literal("dynamic"), position: PositionS, value: z.enum(DYNAMICS) }),
+  z.object({ id: Id, kind: z.literal("text"), position: PositionS, text: z.string(), placement: z.enum(["above", "below"]) }),
+  z.object({ id: Id, kind: z.literal("hairpin"), start: PositionS, end: PositionS, type: z.enum(["crescendo", "diminuendo"]) }),
+  z.object({ id: Id, kind: z.literal("pedal"), start: PositionS, end: PositionS }),
+  z.object({
+    id: Id,
+    kind: z.literal("octave"),
+    start: PositionS,
+    end: PositionS,
+    shift: z.union([z.literal(8), z.literal(-8), z.literal(15), z.literal(-15)]),
+  }),
+  z.object({ id: Id, kind: z.literal("slur"), voice: z.number().int().positive(), start: PositionS, end: PositionS }),
+]);
+const MeasureS = z.object({
+  id: Id,
+  actualLength: FractionS.optional(),
+  barline: z.enum(BARLINES).optional(),
+  repeatStart: z.boolean().optional(),
+  repeatEnd: z.boolean().optional(),
+  ending: z.array(z.number().int().positive()).optional(),
+  segno: z.boolean().optional(),
+  coda: z.boolean().optional(),
+  jump: z.enum(JUMPS).optional(),
+});
 
 export const ProjectSchema = z.object({
   id: Id,
@@ -62,7 +89,7 @@ export const ProjectSchema = z.object({
   revision: z.number().int().nonnegative(),
   createdAt: z.string(),
   updatedAt: z.string(),
-  measures: z.array(z.object({ id: Id, actualLength: FractionS.optional() })),
+  measures: z.array(MeasureS),
   timeline: z.object({
     timeSignatures: z.array(
       z.object({ id: Id, measureId: Id, numerator: z.number().int(), denominator: z.number().int() }),
@@ -90,6 +117,7 @@ export const ProjectSchema = z.object({
         z.object({
           id: Id,
           clefs: z.array(z.object({ id: Id, position: PositionS, clef: ClefS })),
+          marks: z.array(StaffMarkS).optional(),
           voices: z.array(
             z.object({ id: Id, number: z.number().int().positive(), events: z.array(VoiceEventS), hideRests: z.boolean().optional() }),
           ),

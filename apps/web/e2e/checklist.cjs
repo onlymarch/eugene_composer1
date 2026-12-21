@@ -666,6 +666,81 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
       ]);
     }
 
+    // ── 16. (M3-b) 표현 기호: 이음줄(S)·스타카토·셈여림·헤어핀·도돌이 끝, 내보내기 XSD, Undo ──
+    {
+      const p = page2;
+      await rendered(p);
+      let mm = await model(p);
+      const staffOf = (proj) => proj.parts[0].staves[1];
+      const mIdx = (proj, e) => proj.measures.findIndex((x) => x.id === e.position.measureId);
+      const sortEv = (a, b) => a.position.offset.n / a.position.offset.d - b.position.offset.n / b.position.offset.d;
+      const m15 = staffOf(mm.project).voices[0].events.filter((e) => e.beam === "join").map((e) => mIdx(mm.project, e))[0];
+      const eights = staffOf(mm.project).voices[0].events.filter((e) => mIdx(mm.project, e) === m15 && e.kind === "chord").sort(sortEv);
+      const mappedBefore = await S(p, () => window.__layout.mappedIds().length);
+      // (1) 4음 범위 선택 → S
+      await clickNote(p, eights[0].notes[0].id);
+      await clickNote(p, eights[3].notes[0].id, { modifiers: ["Shift"] });
+      await key(p, "s");
+      await rendered(p);
+      mm = await model(p);
+      const slur = (staffOf(mm.project).marks ?? []).find((x) => x.kind === "slur");
+      const slurOk = !!slur && slur.voice === 1 && slur.start.measureId === eights[0].position.measureId && slur.end.offset.n / slur.end.offset.d === 3 / 8;
+      // (2) 기호 패널: 크레셴도(범위 그대로), 첫 음 스타카토, 첫 음 mf
+      await p.getByRole("button", { name: "기호", exact: true }).click();
+      await p.getByRole("button", { name: "크레셴도" }).click();
+      await rendered(p);
+      await clickNote(p, eights[0].notes[0].id);
+      await p.getByRole("button", { name: "스타카토", exact: true }).click();
+      await p.getByLabel("셈여림", { exact: true }).selectOption("mf");
+      await rendered(p);
+      mm = await model(p);
+      const marks = staffOf(mm.project).marks ?? [];
+      const first = staffOf(mm.project).voices[0].events.find((e) => e.id === eights[0].id);
+      const hp = marks.find((x) => x.kind === "hairpin");
+      const dyn = marks.find((x) => x.kind === "dynamic");
+      const panelText = await p.getByTestId("marks-in-selection").textContent();
+      // (3) 이 마디 끝 도돌이표
+      await p.getByLabel("도돌이 끝", { exact: true }).check();
+      await rendered(p);
+      mm = await model(p);
+      const rep = !!mm.project.measures[m15].repeatEnd;
+      const mappedAfter = await S(p, () => window.__layout.mappedIds().length);
+      await shot(p, "16-expressions.png");
+      // (4) 내보내기 → XSD 검증 + 내용
+      if (!(await p.getByRole("button", { name: "MusicXML" }).isVisible())) await p.getByRole("button", { name: "파일" }).click();
+      const [d] = await Promise.all([p.waitForEvent("download"), p.getByRole("button", { name: "MusicXML" }).click()]);
+      const fx = path.join(outDir, "exports", "e2e-expressions.musicxml");
+      await d.saveAs(fx);
+      const xml = fs.readFileSync(fx, "utf8");
+      let xsdOk = false, xsdErr = "";
+      try { execSync(`xmllint --noout --nonet --schema ${path.join(xsd, "musicxml.xsd")} "${fx}"`, { stdio: "pipe" }); xsdOk = true; } catch (e) { xsdErr = e.stderr?.toString().slice(0, 300); }
+      const has = ['<slur type="start"', '<slur type="stop"', "<staccato/>", "<dynamics><mf/></dynamics>", '<wedge type="crescendo"', '<wedge type="stop"', '<repeat direction="backward"/>'].filter((x) => !xml.includes(x));
+      // (5) Undo 4번(도돌이·셈여림·스타카토·헤어핀) → 이음줄만 남음, Redo 4번 → 복구
+      for (let i = 0; i < 4; i++) await key(p, "Control+z");
+      mm = await model(p);
+      const afterUndo = (staffOf(mm.project).marks ?? []).map((x) => x.kind).join(",") + `|${!!mm.project.measures[m15].repeatEnd}`;
+      for (let i = 0; i < 4; i++) await key(p, "Control+y");
+      await rendered(p);
+      mm = await model(p);
+      const afterRedo = (staffOf(mm.project).marks ?? []).map((x) => x.kind).sort().join(",") + `|${!!mm.project.measures[m15].repeatEnd}`;
+      const errs = await S(p, () => window.__composer.state.issues.filter((x) => x.severity === "error").length);
+      await p.getByRole("button", { name: "기호", exact: true }).click();
+      record(16, "(M3-b) 표현 기호 입력·표시·내보내기", [
+        check("범위 선택 후 S → 성부 1 이음줄 (끝 = 넷째 음 시작 3/8)", slurOk, JSON.stringify(slur)),
+        check("크레셴도: 선택 시작 ~ 넷째 음 끝(1/2)", hp && hp.type === "crescendo" && hp.end.offset.n / hp.end.offset.d === 1 / 2, JSON.stringify(hp)),
+        check("스타카토 버튼 → 첫 음 marks=[staccato]", first && JSON.stringify(first.marks) === '["staccato"]', JSON.stringify(first && first.marks)),
+        check("셈여림 mf → 첫 음 위치", dyn && dyn.value === "mf" && dyn.position.offset.n === 0, JSON.stringify(dyn)),
+        check("패널에 선택 범위 기호 표시", /mf/.test(panelText) && /이음줄/.test(panelText), panelText),
+        check("도돌이 끝 체크 → 마디 repeatEnd", rep, rep),
+        check("기호를 넣어도 음표 매핑 수가 그대로", mappedAfter === mappedBefore, `${mappedBefore} → ${mappedAfter}`),
+        check("MusicXML 4.1 XSD 검증 통과", xsdOk, xsdErr),
+        check("MusicXML에 이음줄·스타카토·mf·헤어핀·도돌이표", has.length === 0, has.join(" ")),
+        check("Undo 4번 → 이음줄만 남고 도돌이 해제", afterUndo === "slur|false", afterUndo),
+        check("Redo 4번 → 모두 복구", afterRedo === "dynamic,hairpin,slur|true", afterRedo),
+        check("검증 오류 0건", errs === 0, errs),
+      ]);
+    }
+
     // 재생 강조 스크린숏 (참고용)
     await key(page2, " ");
     await page2.waitForTimeout(900);

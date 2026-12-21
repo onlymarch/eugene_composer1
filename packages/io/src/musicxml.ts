@@ -21,6 +21,13 @@ import {
   type Timeline,
   type VoiceEvent,
   writtenKeyFifths,
+  type EventMark,
+  JUMP_TEXT,
+  type Measure,
+  type Position,
+  markPositions,
+  type Staff,
+  type StaffMark,
 } from "@composer-ai/score-model";
 
 /**
@@ -29,7 +36,9 @@ import {
  * M1.5 렌더러 비교와 M2 기본 내보내기용이다. 지원 범위:
  *  파트·다중 오선·다중 성부, 음표·쉼표·화음·점·잇단음표·붙임줄·빔·임시표,
  *  조표·박자표·음자리표(마디 중간 포함)·템포·이조, 못갖춘마디.
- * 미지원(손실 보고 대상, M4): 셈여림·아티큘레이션·이음줄·반복 기호·가사·레이아웃.
+ *  M3-b: 아티큘레이션·페르마타·장식음, 셈여림·글자·헤어핀·페달·옥타브 선·이음줄,
+ *  세로줄 모양·도돌이표·번호 괄호·Segno·Coda·D.C./D.S./Fine/To Coda.
+ * 미지원(손실 보고 대상, M4): 가사·레이아웃.
  *
  * 모든 <note>에 id 속성(Note ID, 쉼표는 이벤트 ID)을 넣어 렌더러에서 원래 객체를 찾을 수 있게 한다.
  */
@@ -72,6 +81,7 @@ function computeDivisions(p: Project, tl: Timeline): number {
   for (const part of p.parts)
     for (const s of part.staves) {
       s.clefs.forEach((c) => addF(c.position.offset));
+      s.marks?.forEach((mk) => markPositions(mk).forEach((pos) => addF(pos.offset)));
       for (const v of s.voices)
         for (const e of v.events) {
           addF(e.position.offset);
@@ -89,6 +99,30 @@ function clefXml(sign: string, line: number, octaveChange: number, staffNo: numb
   const oc = octaveChange ? `<clef-octave-change>${octaveChange}</clef-octave-change>` : "";
   return `<clef${n}><sign>${sign}</sign><line>${line}</line>${oc}</clef>`;
 }
+
+const ARTIC: Partial<Record<EventMark, string>> = {
+  staccato: "<staccato/>",
+  staccatissimo: "<staccatissimo/>",
+  accent: "<accent/>",
+  tenuto: "<tenuto/>",
+  marcato: '<strong-accent type="up"/>',
+};
+const ORNAMENT: Partial<Record<EventMark, string>> = {
+  trill: "<trill-mark/>",
+  mordent: "<mordent/>",
+  "inverted-mordent": "<inverted-mordent/>",
+  turn: "<turn/>",
+};
+
+/** 음표 기호 → <notations> 안의 요소들. */
+function eventMarksXml(marks: readonly EventMark[] | undefined): string {
+  if (!marks?.length) return "";
+  const a = marks.map((m) => ARTIC[m]).filter(Boolean).join("");
+  const o = marks.map((m) => ORNAMENT[m]).filter(Boolean).join("");
+  return (o ? `<ornaments>${o}</ornaments>` : "") + (a ? `<articulations>${a}</articulations>` : "") + (marks.includes("fermata") ? `<fermata type="upright"/>` : "");
+}
+
+const BAR_STYLE = { regular: "regular", double: "light-light", final: "light-heavy", dashed: "dashed", heavy: "heavy" } as const;
 
 /** 빈 마디 온쉼표의 id. 편집기가 클릭 위치(오선·마디)를 되찾는 데 쓴다. */
 export const measureRestId = (staffId: Id, measureId: Id) => `mr__${staffId}__${measureId}`;
@@ -161,6 +195,17 @@ export function exportMusicXML(p: Project): string {
       const implicit = pickup && mi === 0 ? ` implicit="yes"` : "";
       out.push(`<measure number="${number}"${implicit}>`);
       const mLen = tl.measureLengths[mi]!;
+      const endingKey = (x: Measure | undefined) => (x?.ending?.length ? x.ending.join(", ") : "");
+      const ending = endingKey(m);
+      const endingStarts = ending && endingKey(p.measures[mi - 1]) !== ending;
+      const endingStops = ending && endingKey(p.measures[mi + 1]) !== ending;
+      if (m.repeatStart || endingStarts) {
+        out.push(
+          `<barline location="left">${m.repeatStart ? "<bar-style>heavy-light</bar-style>" : ""}` +
+            `${endingStarts ? `<ending number="${ending}" type="start">${ending}.</ending>` : ""}` +
+            `${m.repeatStart ? `<repeat direction="forward"/>` : ""}</barline>`,
+        );
+      }
 
       // 마디 시작 속성
       const attrs: string[] = [];
@@ -197,6 +242,11 @@ export function exportMusicXML(p: Project): string {
         }
       }
 
+      if (isFirstPart && m.segno)
+        out.push(`<direction placement="above"><direction-type><segno/></direction-type><staff>1</staff><sound segno="s${mi + 1}"/></direction>`);
+      if (isFirstPart && m.coda)
+        out.push(`<direction placement="above"><direction-type><coda/></direction-type><staff>1</staff><sound coda="c${mi + 1}"/></direction>`);
+
       const ts0 = tl.timeSignatureAt(mi);
       const beatGroup = beatGroupLength(ts0);
       let cursor: Fraction = frac(0);
@@ -214,6 +264,47 @@ export function exportMusicXML(p: Project): string {
           .filter((c) => c.position.measureId === m.id && !isZero(c.position.offset))
           .sort((a, b) => cmp(a.position.offset, b.position.offset));
         // 이 마디에 음표가 있는 성부가 둘 이상이면 기둥 방향을 고정한다: 홀수 성부 위, 짝수 성부 아래.
+        // 오선 기호 → <direction>. 같은 위치에서는 끝(stop)을 시작보다 먼저 쓴다.
+        const dirs: { off: Fraction; order: number; xml: string }[] = [];
+        const staffTag = `<staff>${staffNo}</staff>`;
+        (s.marks ?? []).forEach((mk, k) => {
+          const at = (pos: Position, order: number, placement: "above" | "below", type: string) => {
+            if (pos.measureId === m.id)
+              dirs.push({ off: pos.offset, order, xml: `<direction placement="${placement}"><direction-type>${type}</direction-type>${staffTag}</direction>` });
+          };
+          const num = (k % 6) + 1;
+          switch (mk.kind) {
+            case "dynamic":
+              at(mk.position, 1, "below", `<dynamics><${mk.value}/></dynamics>`);
+              break;
+            case "text":
+              at(mk.position, 1, mk.placement, `<words>${esc(mk.text)}</words>`);
+              break;
+            case "hairpin":
+              at(mk.start, 1, "below", `<wedge type="${mk.type}" number="${num}"/>`);
+              at(mk.end, 0, "below", `<wedge type="stop" number="${num}"/>`);
+              break;
+            case "pedal":
+              at(mk.start, 1, "below", `<pedal type="start" line="yes"/>`);
+              at(mk.end, 0, "below", `<pedal type="stop" line="yes"/>`);
+              break;
+            case "octave": {
+              const size = Math.abs(mk.shift);
+              const pl = mk.shift > 0 ? "above" : "below";
+              at(mk.start, 1, pl, `<octave-shift type="${mk.shift > 0 ? "down" : "up"}" size="${size}" number="${num}"/>`);
+              at(mk.end, 0, pl, `<octave-shift type="stop" size="${size}" number="${num}"/>`);
+              break;
+            }
+            case "slur":
+              break; // 음표의 <notations>에서 쓴다.
+          }
+        });
+        dirs.sort((a, b) => cmp(a.off, b.off) || a.order - b.order);
+        // 첫 성부의 음표 사이에 시간 순서대로 끼워 넣는다 (OSMD는 방향 기호를 뒤따르는 음표에 붙인다).
+        // 옥타브 선: MusicXML 규격상 <pitch>는 실제 음높이이고, 표시만 읽는 쪽에서 옮긴다. 그래서 음높이는 그대로 쓴다.
+        const slurs = (s.marks ?? []).filter((mk): mk is Extract<StaffMark, { kind: "slur" }> => mk.kind === "slur");
+        const samePos = (a: Position, b: Position) => a.measureId === b.measureId && cmp(a.offset, b.offset) === 0;
+
         const activeVoices = s.voices.filter((v) => v.events.some((e) => e.kind === "chord" && e.position.measureId === m.id)).length;
         s.voices.forEach((v, vi) => {
           const voiceNo = staffNo * 4 - 4 + v.number; // 오선마다 고유 성부 번호 (MusicXML 관례)
@@ -224,11 +315,19 @@ export function exportMusicXML(p: Project): string {
           const tieKey = `${s.id}:${v.number}`;
           if (events.length === 0) {
             if (vi === 0) {
+              for (const d of dirs.filter((x) => isZero(x.off))) {
+                moveTo(frac(0), voiceNo, staffNo);
+                out.push(d.xml);
+              }
               moveTo(frac(0), voiceNo, staffNo);
               out.push(
                 `<note id="${measureRestId(s.id, m.id)}"${v.hideRests ? ' print-object="no"' : ""}><rest measure="yes"/><duration>${dv(mLen)}</duration><voice>${voiceNo}</voice>${multi ? `<staff>${staffNo}</staff>` : ""}</note>`,
               );
               cursor = mLen;
+              for (const d of dirs.filter((x) => !isZero(x.off))) {
+                moveTo(d.off, voiceNo, staffNo);
+                out.push(d.xml);
+              }
               for (const c of midClefs) {
                 // 쉼표 마디 중간 음자리표 변경: 위치로 되돌아가 속성만 넣는다.
                 moveTo(c.position.offset, voiceNo, staffNo);
@@ -245,15 +344,34 @@ export function exportMusicXML(p: Project): string {
             beamStates(evs).forEach((st, i) => beamOf.set(evs[i]!.id, st));
           }
           const clefQueue = vi === 0 ? [...midClefs] : [];
+          const dirQueue = vi === 0 ? [...dirs] : [];
           for (const e of events) {
+            while (dirQueue.length && cmp(dirQueue[0]!.off, e.position.offset) <= 0) {
+              const d = dirQueue.shift()!;
+              moveTo(d.off, voiceNo, staffNo);
+              out.push(d.xml);
+            }
             while (clefQueue.length && cmp(clefQueue[0]!.position.offset, e.position.offset) <= 0) {
               const c = clefQueue.shift()!;
               moveTo(c.position.offset, voiceNo, staffNo);
               out.push(`<attributes>${clefXml(c.clef.sign, c.clef.line, c.clef.octaveChange, staffNo, multi)}</attributes>`);
             }
             moveTo(e.position.offset, voiceNo, staffNo);
-            writeEvent(e, voiceNo, staffNo, multi, acc, beamOf.get(e.id), tupletEdges, pendingTies, tieKey, stem, !!v.hideRests);
+            let extra = "";
+            if (e.kind === "chord") {
+              slurs.forEach((sl, k) => {
+                if (sl.voice !== v.number) return;
+                if (samePos(sl.end, e.position)) extra += `<slur type="stop" number="${(k % 6) + 1}"/>`;
+                if (samePos(sl.start, e.position)) extra += `<slur type="start" number="${(k % 6) + 1}"/>`;
+              });
+              extra += eventMarksXml(e.marks);
+            }
+            writeEvent(e, voiceNo, staffNo, multi, acc, beamOf.get(e.id), tupletEdges, pendingTies, tieKey, stem, !!v.hideRests, extra);
             cursor = add(e.position.offset, durationLength(e.duration));
+          }
+          for (const d of dirQueue) {
+            moveTo(d.off, voiceNo, staffNo);
+            out.push(d.xml);
           }
           for (const c of clefQueue) {
             moveTo(c.position.offset, voiceNo, staffNo);
@@ -261,8 +379,26 @@ export function exportMusicXML(p: Project): string {
           }
         });
       });
-      if (mi === p.measures.length - 1)
-        out.push(`<barline location="right"><bar-style>light-heavy</bar-style></barline>`);
+      if (isFirstPart && m.jump) {
+        moveTo(mLen, 1, 1);
+        const snd: Record<string, string> = {
+          fine: `fine="yes"`, dc: `dacapo="yes"`, "dc-al-fine": `dacapo="yes"`, "dc-al-coda": `dacapo="yes"`,
+          ds: `dalsegno="s"`, "ds-al-fine": `dalsegno="s"`, "ds-al-coda": `dalsegno="s"`, "to-coda": `tocoda="c"`,
+        };
+        out.push(
+          `<direction placement="above"><direction-type><words>${JUMP_TEXT[m.jump]}</words></direction-type>` +
+            `<staff>1</staff><sound ${snd[m.jump]}/></direction>`,
+        );
+      }
+      const last = mi === p.measures.length - 1;
+      const style = m.repeatEnd ? "light-heavy" : m.barline ? BAR_STYLE[m.barline] : last ? "light-heavy" : null;
+      if (style || endingStops || m.repeatEnd) {
+        out.push(
+          `<barline location="right">${style ? `<bar-style>${style}</bar-style>` : ""}` +
+            `${endingStops ? `<ending number="${ending}" type="${m.repeatEnd ? "stop" : "discontinue"}"/>` : ""}` +
+            `${m.repeatEnd ? `<repeat direction="backward"/>` : ""}</barline>`,
+        );
+      }
       out.push(`</measure>`);
     });
   }
@@ -279,6 +415,7 @@ export function exportMusicXML(p: Project): string {
     tieKey: string,
     stem: "up" | "down" | null,
     hideRest: boolean,
+    extraNotations: string,
   ) {
     const d = dv(durationLength(e.duration));
     const common = (tieXml: string, notations: string[]) => {
@@ -319,7 +456,7 @@ export function exportMusicXML(p: Project): string {
       const alter = n.pitch.alter ? `<alter>${n.pitch.alter}</alter>` : "";
       const a = acc.get(n.id);
       const accXml = a ? `<accidental>${ACC[a]}</accidental>` : "";
-      const notations = tied + (i === 0 ? tupNotation : "");
+      const notations = tied + (i === 0 ? tupNotation + extraNotations : "");
       out.push(
         `<note id="${esc(n.id)}">${i > 0 ? "<chord/>" : ""}<pitch><step>${n.pitch.step}</step>${alter}<octave>${n.pitch.octave}</octave></pitch>` +
           `${s}${accXml}${tm}${stem ? `<stem>${stem}</stem>` : ""}${staffXml}${i === 0 ? beamXml : ""}${notations ? `<notations>${notations}</notations>` : ""}</note>`,

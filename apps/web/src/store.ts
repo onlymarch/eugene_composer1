@@ -22,9 +22,25 @@ import {
   undo,
   writtenKeyFifths,
   ZERO,
+  type DynamicValue,
+  type EventMark,
 } from "@composer-ai/score-model";
 import { useSyncExternalStore } from "react";
 import { saveProject } from "./storage";
+
+/** 음표 기호의 한국어 이름 (버튼·되돌리기 목록 표시). */
+export const MARK_LABEL: Record<EventMark, string> = {
+  staccato: "스타카토",
+  staccatissimo: "스타카티시모",
+  accent: "악센트",
+  tenuto: "테누토",
+  marcato: "마르카토",
+  fermata: "페르마타",
+  trill: "트릴",
+  mordent: "모르덴트",
+  "inverted-mordent": "프랄트릴러",
+  turn: "턴",
+};
 
 /**
  * 편집기 상태 저장소. 모든 악보 변경은 editor 패키지가 만든 Command[]를
@@ -365,6 +381,51 @@ class Store {
     if (!this.state.selection.length) return this.error("빔을 바꿀 음표를 선택하세요.");
     const label = { auto: "빔 자동", break: "빔 끊기", join: "빔 잇기" }[mode];
     this.apply(ed.setBeamMode(this.project, this.state.selection, mode), label, { selection: this.state.selection });
+  }
+
+  // ───────────── 표현 기호 (M3-b) ─────────────
+
+  private withSelection(what: string): Id[] | null {
+    if (!this.state.selection.length) {
+      this.error(`${what}을(를) 붙일 음표를 먼저 선택하세요.`);
+      return null;
+    }
+    return this.state.selection;
+  }
+
+  toggleMark(mark: EventMark) {
+    const sel = this.withSelection("기호");
+    if (sel) this.apply(ed.toggleEventMark(this.project, sel, mark), `기호 ${MARK_LABEL[mark]}`, { selection: sel });
+  }
+
+  addRangeMark(spec: ed.RangeMarkSpec) {
+    const sel = this.withSelection("기호");
+    if (!sel) return;
+    const label =
+      spec.kind === "slur" ? "이음줄" : spec.kind === "pedal" ? "페달" : spec.kind === "octave" ? `옥타브 선 ${spec.shift}` : spec.type === "crescendo" ? "크레셴도" : "디미누엔도";
+    this.apply(ed.addRangeMark(this.project, sel, spec, ids), label, { selection: sel });
+  }
+
+  setDynamic(value: DynamicValue) {
+    const sel = this.withSelection("셈여림");
+    if (sel) this.apply(ed.setDynamic(this.project, sel, value, ids), `셈여림 ${value}`, { selection: sel });
+  }
+
+  addText(text: string, placement: "above" | "below") {
+    const sel = this.withSelection("글자");
+    if (sel) this.apply(ed.addText(this.project, sel, text, placement, ids), `글자 "${text.trim()}"`, { selection: sel });
+  }
+
+  clearMarks() {
+    const sel = this.withSelection("기호");
+    if (sel) this.apply(ed.clearMarks(this.project, sel), "기호 지우기", { selection: sel });
+  }
+
+  /** 선택한 마디의 구조 표시(세로줄·도돌이표·번호 괄호·Segno·Coda·지시). */
+  setMeasureStructure(patch: Extract<Command, { type: "setMeasureStructure" }>["patch"], label: string) {
+    const measureId = this.state.measureId;
+    if (!measureId) return this.error("마디를 먼저 선택하세요.");
+    this.run([{ type: "setMeasureStructure", measureId, patch }], label);
   }
 
   /** 지금 성부(커서가 있는 성부)의 쉼표 숨기기·보이기. */

@@ -4,6 +4,11 @@ import {
   applyCommand,
   buildTimeline,
   type Command,
+  type EventMark,
+  isZero,
+  markPositions,
+  type Position,
+  type StaffMark,
   cmp,
   type Duration,
   durationLength,
@@ -112,7 +117,7 @@ export function measureLengthFn(p: Project, tl: Timeline): (i: number) => Fracti
 export function eventsFromPieces(
   pieces: Piece[],
   measureIds: Id[],
-  content: { kind: "rest" } | { kind: "chord"; notes: Omit<Note, "id">[]; noteIds?: Id[] },
+  content: { kind: "rest" } | { kind: "chord"; notes: Omit<Note, "id">[]; noteIds?: Id[]; marks?: EventMark[] },
   firstId: Id,
   ids: IdGenerator,
   tupletGroupId?: Id,
@@ -128,7 +133,9 @@ export function eventsFromPieces(
       const tie = last ? !!tieToNext : true;
       return { ...rest, id: k === 0 && content.noteIds ? content.noteIds[j]! : ids(), ...(tie ? { tieToNext: true } : {}) };
     });
-    return { id, kind: "chord", position, duration: pc.duration, notes, ...extra };
+    // 음표 기호는 첫 조각에만 둔다 (붙임줄로 이어진 뒤 조각에는 아티큘레이션을 다시 쓰지 않는다).
+    const marks = k === 0 && content.marks?.length ? { marks: content.marks } : {};
+    return { id, kind: "chord", position, duration: pc.duration, notes, ...extra, ...marks };
   });
 }
 
@@ -233,6 +240,68 @@ export function rebarCommands(
           placed.push({ voiceId: voice.id, pieces, event: e });
         }
 
+  // 오선 기호·음자리표·템포도 절대 위치를 유지하며 새 마디로 옮긴다.
+  // asEnd: 범위 기호의 끝(끝나는 시점)이 마디선에 닿으면 다음 마디 0이 아니라 앞 마디 끝으로 둔다.
+  type Rel = { j: number; offset: Fraction };
+  const inRegion = (pos: Position) => {
+    const mi = oldTl.measureIndex.get(pos.measureId);
+    return mi !== undefined && mi >= start && mi < end;
+  };
+  const relocate = (pos: Position, asEnd = false): Rel => {
+    const r = locate(sub(oldTl.absolute(pos), regionStart));
+    if (asEnd && r.j > 0 && isZero(r.offset)) return { j: r.j - 1, offset: lengthOf(r.j - 1) };
+    return r;
+  };
+  const pending: { make: (ids: Id[]) => Command | Command[] | null; rel: Rel[] }[] = [];
+  for (const part of p.parts)
+    for (const staff of part.staves) {
+      for (const mk of staff.marks ?? []) {
+        const ps = markPositions(mk);
+        if (!ps.some(inRegion)) continue;
+        const rel = ps.map((pos, k) => (inRegion(pos) ? relocate(pos, ps.length === 2 && k === 1 && mk.kind !== "slur") : null));
+        const used = rel.filter((r): r is Rel => !!r);
+        pending.push({
+          rel: used,
+          make: (rids) => {
+            const at = (k: number) => (rel[k] ? { measureId: rids[rel[k]!.j]!, offset: rel[k]!.offset } : ps[k]!);
+            const moved = "position" in mk ? { ...mk, position: at(0) } : { ...mk, start: at(0), end: at(1) };
+            return { type: "replaceStaffMark", mark: moved as StaffMark };
+          },
+        });
+      }
+      for (const c of staff.clefs) {
+        if (!inRegion(c.position)) continue;
+        const r = relocate(c.position);
+        pending.push({
+          rel: [r],
+          make: (rids) => {
+            const to = { measureId: rids[r.j]!, offset: r.offset };
+            if (to.measureId === c.position.measureId && cmp(to.offset, c.position.offset) === 0) return null;
+            return [
+              { type: "removeClef", eventId: c.id },
+              { type: "setClef", id: c.id, staffId: staff.id, position: to, clef: c.clef },
+            ];
+          },
+        });
+      }
+    }
+  for (const t of p.timeline.tempos) {
+    if (!inRegion(t.position)) continue;
+    const r = relocate(t.position);
+    pending.push({
+      rel: [r],
+      make: (rids) => {
+        const to = { measureId: rids[r.j]!, offset: r.offset };
+        if (to.measureId === t.position.measureId && cmp(to.offset, t.position.offset) === 0) return null;
+        return [
+          { type: "removeTempo", eventId: t.id },
+          { type: "setTempo", id: t.id, position: to, bpm: t.bpm, beatUnit: t.beatUnit, ...(t.text !== undefined ? { text: t.text } : {}) },
+        ];
+      },
+    });
+  }
+  for (const pd of pending) for (const r of pd.rel) maxJ = Math.max(maxJ, r.j);
+
   const regionIds = p.measures.slice(start, end).map((m) => m.id);
   const added: { id: Id }[] = [];
   while (regionIds.length <= maxJ) {
@@ -240,16 +309,26 @@ export function rebarCommands(
     added.push({ id });
     regionIds.push(id);
   }
+  const remap: Command[] = pending.flatMap((pd) => {
+    const c = pd.make(regionIds);
+    return c === null ? [] : Array.isArray(c) ? c : [c];
+  });
   const commands: Command[] = [setCommand, ...removes];
   if (added.length) commands.push({ type: "insertMeasures", index: end, measures: added });
   for (const { voiceId, pieces, event } of placed) {
     const content =
       event.kind === "rest"
         ? ({ kind: "rest" } as const)
-        : { kind: "chord" as const, notes: event.notes.map(({ id: _id, ...n }) => n), noteIds: event.notes.map((n) => n.id) };
+        : {
+            kind: "chord" as const,
+            notes: event.notes.map(({ id: _id, ...n }) => n),
+            noteIds: event.notes.map((n) => n.id),
+            marks: event.marks,
+          };
     for (const ev of eventsFromPieces(pieces, regionIds, content, event.id, ids, event.tupletGroupId))
       commands.push({ type: "insertEvent", voiceId, event: ev });
   }
+  commands.push(...remap);
   return { ok: true, commands };
 }
 

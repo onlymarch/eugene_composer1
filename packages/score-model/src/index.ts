@@ -3,6 +3,7 @@ export * from "./duration.js";
 export * from "./pitch.js";
 export * from "./clef.js";
 export * from "./types.js";
+export * from "./marks.js";
 export * from "./ids.js";
 export * from "./instruments.js";
 export * from "./factory.js";

@@ -2,6 +2,7 @@ import type { Clef } from "./clef.js";
 import type { Duration } from "./duration.js";
 import type { Fraction } from "./fraction.js";
 import type { Interval, Pitch } from "./pitch.js";
+import type { EventMark, MeasureStructure, StaffMark } from "./marks.js";
 
 /** 모든 객체는 안정적인 문자열 ID를 가진다. 편집·Undo·AI 제안·협업이 이 ID로 대상을 추적한다. */
 export type Id = string;
@@ -83,6 +84,8 @@ interface EventBase {
 export interface ChordEvent extends EventBase {
   kind: "chord";
   notes: Note[];
+  /** 아티큘레이션·페르마타·장식음 (marks.ts). */
+  marks?: EventMark[];
 }
 
 export interface RestEvent extends EventBase {
@@ -107,6 +110,8 @@ export interface Staff {
   /** 첫 마디 오프셋 0에 반드시 하나가 있어야 한다. */
   clefs: ClefEvent[];
   voices: Voice[];
+  /** 셈여림·헤어핀·글자·이음줄·페달·옥타브 선 (marks.ts). */
+  marks?: StaffMark[];
 }
 
 export interface Instrument {
@@ -131,7 +136,7 @@ export interface Part {
 }
 
 /** 마디. 길이는 적용되는 박자표로 계산한다. 못갖춘마디(pickup)는 actualLength로 덮어쓴다. */
-export interface Measure {
+export interface Measure extends MeasureStructure {
   id: Id;
   actualLength?: Fraction;
 }

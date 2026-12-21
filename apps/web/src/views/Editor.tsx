@@ -1,9 +1,26 @@
 import * as ed from "@composer-ai/editor";
 import { exportMidi, exportMusicXML } from "@composer-ai/io";
-import { canRedo, canUndo, CLEFS, type Clef, INSTRUMENTS, type NoteValue, serializeProject, type Step } from "@composer-ai/score-model";
+import {
+  BARLINES,
+  type BarlineStyle,
+  canRedo,
+  canUndo,
+  CLEFS,
+  type Clef,
+  DYNAMICS,
+  type DynamicValue,
+  EVENT_MARKS,
+  INSTRUMENTS,
+  type Jump,
+  JUMP_TEXT,
+  JUMPS,
+  type NoteValue,
+  serializeProject,
+  type Step,
+} from "@composer-ai/score-model";
 import { useEffect, useState } from "react";
 import { download, safeFileName } from "../download";
-import { type Store, useStore } from "../store";
+import { MARK_LABEL, type Store, useStore } from "../store";
 import { Piano } from "./Piano";
 import { ScoreView } from "./ScoreView";
 
@@ -50,7 +67,7 @@ export function Editor({ store, onHome }: { store: Store; onHome: () => void }) 
   const s = useStore(store, (x) => x);
   const hideRests = (() => { const c = s.cursor; return !!(c && ed.locateVoice(s.editor.project, c.voiceId)?.voice.hideRests); })();
   const p = s.editor.project;
-  const [panel, setPanel] = useState<"none" | "score" | "parts" | "file">("none");
+  const [panel, setPanel] = useState<"none" | "score" | "parts" | "file" | "marks">("none");
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => handleKey(store, e);
@@ -175,6 +192,7 @@ export function Editor({ store, onHome }: { store: Store; onHome: () => void }) 
         <button onClick={() => store.shiftSelection(-12)} title="옥타브 내림 (Ctrl+↓)">8va↓</button>
         <button onClick={() => store.deleteSelection()} title="삭제 (Delete)">삭제</button>
         <span className="sep" />
+        <button onClick={() => setPanel(panel === "marks" ? "none" : "marks")} aria-pressed={panel === "marks"}>기호</button>
         <button onClick={() => setPanel(panel === "score" ? "none" : "score")}>마디·조표·박자</button>
         <button onClick={() => setPanel(panel === "parts" ? "none" : "parts")}>악기</button>
         <span className="sep" />
@@ -183,6 +201,7 @@ export function Editor({ store, onHome }: { store: Store; onHome: () => void }) 
       </div>
 
       {panel === "score" && <ScorePanel store={store} />}
+      {panel === "marks" && <MarksPanel store={store} />}
       {panel === "parts" && (
         <div className="panel">
           <label>
@@ -234,12 +253,137 @@ export function Editor({ store, onHome }: { store: Store; onHome: () => void }) 
       <footer className="bottom">
         <Piano onKey={(midi, chord) => store.enterMidi(midi, chord)} />
         <div className="hint small">
-          N 입력 모드 · A–G 음 입력 · Shift+A–G 화음 · 2–7 음길이 · . 점 · Shift+. 겹점 · Shift+2~7 잇단음표 · 0 쉼표 · T 붙임줄 · Alt+1~4 성부 · Alt+Shift+1~4 성부로 옮기기 · ↑↓ 반음 · Ctrl+↑↓ 옥타브 · +/− 임시표 · Shift+클릭 범위 선택 · Ctrl+A 성부 전체 · Space 재생 · 소리: 임시 합성음
+          N 입력 모드 · A–G 음 입력 · Shift+A–G 화음 · 2–7 음길이 · . 점 · Shift+. 겹점 · Shift+2~7 잇단음표 · 0 쉼표 · T 붙임줄 · S 이음줄 · Alt+1~4 성부 · Alt+Shift+1~4 성부로 옮기기 · ↑↓ 반음 · Ctrl+↑↓ 옥타브 · +/− 임시표 · Shift+클릭 범위 선택 · Ctrl+A 성부 전체 · Space 재생 · 소리: 임시 합성음
         </div>
       </footer>
     </div>
   );
 }
+
+/** 음표 기호 버튼의 모양 글자 (자체 디자인: 기호 + 한국어 이름). */
+const MARK_GLYPH: Record<(typeof EVENT_MARKS)[number], string> = {
+  staccato: "•",
+  staccatissimo: "▾",
+  accent: ">",
+  tenuto: "–",
+  marcato: "^",
+  fermata: "⌒",
+  trill: "tr",
+  mordent: "≁",
+  "inverted-mordent": "∿",
+  turn: "∽",
+};
+const BARLINE_LABEL: Record<BarlineStyle, string> = { regular: "보통", double: "겹세로줄", final: "끝세로줄", dashed: "점선", heavy: "굵은 세로줄" };
+const ENDINGS = [[1], [2], [3], [1, 2]];
+
+function MarksPanel({ store }: { store: Store }) {
+  const measureId = useStore(store, (s) => s.measureId);
+  const p = useStore(store, (s) => s.editor.project);
+  const selection = useStore(store, (s) => s.selection);
+  const m = p.measures.find((x) => x.id === measureId);
+  const idx = m ? p.measures.indexOf(m) : -1;
+  const [text, setText] = useState("");
+  const [above, setAbove] = useState(true);
+  const inSel = ed.marksInSelection(p, selection);
+  return (
+    <div className="panel marks-panel" data-testid="marks-panel">
+      <div className="group" role="group" aria-label="음표 기호">
+        <span className="glabel">음표 기호</span>
+        {EVENT_MARKS.map((mk) => (
+          <button key={mk} onClick={() => store.toggleMark(mk)} title={`${MARK_LABEL[mk]} (선택한 음표에 켜기/끄기)`} aria-label={MARK_LABEL[mk]}>
+            <span className="glyph">{MARK_GLYPH[mk]}</span> {MARK_LABEL[mk]}
+          </button>
+        ))}
+      </div>
+      <div className="group" role="group" aria-label="셈여림과 범위 기호">
+        <span className="glabel">셈여림·범위</span>
+        <select aria-label="셈여림" value="" onChange={(e) => e.target.value && store.setDynamic(e.target.value as DynamicValue)}>
+          <option value="">셈여림…</option>
+          {DYNAMICS.map((d) => (
+            <option key={d} value={d}>{d}</option>
+          ))}
+        </select>
+        <button onClick={() => store.addRangeMark({ kind: "hairpin", type: "crescendo" })} aria-label="크레셴도">&lt; 크레셴도</button>
+        <button onClick={() => store.addRangeMark({ kind: "hairpin", type: "diminuendo" })} aria-label="디미누엔도">&gt; 디미누엔도</button>
+        <button onClick={() => store.addRangeMark({ kind: "slur" })} title="이음줄 (S)" aria-label="이음줄">◠ 이음줄</button>
+        <button onClick={() => store.addRangeMark({ kind: "pedal" })} aria-label="페달">Ped. 페달</button>
+        <select
+          aria-label="옥타브 선"
+          value=""
+          onChange={(e) => e.target.value && store.addRangeMark({ kind: "octave", shift: Number(e.target.value) as 8 | -8 | 15 | -15 })}
+        >
+          <option value="">옥타브 선…</option>
+          <option value="8">8va (한 옥타브 위)</option>
+          <option value="-8">8vb (한 옥타브 아래)</option>
+          <option value="15">15ma (두 옥타브 위)</option>
+          <option value="-15">15mb (두 옥타브 아래)</option>
+        </select>
+      </div>
+      <div className="group" role="group" aria-label="글자">
+        <span className="glabel">글자</span>
+        <input
+          aria-label="글자 내용"
+          placeholder="예: dolce, rit."
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && text.trim() && (store.addText(text, above ? "above" : "below"), setText(""))}
+          style={{ width: "9em" }}
+        />
+        <label>
+          <input type="checkbox" checked={above} onChange={(e) => setAbove(e.target.checked)} /> 위에
+        </label>
+        <button onClick={() => text.trim() && (store.addText(text, above ? "above" : "below"), setText(""))}>글자 넣기</button>
+        <button onClick={() => store.clearMarks()} title="선택 범위에서 시작하는 기호와 선택한 음표의 기호를 지웁니다">기호 지우기</button>
+        <span className="hint small" data-testid="marks-in-selection">
+          {selection.length ? `선택 범위 기호: ${inSel.length ? inSel.map((x) => (x.kind === "dynamic" ? x.value : x.kind === "text" ? `"${x.text}"` : MARK_KIND[x.kind])).join(", ") : "없음"}` : "음표를 선택하면 기호를 붙일 수 있습니다."}
+        </span>
+      </div>
+      <div className="group" role="group" aria-label="마디 구조">
+        <span className="glabel">마디 {idx >= 0 ? `${idx + 1}` : "—"}</span>
+        <select
+          aria-label="세로줄"
+          value={m?.barline ?? ""}
+          onChange={(e) => store.setMeasureStructure({ barline: (e.target.value || undefined) as BarlineStyle | undefined }, "세로줄 바꾸기")}
+        >
+          <option value="">끝 세로줄: 자동</option>
+          {BARLINES.map((b) => (
+            <option key={b} value={b}>{BARLINE_LABEL[b]}</option>
+          ))}
+        </select>
+        <label>
+          <input type="checkbox" aria-label="도돌이 시작" checked={!!m?.repeatStart} onChange={(e) => store.setMeasureStructure({ repeatStart: e.target.checked }, "도돌이 시작")} /> 도돌이 시작 𝄆
+        </label>
+        <label>
+          <input type="checkbox" aria-label="도돌이 끝" checked={!!m?.repeatEnd} onChange={(e) => store.setMeasureStructure({ repeatEnd: e.target.checked }, "도돌이 끝")} /> 도돌이 끝 𝄇
+        </label>
+        <select
+          aria-label="번호 괄호"
+          value={m?.ending?.join(",") ?? ""}
+          onChange={(e) => store.setMeasureStructure({ ending: e.target.value ? e.target.value.split(",").map(Number) : undefined }, "번호 괄호")}
+        >
+          <option value="">번호 괄호 없음</option>
+          {ENDINGS.map((x) => (
+            <option key={x.join(",")} value={x.join(",")}>{x.join(", ")}번 괄호</option>
+          ))}
+        </select>
+        <label>
+          <input type="checkbox" aria-label="Segno" checked={!!m?.segno} onChange={(e) => store.setMeasureStructure({ segno: e.target.checked }, "Segno")} /> Segno
+        </label>
+        <label>
+          <input type="checkbox" aria-label="Coda" checked={!!m?.coda} onChange={(e) => store.setMeasureStructure({ coda: e.target.checked }, "Coda")} /> Coda
+        </label>
+        <select aria-label="마디 끝 지시" value={m?.jump ?? ""} onChange={(e) => store.setMeasureStructure({ jump: (e.target.value || undefined) as Jump | undefined }, "마디 끝 지시")}>
+          <option value="">마디 끝 지시 없음</option>
+          {JUMPS.map((j) => (
+            <option key={j} value={j}>{JUMP_TEXT[j]}</option>
+          ))}
+        </select>
+        <span className="hint small">재생에는 아직 반영되지 않습니다(M5).</span>
+      </div>
+    </div>
+  );
+}
+const MARK_KIND = { hairpin: "헤어핀", pedal: "페달", octave: "옥타브 선", slur: "이음줄" } as const;
 
 function ScorePanel({ store }: { store: Store }) {
   const measureId = useStore(store, (s) => s.measureId);
@@ -341,6 +485,7 @@ function handleKey(store: Store, e: KeyboardEvent) {
   }
   if (k === "n" || k === "N") return done(), store.toggleInputMode();
   if (k === "t" || k === "T") return done(), store.toggleTie();
+  if ((k === "s" || k === "S") && !e.shiftKey) return done(), store.addRangeMark({ kind: "slur" });
   const letter = k.toUpperCase();
   if (/^[A-G]$/.test(letter)) return done(), store.enterLetter(letter as Step, e.shiftKey);
   if (DUR_KEYS[k]) return done(), store.setDuration(DUR_KEYS[k]);

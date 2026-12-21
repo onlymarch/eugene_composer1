@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { beamGroups, beamStates, dur, sequentialIds, type VoiceEvent, frac } from "@composer-ai/score-model";
+import { beamGroups, beamStates, dur, sequentialIds, type VoiceEvent, frac, parseProject, serializeProject } from "@composer-ai/score-model";
 import { exportMusicXML, largePiano, TEST_SCORES } from "../src/index.js";
 
 const ev = (value: Parameters<typeof dur>[0], i: number): VoiceEvent => ({
@@ -43,6 +43,10 @@ describe("MusicXML 내보내기", () => {
       for (const part of project.parts)
         for (const s of part.staves)
           for (const v of s.voices) for (const e of v.events) expected += e.kind === "chord" ? e.notes.length : 1;
+      // 첫 성부가 빈 마디에는 온쉼표가 하나씩 나간다.
+      for (const part of project.parts)
+        for (const s of part.staves)
+          for (const m of project.measures) if (!s.voices[0]?.events.some((e) => e.position.measureId === m.id)) expected += 1;
       const withId = [...xml.matchAll(/<note id="/g)].length;
       expect(withId).toBe(expected);
       expect(xml).toContain('<score-partwise version="4.0">');
@@ -103,5 +107,73 @@ describe("MusicXML 내보내기", () => {
     expect(xml).toContain('<tie type="start"/>');
     expect(xml).toContain('<tie type="stop"/>');
     expect(xml).toContain("<actual-notes>3</actual-notes><normal-notes>2</normal-notes>");
+  });
+});
+
+describe("표현 기호 내보내기 (M3-b)", () => {
+  const xml = exportMusicXML(TEST_SCORES.expressions(sequentialIds("x")));
+  const measures = xml.slice(xml.indexOf('<part id="P1">')).split("<measure ").slice(1);
+
+  it("아티큘레이션·장식음·페르마타가 <notations> 안에 들어간다", () => {
+    expect(measures[0]).toContain("<articulations><staccato/></articulations>");
+    expect(measures[0]).toContain('<articulations><strong-accent type="up"/><staccato/></articulations>');
+    expect(measures[2]).toContain("<ornaments><trill-mark/></ornaments>");
+    expect(measures[2]).toContain("<ornaments><turn/></ornaments>");
+    expect(measures[4]).toContain('<fermata type="upright"/>');
+  });
+
+  it("이음줄 둘: 시작·끝이 같은 번호로 짝지어진다", () => {
+    const m = measures[1]!;
+    const starts = [...m.matchAll(/<slur type="start" number="(\d)"/g)].map((x) => x[1]);
+    const stops = [...m.matchAll(/<slur type="stop" number="(\d)"/g)].map((x) => x[1]);
+    expect(starts).toHaveLength(2);
+    expect(stops.sort()).toEqual([...starts].sort());
+  });
+
+  it("셈여림·헤어핀·글자·페달·옥타브 선이 <direction>으로 나가고 시작·끝이 짝을 이룬다", () => {
+    expect(measures[0]).toContain("<dynamics><p/></dynamics>");
+    expect(measures[0]).toContain("<words>dolce</words>");
+    expect([...xml.matchAll(/<wedge type="(crescendo|diminuendo)"/g)]).toHaveLength(2);
+    expect([...xml.matchAll(/<wedge type="stop"/g)]).toHaveLength(2);
+    expect([...xml.matchAll(/<pedal type="start"/g)]).toHaveLength(1);
+    expect([...xml.matchAll(/<pedal type="stop"/g)]).toHaveLength(1);
+    expect(measures[3]).toContain('<octave-shift type="down" size="8"');
+    expect(measures[3]).toContain('<octave-shift type="stop" size="8"');
+    // 옥타브 선 안의 음높이는 실제 음(E6)을 그대로 쓴다 (MusicXML 규격).
+    expect(measures[3]).toContain("<step>E</step><octave>6</octave>");
+    // 빈 마디(6마디)에도 셈여림이 들어간다.
+    expect(measures[5]).toContain("<dynamics><pp/></dynamics>");
+  });
+
+  it("프로젝트 파일 저장·읽기에서 기호와 마디 구조가 그대로 남는다", () => {
+    const p = TEST_SCORES.expressions(sequentialIds("x"));
+    const canon = (v: unknown): string =>
+      Array.isArray(v)
+        ? `[${v.map(canon).join(",")}]`
+        : v && typeof v === "object"
+          ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canon((v as Record<string, unknown>)[k])}`).join(",")}}`
+          : JSON.stringify(v);
+    const { project, issues } = parseProject(serializeProject(p));
+    expect(issues.filter((i) => i.severity === "error")).toEqual([]);
+    expect(canon(project)).toBe(canon(p));
+    expect(project.parts[0]!.staves[0]!.marks).toHaveLength(9);
+  });
+
+  it("방향 기호는 그 위치의 음표보다 앞에 나온다", () => {
+    const m = measures[0]!;
+    expect(m.indexOf("<dynamics>")).toBeLessThan(m.indexOf("<note"));
+  });
+
+  it("도돌이표·번호 괄호·Segno·Coda·Fine·D.S.", () => {
+    expect(measures[0]).toContain('<repeat direction="forward"/>');
+    expect(measures[1]).toContain('<ending number="1" type="start">1.</ending>');
+    expect(measures[1]).toContain('<ending number="1" type="stop"/><repeat direction="backward"/>');
+    expect(measures[2]).toContain('<ending number="2" type="discontinue"/>');
+    expect(measures[3]).toContain("<segno/>");
+    expect(measures[3]).toContain("<bar-style>light-light</bar-style>");
+    expect(measures[4]).toContain('<sound fine="yes"/>');
+    expect(measures[5]).toContain("<coda/>");
+    expect(measures[5]).toContain('<words>D.S. al Fine</words>');
+    expect(measures[5]).toContain("<bar-style>light-heavy</bar-style>");
   });
 });

@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-21T00:41:02.465Z",
+  "date": "2026-12-21T00:52:33.180Z",
   "browser": "chromium (Playwright 1.63.0), 1280×900",
   "pageErrors": [],
-  "passed": 15,
-  "total": 15,
+  "passed": 16,
+  "total": 16,
   "results": [
     {
       "id": 1,
@@ -228,7 +228,7 @@
         {
           "name": "모든 음의 음높이·시작·길이가 악보 계산값과 일치(오차 < 2ms)",
           "ok": true,
-          "detail": "[{\"midi\":72,\"start\":0,\"dur\":0.6000000000000001},{\"midi\":75,\"start\":0.6,\"dur\":0.29999999999999966},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.5999999999999999}] vs [{\"midi\":72,\"start\":0,\"dur\":0.6},{\"midi\":75,\"start\":0.6,\"dur\":0.3},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.6}]"
+          "detail": "[{\"midi\":72,\"start\":0,\"dur\":0.5999999999999996},{\"midi\":75,\"start\":0.5999999999999999,\"dur\":0.29999999999999966},{\"midi\":76,\"start\":1.8,\"dur\":0.5999999999999999}] vs [{\"midi\":72,\"start\":0,\"dur\":0.6},{\"midi\":75,\"start\":0.6,\"dur\":0.3},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.6}]"
         }
       ]
     },
@@ -270,7 +270,7 @@
         {
           "name": "화음의 위 음표머리 클릭 → 그 음만 선택",
           "ok": true,
-          "detail": "nf390eadf9602400 vs nf390eadf9602400"
+          "detail": "n768791b7bbbb40b vs n768791b7bbbb40b"
         }
       ]
     },
@@ -414,6 +414,73 @@
           "name": "Undo로 빔 지정 해제, Redo로 복구",
           "ok": true,
           "detail": "-,-,-,-"
+        },
+        {
+          "name": "검증 오류 0건",
+          "ok": true,
+          "detail": "0"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "(M3-b) 표현 기호 입력·표시·내보내기",
+      "pass": true,
+      "checks": [
+        {
+          "name": "범위 선택 후 S → 성부 1 이음줄 (끝 = 넷째 음 시작 3/8)",
+          "ok": true,
+          "detail": "{\"id\":\"nabcdf45f00b5473\",\"kind\":\"slur\",\"voice\":1,\"start\":{\"measureId\":\"n05a7715fdd8940b\",\"offset\":{\"n\":0,\"d\":1}},\"end\":{\"measureId\":\"n05a7715fdd8940b\",\"offset\":{\"n\":3,\"d\":8}}}"
+        },
+        {
+          "name": "크레셴도: 선택 시작 ~ 넷째 음 끝(1/2)",
+          "ok": true,
+          "detail": "{\"id\":\"nd60319be57fd4d7\",\"kind\":\"hairpin\",\"type\":\"crescendo\",\"start\":{\"measureId\":\"n05a7715fdd8940b\",\"offset\":{\"n\":0,\"d\":1}},\"end\":{\"measureId\":\"n05a7715fdd8940b\",\"offset\":{\"n\":1,\"d\":2}}}"
+        },
+        {
+          "name": "스타카토 버튼 → 첫 음 marks=[staccato]",
+          "ok": true,
+          "detail": "[\"staccato\"]"
+        },
+        {
+          "name": "셈여림 mf → 첫 음 위치",
+          "ok": true,
+          "detail": "{\"id\":\"ncb1bc936b1b74df\",\"kind\":\"dynamic\",\"position\":{\"measureId\":\"n05a7715fdd8940b\",\"offset\":{\"n\":0,\"d\":1}},\"value\":\"mf\"}"
+        },
+        {
+          "name": "패널에 선택 범위 기호 표시",
+          "ok": true,
+          "detail": "선택 범위 기호: 이음줄, 헤어핀, mf"
+        },
+        {
+          "name": "도돌이 끝 체크 → 마디 repeatEnd",
+          "ok": true,
+          "detail": "true"
+        },
+        {
+          "name": "기호를 넣어도 음표 매핑 수가 그대로",
+          "ok": true,
+          "detail": "40 → 40"
+        },
+        {
+          "name": "MusicXML 4.1 XSD 검증 통과",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "MusicXML에 이음줄·스타카토·mf·헤어핀·도돌이표",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Undo 4번 → 이음줄만 남고 도돌이 해제",
+          "ok": true,
+          "detail": "slur|false"
+        },
+        {
+          "name": "Redo 4번 → 모두 복구",
+          "ok": true,
+          "detail": "dynamic,hairpin,slur|true"
         },
         {
           "name": "검증 오류 0건",
