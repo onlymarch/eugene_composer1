@@ -1193,6 +1193,54 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
       ]);
     }
 
+    // ── 24. (M4) 템플릿과 예제 작품 ──
+    {
+      const c = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
+      const p = await c.newPage();
+      p.on("pageerror", (e) => errors.push(e.message));
+      const made = [];
+      // 이전 작품의 화면 정보가 남아 있으므로, 주소의 작품 ID가 그려질 때까지 기다린다.
+      const opened = () =>
+        p.waitForFunction(() => {
+          const id = /^#\/edit\/(.+)$/.exec(location.hash)?.[1];
+          return !!id && window.__composer?.state.editor.project.id === id && window.__layout && window.__layoutRevision === window.__composer.state.editor.project.revision;
+        }, null, { timeout: 30000 });
+      for (const id of ["string-quartet", "orchestra-sketch"]) {
+        await p.goto(URL + "#/new");
+        await p.getByLabel("템플릿").selectOption(id);
+        const info = await p.getByTestId("template-info").innerText();
+        const checkboxes = await p.locator('.new-project input[type="checkbox"]').count();
+        await p.getByRole("button", { name: "만들기" }).click();
+        await opened();
+        const m = await model(p);
+        const events = m.project.parts.flatMap((x) => x.staves.flatMap((s) => s.voices.flatMap((v) => v.events))).length;
+        made.push({ info, checkboxes, names: m.project.parts.map((x) => x.name), bars: m.project.measures.length, events });
+      }
+      const examples = [];
+      for (const id of ["twinkle", "ode-to-joy", "frere-jacques"]) {
+        await p.goto(URL + "#/new");
+        await p.locator(`[data-example="${id}"]`).getByRole("button", { name: "열기" }).click();
+        await opened();
+        const m = await model(p);
+        const notes = m.project.parts.flatMap((x) => x.staves.flatMap((s) => s.voices.flatMap((v) => v.events.filter((e) => e.kind === "chord")))).length;
+        const mapped = await S(p, () => window.__layout.mappedIds().length);
+        await shot(p, `24-example-${id}.png`);
+        examples.push({ id, title: m.project.title, parts: m.project.parts.length, notes, mapped, msg: m.message?.kind });
+      }
+      await p.goto(URL);
+      await p.locator(".tag-bar").getByRole("button", { name: /#예제/ }).click();
+      const tagged = await p.locator("[data-testid=project-list] li").count();
+      await c.close();
+      const [sq, orch] = made;
+      record(24, "(M4) 템플릿·예제 작품", [
+        check(`현악 4중주 템플릿 (${sq.names.join(", ")}, ${sq.bars}마디, 음 ${sq.events}개)`, JSON.stringify(sq.names) === JSON.stringify(["Violin I", "Violin II", "Viola", "Violoncello"]) && sq.bars === 16 && sq.events === 0),
+        check("템플릿 정보 표시, 템플릿을 고르면 악기 체크박스 숨김", sq.info.includes("사용 조건") && sq.checkboxes === 0),
+        check(`오케스트라 스케치 (${orch.names.length}파트)`, orch.names.length === 13 && orch.bars === 16),
+        check(`예제 3개 열기 (${examples.map((e) => `${e.title}:${e.notes}음`).join(", ")})`, examples.every((e) => e.notes > 20 && e.mapped > 0 && e.msg !== "error")),
+        check(`예제에 #예제 태그 (${tagged}개)`, tagged === 3),
+      ]);
+    }
+
     // 재생 강조 스크린숏 (참고용)
     await key(page2, " ");
     await page2.waitForTimeout(900);

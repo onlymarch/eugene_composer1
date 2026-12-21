@@ -5,3 +5,4 @@ export { importMusicXML, parseXml, MusicXMLImportError, type ImportResult, type 
 export { readMxl, writeMxl, isZip, MxlError, MXL_MIME } from "./mxl.js";
 export { importMidi, isMidi, MidiImportError, type MidiImportOptions } from "./midi-import.js";
 export * from "./library.js";
+export * from "./templates.js";

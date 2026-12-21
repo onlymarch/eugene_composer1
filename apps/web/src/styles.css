@@ -132,3 +132,9 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
 .tag small { opacity: 0.7; }
 .row-tags { color: #2f5d50; font-size: 12px; }
 .project-list .open.trashed { color: #777; cursor: default; }
+
+/* 템플릿·예제 (M4) */
+.template-info { margin: 6px 0 0; font-size: 14px; }
+.examples ul { list-style: none; padding: 0; }
+.examples li { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--line); }
+.examples small { color: #666; }
