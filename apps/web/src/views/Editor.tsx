@@ -130,14 +130,18 @@ export function Editor({ store, onHome }: { store: Store; onHome: () => void }) 
           title="잇단음표: 현재 음길이 동안 (Shift+2~7)"
           value=""
           onChange={(e) => {
-            const [a, n] = e.target.value.split(":").map(Number);
+            let v = e.target.value;
+            if (v === "custom") v = window.prompt("잇단음표 비율 (음표 수:차지하는 박 수), 예: 5:4, 9:8", "5:4") ?? "";
+            const [a, n] = v.split(":").map((x) => Number(x.trim()));
             if (a && n) store.createTuplet(a, n);
+            else if (v) store.error("비율은 5:4처럼 두 정수로 적으세요.");
           }}
         >
           <option value="">잇단음표…</option>
           {TUPLETS.map((t) => (
             <option key={t.ratio} value={t.ratio}>{t.label}</option>
           ))}
+          <option value="custom">직접 입력 (n:m)…</option>
         </select>
         <button onClick={() => store.enterRest()} title="쉼표 (0)">쉼표</button>
         <span className="sep" />
