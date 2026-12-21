@@ -55,7 +55,7 @@
 <barline location="right"><ending number="2" type="discontinue"/></barline>
 </measure>
 <measure number="4">
-<direction placement="above"><direction-type><segno/></direction-type><staff>1</staff><sound segno="s4"/></direction>
+<direction placement="above"><direction-type><segno/></direction-type><staff>1</staff><sound segno="s"/></direction>
 <direction placement="above"><direction-type><octave-shift type="down" size="8" number="2"/></direction-type><staff>1</staff></direction>
 <note id="expressions-49"><pitch><step>E</step><octave>6</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
 <note id="expressions-51"><pitch><step>F</step><octave>6</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type><staff>1</staff><notations><ornaments><inverted-mordent/></ornaments></notations></note>
@@ -76,12 +76,12 @@
 <direction placement="above"><direction-type><words>Fine</words></direction-type><staff>1</staff><sound fine="yes"/></direction>
 </measure>
 <measure number="6">
-<direction placement="above"><direction-type><coda/></direction-type><staff>1</staff><sound coda="c6"/></direction>
+<direction placement="above"><direction-type><coda/></direction-type><staff>1</staff><sound coda="c"/></direction>
 <direction placement="below"><direction-type><dynamics><pp/></dynamics></direction-type><staff>1</staff></direction>
 <note id="mr__expressions-12__expressions-6"><rest measure="yes"/><duration>8</duration><voice>1</voice><staff>1</staff></note>
 <backup><duration>8</duration></backup>
 <note id="mr__expressions-15__expressions-6"><rest measure="yes"/><duration>8</duration><voice>5</voice><staff>2</staff></note>
-<direction placement="above"><direction-type><words>D.S. al Fine</words></direction-type><staff>1</staff><sound dalsegno="s"/></direction>
+<direction placement="above"><direction-type><words>D.S. al Fine</words></direction-type><staff>1</staff></direction><sound dalsegno="s"/>
 <barline location="right"><bar-style>light-heavy</bar-style></barline>
 </measure>
 </part>

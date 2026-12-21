@@ -140,9 +140,11 @@
 - 손 나누기는 고정 기준(C4)이다. 손 모양을 추정하지 않는다.
 - 시험은 이 앱이 내보낸 MIDI(흔든 것 포함)로만 했다. 다른 프로그램이나 실연 녹음 MIDI는 확인 불가.
 
-## M4 다른 프로그램 호환 (MuseScore 3.2.3, 2026-12-21)
+## M4 다른 프로그램 호환 (MuseScore 3.2.3·4.7.0 testing, 2026-12-21)
 
-- MuseScore 3.2.3은 `mordent`·`inverted-mordent`가 있는 MusicXML을 열면 그 뒤의 음표를 읽지 못한다. 우리 파일은 MusicXML 4.1 XSD를 통과하며, 손으로 쓴 최소 파일(8음 중 2음만 읽음)로도 재현된다. MuseScore 4에서도 같은지는 확인 불가.
+- MuseScore 3.2.3은 `mordent`·`inverted-mordent`가 있는 MusicXML을 열면 그 뒤의 음표를 읽지 못한다. 우리 파일은 MusicXML 4.1 XSD를 통과하며, 손으로 쓴 최소 파일(8음 중 2음만 읽음)로도 재현된다. MuseScore 4.7.0 testing 빌드에서는 이 문제가 없다.
+- MuseScore 4는 설정 "가능한 경우 내용을 기반으로 텍스트 유형 추론"(기본값 꺼짐)을 켜고 가져와야 Segno·Coda·Fine·D.S.를 기호로 만든다. 끈 상태로 다시 저장하면 Segno·Coda가 사라지고 D.S. 등은 글자로만 남는다. 자동 시험은 같은 기능의 명령줄 옵션 `--musicxml-infer-text-type`을 쓴다.
+- MuseScore 4는 악기 이름의 `B♭`를 `Bb`로 바꿔 저장한다.
 - MuseScore가 저장한 파일에는 자동 줄바꿈이 `new-system`·`new-page`로 적힌다. 가져오면 고정 줄바꿈이 된다.
 - MuseScore가 만든 MIDI는 도돌이를 펼쳐 마디 수가 늘어난다. 서스테인 페달 등 조절 신호는 버리고 보고한다.
 - 이름 없는 MIDI 트랙: 같은 채널·음색의 이웃 트랙 2개는 피아노류의 두 오선으로 읽는다. 음색이 같은 성부(합창)는 평균 음높이로 고르므로 틀릴 수 있다.

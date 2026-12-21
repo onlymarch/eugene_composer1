@@ -302,9 +302,9 @@ export function exportMusicXML(p: Project): string {
       }
 
       if (isFirstPart && m.segno)
-        out.push(`<direction placement="above"><direction-type><segno/></direction-type><staff>1</staff><sound segno="s${mi + 1}"/></direction>`);
+        out.push(`<direction placement="above"><direction-type><segno/></direction-type><staff>1</staff><sound segno="s"/></direction>`);
       if (isFirstPart && m.coda)
-        out.push(`<direction placement="above"><direction-type><coda/></direction-type><staff>1</staff><sound coda="c${mi + 1}"/></direction>`);
+        out.push(`<direction placement="above"><direction-type><coda/></direction-type><staff>1</staff><sound coda="c"/></direction>`);
 
       const ts0 = tl.timeSignatureAt(mi);
       const beatGroup = beatGroupLength(ts0);
@@ -445,9 +445,13 @@ export function exportMusicXML(p: Project): string {
           fine: `fine="yes"`, dc: `dacapo="yes"`, "dc-al-fine": `dacapo="yes"`, "dc-al-coda": `dacapo="yes"`,
           ds: `dalsegno="s"`, "ds-al-fine": `dalsegno="s"`, "ds-al-coda": `dalsegno="s"`, "to-coda": `tocoda="c"`,
         };
+        // MuseScore 4는 direction 안의 dalsegno를 만나면 "D.S. al Fine"·"D.S. al Coda"를 "D.S."로 바꾼다.
+        // 두 기호만 <sound>를 마디의 직접 자식으로 둔다(MusicXML이 허용하는 위치).
+        const sound = `<sound ${snd[m.jump]}/>`;
+        const outside = m.jump === "ds-al-fine" || m.jump === "ds-al-coda";
         out.push(
           `<direction placement="above"><direction-type><words>${JUMP_TEXT[m.jump]}</words></direction-type>` +
-            `<staff>1</staff><sound ${snd[m.jump]}/></direction>`,
+            `<staff>1</staff>${outside ? "" : sound}</direction>${outside ? sound : ""}`,
         );
       }
       const last = mi === p.measures.length - 1;
