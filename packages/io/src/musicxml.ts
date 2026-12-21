@@ -136,6 +136,20 @@ export function parseMeasureRestId(id: string): { staffId: Id; measureId: Id } |
 
 export function exportMusicXML(p: Project): string {
   const tl = buildTimeline(p);
+  /** 오선 기호를 위치·종류 순으로 정렬한다. 기호를 만든 순서와 관계없이 같은 악보는 같은 파일(번호·순서)이 된다. */
+  const KIND_RANK: Record<StaffMark["kind"], number> = { dynamic: 0, text: 1, hairpin: 2, pedal: 3, octave: 4, slur: 5 };
+  const canonicalMarks = (ms: readonly StaffMark[] | undefined): StaffMark[] => {
+    const key = (m: StaffMark) => {
+      const ps = markPositions(m).map((x) => tl.absolute(x));
+      const extra = m.kind === "dynamic" ? m.value : m.kind === "text" ? `${m.placement}:${m.text}` : m.kind === "hairpin" ? m.type : m.kind === "octave" ? String(m.shift) : m.kind === "slur" ? String(m.voice) : "";
+      return { ps, extra };
+    };
+    return [...(ms ?? [])].sort((a, b) => {
+      const ka = key(a);
+      const kb = key(b);
+      return cmp(ka.ps[0]!, kb.ps[0]!) || KIND_RANK[a.kind] - KIND_RANK[b.kind] || cmp(ka.ps.at(-1)!, kb.ps.at(-1)!) || (ka.extra < kb.extra ? -1 : ka.extra > kb.extra ? 1 : 0);
+    });
+  };
   const div = computeDivisions(p, tl);
   const dv = (f: Fraction) => {
     const q = mul(f, frac(4 * div));
@@ -309,7 +323,8 @@ export function exportMusicXML(p: Project): string {
         // 오선 기호 → <direction>. 같은 위치에서는 끝(stop)을 시작보다 먼저 쓴다.
         const dirs: { off: Fraction; order: number; xml: string }[] = [];
         const staffTag = `<staff>${staffNo}</staff>`;
-        (s.marks ?? []).forEach((mk, k) => {
+        const marks = canonicalMarks(s.marks);
+        marks.forEach((mk, k) => {
           const at = (pos: Position, order: number, placement: "above" | "below", type: string) => {
             if (pos.measureId === m.id)
               dirs.push({ off: pos.offset, order, xml: `<direction placement="${placement}"><direction-type>${type}</direction-type>${staffTag}</direction>` });
@@ -344,7 +359,7 @@ export function exportMusicXML(p: Project): string {
         dirs.sort((a, b) => cmp(a.off, b.off) || a.order - b.order);
         // 첫 성부의 음표 사이에 시간 순서대로 끼워 넣는다 (OSMD는 방향 기호를 뒤따르는 음표에 붙인다).
         // 옥타브 선: MusicXML 규격상 <pitch>는 실제 음높이이고, 표시만 읽는 쪽에서 옮긴다. 그래서 음높이는 그대로 쓴다.
-        const slurs = (s.marks ?? []).filter((mk): mk is Extract<StaffMark, { kind: "slur" }> => mk.kind === "slur");
+        const slurs = marks.filter((mk): mk is Extract<StaffMark, { kind: "slur" }> => mk.kind === "slur");
         const samePos = (a: Position, b: Position) => a.measureId === b.measureId && cmp(a.offset, b.offset) === 0;
 
         const activeVoices = s.voices.filter((v) => v.events.some((e) => e.kind === "chord" && e.position.measureId === m.id)).length;

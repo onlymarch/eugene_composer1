@@ -377,7 +377,7 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
     await page.getByRole("button", { name: "파일" }).click();
     // 주의: 헤드리스 Chromium은 한글 등 비ASCII 파일 이름을 "download"로 바꿔 보고한다. 저장 이름은 시험에서 정한다.
     const dl = async (name, file) => {
-      const [d] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name }).click()]);
+      const [d] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name, exact: true }).click()]);
       const p = path.join(outDir, "exports", file);
       fs.mkdirSync(path.dirname(p), { recursive: true });
       await d.saveAs(p);
@@ -707,8 +707,8 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
       const mappedAfter = await S(p, () => window.__layout.mappedIds().length);
       await shot(p, "16-expressions.png");
       // (4) 내보내기 → XSD 검증 + 내용
-      if (!(await p.getByRole("button", { name: "MusicXML" }).isVisible())) await p.getByRole("button", { name: "파일" }).click();
-      const [d] = await Promise.all([p.waitForEvent("download"), p.getByRole("button", { name: "MusicXML" }).click()]);
+      if (!(await p.getByRole("button", { name: "MusicXML", exact: true }).isVisible())) await p.getByRole("button", { name: "파일" }).click();
+      const [d] = await Promise.all([p.waitForEvent("download"), p.getByRole("button", { name: "MusicXML", exact: true }).click()]);
       const fx = path.join(outDir, "exports", "e2e-expressions.musicxml");
       await d.saveAs(fx);
       const xml = fs.readFileSync(fx, "utf8");
@@ -927,6 +927,51 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
         check("반음 올리기 뒤에도 E4 그대로", JSON.stringify(triAfter) === JSON.stringify(triPitch), JSON.stringify(triAfter)),
         check(`음표 간격 '아주 넓게'(1.6)로 저장하고 첫 음~끝 음 거리 증가 ${w1.toFixed(0)}→${w16.toFixed(0)}px`, stored === 1.6 && w16 > w1 * 1.2, `${w1}→${w16}`),
         check("Undo로 간격 설정 해제·거리 복원", mm.project.layout?.noteSpacing === undefined && Math.abs(wUndo - w1) < 1, `${wUndo} vs ${w1}`),
+      ]);
+    }
+
+    // ── 20. (M4) MusicXML·MXL 가져오기: 우리 MXL 왕복, 다른 프로그램 형태 파일의 손실 보고서 ──
+    {
+      const p = await ctx.newPage();
+      p.on("pageerror", (e) => errors.push(e.message));
+      await p.setViewportSize({ width: 1280, height: 900 });
+      // (a) 시험 악보 chamber를 열어 MXL로 내보내고, 홈에서 그 파일을 다시 가져온다.
+      await p.goto(URL);
+      await p.locator('input[type="file"]').setInputFiles(path.join(root, "docs/test-scores", "chamber.cai.json"));
+      await rendered(p);
+      const orig = await model(p);
+      const count = (proj) => proj.parts.flatMap((x) => x.staves.flatMap((s) => s.voices.flatMap((v) => v.events))).filter((e) => e.kind === "chord").reduce((a, e) => a + e.notes.length, 0);
+      await p.getByRole("button", { name: "파일" }).click();
+      const [d] = await Promise.all([p.waitForEvent("download"), p.getByRole("button", { name: "MusicXML 압축(.mxl)" }).click()]);
+      const mxlPath = path.join(outDir, "exports", "e2e-chamber.mxl");
+      await d.saveAs(mxlPath);
+      const head = fs.readFileSync(mxlPath).subarray(0, 4).toString("latin1");
+      await p.goto(URL);
+      await p.locator('input[type="file"]').setInputFiles(mxlPath);
+      await rendered(p);
+      const back = await model(p);
+      const reportShownA = await p.getByTestId("import-report").count();
+      // (b) 다른 프로그램 형태 파일: 보고서가 먼저 나온다.
+      await p.goto(URL);
+      await p.locator('input[type="file"]').setInputFiles(path.join(__dirname, "fixtures", "foreign.musicxml"));
+      await p.getByTestId("import-report").waitFor();
+      const reportText = await p.getByTestId("import-report").innerText();
+      await shot(p, "20-import-report.png");
+      await p.getByRole("button", { name: "작품으로 저장하고 열기" }).click();
+      await rendered(p);
+      const fm = await model(p);
+      const fpart = fm.project.parts[0];
+      const fev = fpart.staves[0].voices[0].events;
+      const mapped = await S(p, () => window.__layout.mappedIds().length);
+      await shot(p, "20-foreign-opened.png");
+      await p.close();
+      record(20, "(M4) MusicXML·MXL 가져오기와 손실 보고서", [
+        check("MXL 내보내기 파일이 zip(PK)으로 시작", head === "PK\u0003\u0004", JSON.stringify(head)),
+        check(`MXL 다시 가져오기: 손실 없어 보고서 없이 바로 열림, 음 ${count(orig.project)} = ${count(back.project)}, 파트 ${back.project.parts.length}`, reportShownA === 0 && count(orig.project) === count(back.project) && back.project.parts.length === orig.project.parts.length),
+        check("다른 형태 파일: 보고서에 가사·화음 기호·꾸밈음 손실과 템포 메모 표시", ["note/lyric", "measure/harmony", "note/grace", "4분음표 = 120"].every((x) => reportText.includes(x)), reportText.replace(/\s+/g, " ").slice(0, 300)),
+        check("'Piano (right)'을 피아노로 인식, 제목은 movement-title", fpart.instrument.id === "piano" && fm.project.title === "Foreign Test", `${fpart.instrument.id} ${fm.project.title}`),
+        check("2/4의 온쉼표 마디는 빈 마디, F장조, 3마디 화음 F4+A4", !fev.some((e) => e.position.measureId === fm.project.measures[1].id) && fm.project.timeline.keySignatures[0].fifths === -1 && fev.some((e) => e.kind === "chord" && e.notes.length === 2), JSON.stringify(fev.map((e) => e.kind))),
+        check(`화면 연결: 음 5개·쉼표 포함 ${mapped}개 요소`, mapped >= 5, mapped),
       ]);
     }
 

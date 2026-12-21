@@ -98,3 +98,10 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
 .parts-panel .part-list { margin: 0; padding-left: 1.6em; display: flex; flex-direction: column; gap: 3px; }
 .parts-panel .part-list li { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
 .toolbar button[aria-pressed="true"] { background: #e8eef9; }
+
+/* M4 가져오기 보고서 */
+.import-report { border: 1px solid #d9c27a; background: #fffbea; border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+.import-report h2 { font-size: 1rem; margin: 0 0 8px; }
+.import-report table { border-collapse: collapse; margin: 6px 0; font-size: 0.9rem; }
+.import-report th, .import-report td { border-bottom: 1px solid #eadfb4; padding: 3px 10px 3px 0; text-align: left; }
+.import-report .error { color: #a12; }

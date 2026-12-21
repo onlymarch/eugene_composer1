@@ -14,6 +14,12 @@
       "homepage": "https://github.com/isaacs/core-util-is#readme"
     },
     {
+      "name": "fflate",
+      "version": "0.8.4",
+      "license": "MIT",
+      "homepage": "https://101arrowz.github.io/fflate"
+    },
+    {
       "name": "immediate",
       "version": "3.0.6",
       "license": "MIT",

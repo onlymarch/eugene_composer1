@@ -25,7 +25,7 @@
 </measure>
 <measure number="2">
 <barline location="left"><ending number="1" type="start">1.</ending></barline>
-<direction placement="below"><direction-type><wedge type="crescendo" number="5"/></direction-type><staff>1</staff></direction>
+<direction placement="below"><direction-type><wedge type="crescendo" number="3"/></direction-type><staff>1</staff></direction>
 <note id="expressions-27"><pitch><step>G</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><staff>1</staff><beam number="1">begin</beam><notations><slur type="start" number="1"/></notations></note>
 <note id="expressions-29"><pitch><step>F</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><staff>1</staff><beam number="1">end</beam></note>
 <note id="expressions-31"><pitch><step>E</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><staff>1</staff><beam number="1">begin</beam></note>
@@ -34,7 +34,7 @@
 <note id="expressions-37"><pitch><step>D</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><staff>1</staff><beam number="1">end</beam></note>
 <note id="expressions-39"><pitch><step>E</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><staff>1</staff><beam number="1">begin</beam></note>
 <note id="expressions-41"><pitch><step>F</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><staff>1</staff><beam number="1">end</beam><notations><slur type="stop" number="2"/></notations></note>
-<direction placement="below"><direction-type><wedge type="stop" number="5"/></direction-type><staff>1</staff></direction>
+<direction placement="below"><direction-type><wedge type="stop" number="3"/></direction-type><staff>1</staff></direction>
 <backup><duration>8</duration></backup>
 <note id="expressions-62"><pitch><step>C</step><octave>3</octave></pitch><duration>8</duration><voice>5</voice><type>whole</type><staff>2</staff></note>
 <note id="expressions-63"><chord/><pitch><step>G</step><octave>3</octave></pitch><duration>8</duration><voice>5</voice><type>whole</type><staff>2</staff></note>

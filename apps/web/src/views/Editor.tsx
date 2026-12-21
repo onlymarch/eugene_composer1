@@ -1,5 +1,5 @@
 import * as ed from "@composer-ai/editor";
-import { exportMidi, exportMusicXML } from "@composer-ai/io";
+import { exportMidi, exportMusicXML, MXL_MIME, writeMxl } from "@composer-ai/io";
 import {
   BARLINES,
   type BarlineStyle,
@@ -87,11 +87,12 @@ export function Editor({ store, onHome }: { store: Store; onHome: () => void }) 
     };
   }, [store]);
 
-  const exportFile = (kind: "project" | "musicxml" | "midi") => {
+  const exportFile = (kind: "project" | "musicxml" | "mxl" | "midi") => {
     const name = safeFileName(p.title);
     try {
       if (kind === "project") download(`${name}.cai.json`, serializeProject(p), "application/json");
       else if (kind === "musicxml") download(`${name}.musicxml`, exportMusicXML(p), "application/vnd.recordare.musicxml+xml");
+      else if (kind === "mxl") download(`${name}.mxl`, writeMxl(exportMusicXML(p)), MXL_MIME);
       else download(`${name}.mid`, exportMidi(p), "audio/midi");
       store.info("파일을 만들었습니다. 브라우저의 다운로드 목록을 확인하세요.");
     } catch (e) {
@@ -211,6 +212,7 @@ export function Editor({ store, onHome }: { store: Store; onHome: () => void }) 
           <button onClick={() => void store.saveNow()}>지금 저장 (Ctrl+S)</button>
           <button onClick={() => exportFile("project")}>프로젝트 파일(.cai.json)</button>
           <button onClick={() => exportFile("musicxml")}>MusicXML</button>
+          <button onClick={() => exportFile("mxl")}>MusicXML 압축(.mxl)</button>
           <button onClick={() => exportFile("midi")}>MIDI</button>
         </div>
       )}

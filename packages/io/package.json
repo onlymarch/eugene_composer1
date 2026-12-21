@@ -10,10 +10,12 @@
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
-    "@composer-ai/score-model": "workspace:*"
+    "@composer-ai/score-model": "workspace:*",
+    "fflate": "0.8.4"
   },
   "devDependencies": {
     "@tonejs/midi": "2.0.28",
-    "@types/node": "22.20.8"
+    "@types/node": "22.20.8",
+    "@xmldom/xmldom": "0.9.12"
   }
 }
