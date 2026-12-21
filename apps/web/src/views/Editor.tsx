@@ -294,7 +294,7 @@ export function Editor({ store, onHome, onReopen, onOpenProject }: { store: Stor
       <footer className="bottom">
         <Piano onKey={(midi, chord) => store.enterMidi(midi, chord)} />
         <div className="hint small">
-          N 입력 모드 · A–G 음 입력 · Shift+A–G 화음 · 2–7 음길이 · . 점 · Shift+. 겹점 · Shift+2~7 잇단음표 · 0 쉼표 · T 붙임줄 · S 이음줄 · Alt+1~4 성부 · Alt+Shift+1~4 성부로 옮기기 · ↑↓ 반음 · Ctrl+↑↓ 옥타브 · +/− 임시표 · Shift+클릭 범위 선택 · Ctrl+A 성부 전체 · Space 재생 · 소리: 임시 합성음
+          N 입력 모드 · A–G 음 입력 · Shift+A–G 화음 · 2–7 음길이 · . 점 · Shift+. 겹점 · Shift+2~7 잇단음표 · 0 쉼표 · T 붙임줄 · S 이음줄 · Alt+1~4 성부 · Alt+Shift+1~4 성부로 옮기기 · ↑↓ 반음 · Ctrl+↑↓ 옥타브 · +/− 임시표 · Shift+클릭 범위 선택 · Ctrl+A 성부 전체 · Space 재생 · 소리: 악기별 샘플
         </div>
       </footer>
     </div>

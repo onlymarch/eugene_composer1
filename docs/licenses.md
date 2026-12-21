@@ -35,7 +35,7 @@
 
 전체 목록과 원문: 앱의 "오픈소스 라이선스" 화면, `THIRD_PARTY_LICENSES.txt`.
 
-음원: 외부 음원 파일을 쓰지 않는다. 재생 소리는 브라우저 Web Audio로 직접 합성한 임시 음이다. 샘플 음원은 M5에서 같은 기준으로 고른다. 후보: VSCO-2 CE(CC0), Salamander Grand Piano v3(CC BY 3.0, 제작자 표시).
+음원(M5, 2026-12-21): VSCO 2 CE·VCSL·Weresax·FreePats Spanish Guitar(CC0), Fluid R3 GM 합창(MIT). 파일은 `apps/web/public/samples/`, 출처와 원문은 `samples/LICENSES.txt`, 선정 근거는 `docs/audio-samples.md`.
 
 ## 근거
 

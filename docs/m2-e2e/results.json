@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-21T20:22:06.059Z",
+  "date": "2026-12-21T21:57:15.632Z",
   "browser": "chromium (Playwright 1.63.0), 1280×900",
   "pageErrors": [],
-  "passed": 24,
-  "total": 24,
+  "passed": 25,
+  "total": 25,
   "results": [
     {
       "id": 1,
@@ -222,13 +222,18 @@
       "pass": true,
       "checks": [
         {
-          "name": "발진기 일정 10개 = 악보 음표 10개",
+          "name": "샘플 재생 일정 10개 = 악보 음표 10개",
           "ok": true
         },
         {
-          "name": "모든 음의 음높이·시작·길이가 악보 계산값과 일치(오차 < 2ms)",
+          "name": "모든 음의 음높이(재생 속도)·시작·길이가 악보 계산값과 일치(오차 < 2ms)",
           "ok": true,
-          "detail": "[{\"midi\":72,\"start\":0,\"dur\":0.5999999999999999},{\"midi\":75,\"start\":0.5999999999999999,\"dur\":0.29999999999999966},{\"midi\":76,\"start\":1.8,\"dur\":0.5999999999999999}] vs [{\"midi\":72,\"start\":0,\"dur\":0.6},{\"midi\":75,\"start\":0.6,\"dur\":0.3},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.6}]"
+          "detail": "[{\"rate\":1,\"start\":0,\"dur\":0.5999999999999999},{\"rate\":1.0594631433486938,\"start\":0.5999999999999999,\"dur\":0.29999999999999966},{\"rate\":1,\"start\":1.7999999999999996,\"dur\":0.5999999999999999}] vs [{\"rate\":1,\"start\":0,\"dur\":0.6},{\"rate\":1.0594630943592953,\"start\":0.6,\"dur\":0.3},{\"rate\":1,\"start\":1.7999999999999998,\"dur\":0.6}]"
+        },
+        {
+          "name": "필요한 피아노 음원 5개를 불러옴 (전체 84개)",
+          "ok": true,
+          "detail": "piano/72-127.mp3 piano/74-127.mp3 piano/76-127.mp3 piano/78-127.mp3 piano/80-127.mp3"
         }
       ]
     },
@@ -270,7 +275,7 @@
         {
           "name": "화음의 위 음표머리 클릭 → 그 음만 선택",
           "ok": true,
-          "detail": "n2edba0f597d0455 vs n2edba0f597d0455"
+          "detail": "n18f4f0e65d1b46d vs n18f4f0e65d1b46d"
         }
       ]
     },
@@ -430,12 +435,12 @@
         {
           "name": "범위 선택 후 S → 성부 1 이음줄 (끝 = 넷째 음 시작 3/8)",
           "ok": true,
-          "detail": "{\"id\":\"n0fa5a7e51aec473\",\"kind\":\"slur\",\"voice\":1,\"start\":{\"measureId\":\"n9206427212af48a\",\"offset\":{\"n\":0,\"d\":1}},\"end\":{\"measureId\":\"n9206427212af48a\",\"offset\":{\"n\":3,\"d\":8}}}"
+          "detail": "{\"id\":\"nf66f3ae371494d5\",\"kind\":\"slur\",\"voice\":1,\"start\":{\"measureId\":\"n79c101fe81244b8\",\"offset\":{\"n\":0,\"d\":1}},\"end\":{\"measureId\":\"n79c101fe81244b8\",\"offset\":{\"n\":3,\"d\":8}}}"
         },
         {
           "name": "크레셴도: 선택 시작 ~ 넷째 음 끝(1/2)",
           "ok": true,
-          "detail": "{\"id\":\"n1e7086771cc743e\",\"kind\":\"hairpin\",\"type\":\"crescendo\",\"start\":{\"measureId\":\"n9206427212af48a\",\"offset\":{\"n\":0,\"d\":1}},\"end\":{\"measureId\":\"n9206427212af48a\",\"offset\":{\"n\":1,\"d\":2}}}"
+          "detail": "{\"id\":\"nce946489719d4bf\",\"kind\":\"hairpin\",\"type\":\"crescendo\",\"start\":{\"measureId\":\"n79c101fe81244b8\",\"offset\":{\"n\":0,\"d\":1}},\"end\":{\"measureId\":\"n79c101fe81244b8\",\"offset\":{\"n\":1,\"d\":2}}}"
         },
         {
           "name": "스타카토 버튼 → 첫 음 marks=[staccato]",
@@ -445,7 +450,7 @@
         {
           "name": "셈여림 mf → 첫 음 위치",
           "ok": true,
-          "detail": "{\"id\":\"nb4ae8cd5c1e640f\",\"kind\":\"dynamic\",\"position\":{\"measureId\":\"n9206427212af48a\",\"offset\":{\"n\":0,\"d\":1}},\"value\":\"mf\"}"
+          "detail": "{\"id\":\"nb23ed3318f244e3\",\"kind\":\"dynamic\",\"position\":{\"measureId\":\"n79c101fe81244b8\",\"offset\":{\"n\":0,\"d\":1}},\"value\":\"mf\"}"
         },
         {
           "name": "패널에 선택 범위 기호 표시",
@@ -673,7 +678,7 @@
       "pass": true,
       "checks": [
         {
-          "name": "A4 PDF: 2쪽, 용지 595×842pt, 478ms",
+          "name": "A4 PDF: 2쪽, 용지 595×842pt, 484ms",
           "ok": true
         },
         {
@@ -770,6 +775,27 @@
         {
           "name": "예제에 #예제 태그 (3개)",
           "ok": true
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "title": "(M5) 샘플 음원: 복호·출처 표시·실패 대체",
+      "pass": true,
+      "checks": [
+        {
+          "name": "음원 487개(24세트)를 모두 복호",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "라이선스 화면에 음원 출처 표시",
+          "ok": true
+        },
+        {
+          "name": "불러오기 실패 시 합성음 재생과 안내",
+          "ok": true,
+          "detail": "{\"n\":342,\"msg\":\"일부 악기의 음원을 불러오지 못해 합성음으로 재생합니다.\"}"
         }
       ]
     }

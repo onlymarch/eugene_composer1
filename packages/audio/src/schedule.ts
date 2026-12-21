@@ -10,6 +10,7 @@ import {
 /** 초 단위로 바꾼 재생 일정. 재생 엔진과 테스트가 함께 쓴다 (DOM·오디오 비의존). */
 export interface ScheduledNote {
   partIndex: number;
+  instrumentId: string;
   midi: number;
   velocity: number;
   startSec: number;
@@ -30,6 +31,7 @@ export function buildSchedule(project: Project, from?: Fraction): Schedule {
     .filter((n) => !from || cmp(n.start, from) >= 0)
     .map((n) => ({
       partIndex: n.partIndex,
+      instrumentId: project.parts[n.partIndex]!.instrument.id,
       midi: n.midi,
       velocity: n.velocity,
       startSec: tl.seconds(n.start) - offset,

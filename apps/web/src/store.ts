@@ -663,6 +663,8 @@ class Store {
     if (!schedule.notes.length) return this.info("재생할 음표가 없습니다.");
     this.set({ playing: true });
     await this.player.play(schedule, {
+      onLoading: (done, total) => done < total && this.info(`음원 불러오는 중 ${done}/${total}`),
+      onFallback: () => this.info("일부 악기의 음원을 불러오지 못해 합성음으로 재생합니다."),
       onActive: (active) => this.set({ active }),
       onEnd: () => this.set({ playing: false, active: [] }),
     });
@@ -676,7 +678,8 @@ class Store {
     const c = this.state.cursor;
     const v = c ? ed.locateVoice(this.project, c.voiceId) : null;
     const t = v?.part.instrument.transposition ?? { diatonic: 0, chromatic: 0 };
-    void this.player.preview(transposeMidi(pitch, t.chromatic));
+    const inst = v?.part.instrument;
+    void this.player.preview(inst?.unpitched?.midiKey ?? transposeMidi(pitch, t.chromatic), inst?.id);
   }
   private previewSelection() {
     const loc = this.primary ? ed.locateEvent(this.project, this.primary) : null;

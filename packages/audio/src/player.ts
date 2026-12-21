@@ -1,17 +1,20 @@
+import { releaseOf, SampleLibrary, sampleSetOf } from "./sampler.js";
 import type { Schedule, ScheduledNote } from "./schedule.js";
 
 /**
- * Web Audio 재생기 (M2 임시 음원).
+ * Web Audio 재생기.
  *
- * 현재 음원은 외부 샘플 없이 브라우저에서 합성한 "피아노 비슷한 감쇠음"이다.
- * 라이선스 문제가 없는 대신 실제 악기 음색과는 거리가 있다.
- * 악기별 샘플 음원(재배포·상업 사용이 허용된 것만)은 M5에서 교체한다.
+ * 악기별 샘플 음원(M5)을 필요한 음만 불러와 낸다. 불러오지 못한 음은 브라우저에서 합성한 "피아노 비슷한 감쇠음"으로 낸다.
  */
 
 export interface PlayerCallbacks {
   /** 현재 울리는 음표 ID 목록이 바뀔 때. */
   onActive?: (noteIds: string[]) => void;
   onEnd?: () => void;
+  /** 음원을 불러오는 진행 상황. */
+  onLoading?: (done: number, total: number) => void;
+  /** 음원을 불러오지 못해 합성음을 쓰는 악기. */
+  onFallback?: (instrumentIds: string[]) => void;
 }
 
 export class Player {
@@ -21,6 +24,9 @@ export class Player {
   private timer: number | null = null;
   private startTime = 0;
   playing = false;
+  /** 재생·정지할 때마다 늘어난다. 불러오는 동안 정지하면 재생을 시작하지 않는다. */
+  private generation = 0;
+  private samples = new SampleLibrary();
 
   /** iOS Safari는 사용자 제스처(탭) 안에서 AudioContext를 만들거나 resume해야 소리가 난다. */
   private async ensureContext(): Promise<AudioContext> {
@@ -38,7 +44,11 @@ export class Player {
 
   async play(schedule: Schedule, cb: PlayerCallbacks = {}) {
     this.stop();
+    const generation = this.generation;
     const ctx = await this.ensureContext();
+    const failed = await this.samples.load(ctx, schedule.notes, cb.onLoading);
+    if (generation !== this.generation) return;
+    if (failed.length) cb.onFallback?.(failed);
     this.playing = true;
     this.startTime = ctx.currentTime + 0.08;
     for (const n of schedule.notes) this.voice(ctx, n);
@@ -65,6 +75,7 @@ export class Player {
   }
 
   stop() {
+    this.generation++;
     this.playing = false;
     if (this.timer !== null) window.clearTimeout(this.timer);
     this.timer = null;
@@ -79,15 +90,37 @@ export class Player {
     this.nodes = [];
   }
 
-  /** 건반을 눌렀을 때 짧게 들려주는 미리듣기. */
-  async preview(midi: number) {
+  /** 건반을 눌렀을 때 짧게 들려주는 미리듣기. 음원을 아직 불러오지 않았으면 합성음을 내고 뒤에서 불러온다. */
+  async preview(midi: number, instrumentId = "piano") {
     const ctx = await this.ensureContext();
-    this.voice(ctx, { partIndex: 0, midi, velocity: 80, startSec: ctx.currentTime - this.startTime + 0.01, endSec: ctx.currentTime - this.startTime + 0.5, noteIds: [] }, true);
+    const note = { partIndex: 0, instrumentId, midi, velocity: 80, startSec: 0, endSec: 0.5, noteIds: [] };
+    this.voice(ctx, note, true);
+    if (!this.samples.get(instrumentId, midi, note.velocity)) void this.samples.load(ctx, [note]);
   }
 
   private voice(ctx: AudioContext, n: ScheduledNote, immediate = false) {
     const start = immediate ? ctx.currentTime + 0.01 : this.startTime + n.startSec;
     const dur = Math.max(0.05, n.endSec - n.startSec);
+    const s = this.samples.get(n.instrumentId, n.midi, n.velocity);
+    if (!s) return this.synth(ctx, n, start, dur);
+    const source = ctx.createBufferSource();
+    source.buffer = s.buffer;
+    source.playbackRate.value = s.rate;
+    const env = ctx.createGain();
+    const peak = (n.velocity / 127) * 0.9;
+    env.gain.setValueAtTime(peak, start);
+    source.connect(env).connect(this.master!);
+    source.start(start, s.offset);
+    const release = releaseOf(sampleSetOf(n.instrumentId));
+    if (release !== null) {
+      env.gain.setValueAtTime(peak, start + dur);
+      env.gain.exponentialRampToValueAtTime(0.0001, start + dur + release);
+      source.stop(start + dur + release);
+    }
+    this.nodes.push(source);
+  }
+
+  private synth(ctx: AudioContext, n: ScheduledNote, start: number, dur: number) {
     const freq = 440 * 2 ** ((n.midi - 69) / 12);
     const peak = (n.velocity / 127) * 0.35;
     const env = ctx.createGain();

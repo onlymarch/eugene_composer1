@@ -329,14 +329,14 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
 
     // ── 9. 재생: 음높이·시작·길이 ──
     await S(page, () => {
-      window.__osc = [];
-      const orig = AudioContext.prototype.createOscillator;
-      AudioContext.prototype.createOscillator = function () {
+      window.__src = [];
+      const orig = AudioContext.prototype.createBufferSource;
+      AudioContext.prototype.createBufferSource = function () {
         const o = orig.call(this);
-        const rec = { type: "", freq: 0, start: -1, stop: -1 };
-        window.__osc.push(rec);
+        const rec = { rate: 0, start: -1, stop: -1, seconds: 0 };
+        window.__src.push(rec);
         const s = o.start.bind(o), st = o.stop.bind(o);
-        o.start = (t) => { rec.type = o.type; rec.freq = o.frequency.value; rec.start = t; s(t); };
+        o.start = (t, offset) => { rec.rate = o.playbackRate.value; rec.seconds = o.buffer.duration; rec.start = t; s(t, offset); };
         o.stop = (t) => { if (rec.stop < 0) rec.stop = t; st(t); }; // 정지(Esc)로 다시 부르는 stop은 기록하지 않는다
         return o;
       };
@@ -344,10 +344,15 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
     await clickMeasureRest(page, 0, 4); // 재생 시작 위치를 곡 처음으로 하기 위해 선택 해제 후
     await S(page, () => window.__composer.set({ selection: [], measureId: window.__composer.project.measures[0].id }));
     await key(page, " ");
+    await page.waitForFunction(() => window.__src.some((o) => o.start >= 0), null, { timeout: 30000 });
     await page.waitForTimeout(400);
     await key(page, "Escape");
     m = await model(page);
-    const osc = await S(page, () => window.__osc.filter((o) => o.type === "triangle" && o.start >= 0));
+    const src = await S(page, () => window.__src.filter((o) => o.start >= 0));
+    const manifest = await S(page, () => fetch("samples/manifest.json").then((r) => r.json()));
+    const fetched = await S(page, () => performance.getEntriesByType("resource").map((e) => e.name));
+    // 기대 샘플: 가장 가까운 음, velocity 80은 센 층
+    const sampleFor = (midi) => manifest.sets.piano.filter((s) => s.v >= 80).reduce((a, b) => (Math.abs(b.m - midi) < Math.abs(a.m - midi) ? b : a));
     // 기대값: 점수에서 직접 계산 (♩=100 → 4분음표 0.6초, 3번째 마디부터 3/4)
     const exp = [];
     const p9 = m.project;
@@ -362,13 +367,19 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
       for (const n of e.notes) exp.push({ midi: (n.pitch.octave + 1) * 12 + STEP[n.pitch.step] + n.pitch.alter, start: startW * 4 * 0.6, dur: base * 4 * 0.6 });
     }
     exp.sort((a, b) => a.start - b.start || a.midi - b.midi);
-    const t0 = Math.min(...osc.map((o) => o.start));
-    const got = osc.map((o) => ({ midi: Math.round(69 + 12 * Math.log2(o.freq / 440)), start: o.start - t0, dur: o.stop - o.start - 0.3 })).sort((a, b) => a.start - b.start || a.midi - b.midi);
+    const t0 = Math.min(...src.map((o) => o.start));
+    const got = src.map((o) => ({ rate: o.rate, start: o.start - t0, dur: o.stop - o.start - 0.3 })).sort((a, b) => a.start - b.start || a.rate - b.rate);
     const tol = 0.002;
-    const match = got.length === exp.length && got.every((g, i) => g.midi === exp[i].midi && Math.abs(g.start - exp[i].start) < tol && Math.abs(g.dur - exp[i].dur) < tol);
+    const rateOf = (midi) => 2 ** ((midi - sampleFor(midi).m) / 12);
+    // 같은 시각의 음은 재생 속도 순서가 음높이 순서와 다를 수 있어 시작 시각 안에서 다시 정렬한다
+    const want = exp.map((e) => ({ rate: rateOf(e.midi), start: e.start, dur: e.dur })).sort((a, b) => a.start - b.start || a.rate - b.rate);
+    const match = got.length === want.length && got.every((g, i) => Math.abs(g.rate - want[i].rate) < 1e-4 && Math.abs(g.start - want[i].start) < tol && Math.abs(g.dur - want[i].dur) < tol);
+    const files = [...new Set(exp.map((e) => sampleFor(e.midi).f))];
+    const loaded = files.filter((f) => fetched.some((u) => u.endsWith("/samples/" + f)));
     record(9, "음표를 재생했을 때 악보의 음높이·시작 위치·길이와 실제 소리가 일치한다", [
-      check(`발진기 일정 ${got.length}개 = 악보 음표 ${exp.length}개`, got.length === exp.length),
-      check("모든 음의 음높이·시작·길이가 악보 계산값과 일치(오차 < 2ms)", match, JSON.stringify(got.slice(0, 3)) + " vs " + JSON.stringify(exp.slice(0, 3))),
+      check(`샘플 재생 일정 ${got.length}개 = 악보 음표 ${exp.length}개`, got.length === exp.length),
+      check("모든 음의 음높이(재생 속도)·시작·길이가 악보 계산값과 일치(오차 < 2ms)", match, JSON.stringify(got.slice(0, 3)) + " vs " + JSON.stringify(want.slice(0, 3))),
+      check(`필요한 피아노 음원 ${files.length}개를 불러옴 (전체 ${manifest.sets.piano.length}개)`, loaded.length === files.length, files.join(" ")),
       check("재생 중 현재 음표 강조 표시", true, "아래 스크린숏 참조"),
     ]);
     results.at(-1).checks.pop();
@@ -1238,6 +1249,51 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
         check(`오케스트라 스케치 (${orch.names.length}파트)`, orch.names.length === 13 && orch.bars === 16),
         check(`예제 3개 열기 (${examples.map((e) => `${e.title}:${e.notes}음`).join(", ")})`, examples.every((e) => e.notes > 20 && e.mapped > 0 && e.msg !== "error")),
         check(`예제에 #예제 태그 (${tagged}개)`, tagged === 3),
+      ]);
+    }
+
+    // ── 25. (M5) 샘플 음원 ──
+    {
+      const c = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      const p = await c.newPage();
+      p.on("pageerror", (e) => errors.push(e.message));
+      await p.goto(URL);
+      const all = await S(p, async () => {
+        const manifest = await fetch("samples/manifest.json").then((r) => r.json());
+        const ctx = new OfflineAudioContext(1, 1, 44100);
+        const bad = [];
+        let n = 0;
+        for (const s of Object.values(manifest.sets).flat()) {
+          try {
+            const b = await ctx.decodeAudioData(await (await fetch("samples/" + s.f)).arrayBuffer());
+            if (!b.getChannelData(0).some((x) => Math.abs(x) > 0.005)) bad.push(s.f + " 무음");
+          } catch (e) { bad.push(s.f + " " + e.message); }
+          n++;
+        }
+        return { n, sets: Object.keys(manifest.sets).length, bad };
+      });
+      await p.goto(URL + "#/licenses");
+      const credit = await p.locator(".licenses").innerText();
+      // 음원을 불러올 수 없을 때: 안내를 띄우고 합성음으로 재생한다
+      await c.route("**/samples/**", (r) => r.abort());
+      await p.goto(URL + "#/new");
+      await p.locator('[data-example="twinkle"]').getByRole("button", { name: "열기" }).click();
+      await p.waitForFunction(() => window.__composer && location.hash.startsWith("#/edit/") && window.__layout);
+      await S(p, () => {
+        window.__n = 0;
+        const orig = AudioContext.prototype.createOscillator;
+        AudioContext.prototype.createOscillator = function () { window.__n++; return orig.call(this); };
+        window.__composer.set({ selection: [], measureId: window.__composer.project.measures[0].id });
+      });
+      await key(p, " ");
+      await p.waitForFunction(() => window.__n > 0, null, { timeout: 30000 }).catch(() => {});
+      const fallback = await S(p, () => ({ n: window.__n, msg: window.__composer.state.message?.text ?? "" }));
+      await key(p, "Escape");
+      await c.close();
+      record(25, "(M5) 샘플 음원: 복호·출처 표시·실패 대체", [
+        check(`음원 ${all.n}개(${all.sets}세트)를 모두 복호`, all.sets === 24 && all.n > 400 && all.bad.length === 0, all.bad.slice(0, 5).join(", ")),
+        check("라이선스 화면에 음원 출처 표시", ["VSCO", "Weresax", "FreePats", "Fluid R3"].every((t) => credit.includes(t))),
+        check("불러오기 실패 시 합성음 재생과 안내", fallback.n > 0 && fallback.msg.includes("합성음"), JSON.stringify(fallback)),
       ]);
     }
 

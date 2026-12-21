@@ -1,0 +1,14 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`배포 음원 > 악기 음역 안에서는 음높이를 4반음 넘게 옮기지 않는다 (녹음이 비어 있는 곳은 따로 적는다) 1`] = `
+{
+  "cello": 7,
+  "contrabass": 8,
+  "harp": 5,
+  "horn-f": 7,
+  "piccolo": 5,
+  "trombone": 7,
+  "viola": 5,
+  "violin": 7,
+}
+`;
