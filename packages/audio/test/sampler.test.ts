@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { INSTRUMENTS, sequentialIds } from "@composer-ai/score-model";
 import { TEST_SCORES } from "@composer-ai/io";
 import { describe, expect, it } from "vitest";
-import { buildSchedule, type Manifest, onsetSeconds, pickSample, sampleSetOf, UNPITCHED_SETS } from "../src/index.js";
+import { buildSchedule, type Manifest, onsetSeconds, pickSample, sampleGain, sampleSetOf, UNPITCHED_SETS } from "../src/index.js";
 
 const root = new URL("../../../apps/web/public/samples/", import.meta.url);
 const manifest = JSON.parse(fs.readFileSync(new URL("manifest.json", root), "utf8")) as Manifest;
@@ -40,6 +40,13 @@ describe("배포 음원", () => {
     const ids = new Set(buildSchedule(p).notes.map((n) => n.instrumentId));
     expect([...ids].every((id) => id in INSTRUMENTS)).toBe(true);
     expect(ids.size).toBeGreaterThan(0);
+  });
+
+  it("녹음 크기가 달라도 세기가 클수록 크게 낸다", () => {
+    // 여린 층(작게 녹음, 진폭 0.05)과 센 층(0.7)의 경계에서도 뒤집히지 않는다
+    const out = (v: number) => sampleGain(v, v <= 70 ? 0.05 : 0.7) * (v <= 70 ? 0.05 : 0.7);
+    const levels = [20, 35, 50, 65, 70, 71, 80, 95, 110, 122].map(out);
+    expect(levels).toEqual([...levels].sort((a, b) => a - b));
   });
 
   it("앞의 빈 구간 길이를 찾는다", () => {

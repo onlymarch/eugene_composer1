@@ -61,12 +61,24 @@ export interface LoadedSample {
   buffer: AudioBuffer;
   /** MP3 앞쪽의 빈 구간을 건너뛸 시작 위치(초). */
   offset: number;
+  /** 파일의 최대 진폭. 층마다 녹음 크기가 달라 재생 때 맞춘다. */
+  peak: number;
 }
+
+const peakOf = (data: Float32Array) => data.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
+
+/** velocity → 음량 (MIDI 관례의 제곱 곡선). mf(80)가 약 0.5. */
+export const amplitudeOf = (velocity: number) => 1.3 * (velocity / 127) ** 2;
+
+/** 샘플에 곱할 값. 어느 층을 골라도 세기가 클수록 크게 들린다. */
+export const sampleGain = (velocity: number, peak: number) => (amplitudeOf(velocity) * 0.7) / Math.max(peak, 0.02);
+
+/** 지속음 악기인가. 피아노·기타·하프·타악기는 친 뒤에 세게 만들 수 없다. */
+export const isSustaining = (set: string) => !UNPITCHED_SETS.has(set) && !["piano", "guitar", "harp", "timpani"].includes(set);
 
 /** 처음으로 소리가 나는 위치. MP3 인코더가 앞에 넣는 빈 구간이 브라우저마다 달라 재생 때 찾는다. */
 export function onsetSeconds(data: Float32Array, sampleRate: number): number {
-  let peak = 0;
-  for (const x of data) peak = Math.max(peak, Math.abs(x));
+  const peak = peakOf(data);
   const i = data.findIndex((x) => Math.abs(x) > peak * 0.02);
   return Math.max(0, i - 40) / sampleRate;
 }
@@ -103,7 +115,8 @@ export class SampleLibrary {
         })
         .then((bytes) => ctx.decodeAudioData(bytes))
         .then((buffer) => {
-          const s = { buffer, offset: onsetSeconds(buffer.getChannelData(0), buffer.sampleRate) };
+          const channels = Array.from({ length: buffer.numberOfChannels }, (_, i) => buffer.getChannelData(i));
+          const s = { buffer, offset: onsetSeconds(channels[0]!, buffer.sampleRate), peak: Math.max(...channels.map(peakOf)) };
           this.loaded.set(file, s);
           return s;
         })

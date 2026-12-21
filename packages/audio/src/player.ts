@@ -1,4 +1,4 @@
-import { releaseOf, SampleLibrary, sampleSetOf } from "./sampler.js";
+import { amplitudeOf, isSustaining, releaseOf, sampleGain, SampleLibrary, sampleSetOf } from "./sampler.js";
 import type { Schedule, ScheduledNote } from "./schedule.js";
 
 /**
@@ -57,7 +57,7 @@ export class Player {
     const tick = () => {
       if (!this.playing || !this.ctx) return;
       const t = this.ctx.currentTime - this.startTime;
-      const active = notes.filter((n) => n.startSec <= t && t < n.endSec).flatMap((n) => n.noteIds);
+      const active = notes.filter((n) => n.startSec <= t && t < n.writtenEndSec).flatMap((n) => n.noteIds);
       const key = active.join(",");
       if (key !== lastKey) {
         lastKey = key;
@@ -93,7 +93,7 @@ export class Player {
   /** 건반을 눌렀을 때 짧게 들려주는 미리듣기. 음원을 아직 불러오지 않았으면 합성음을 내고 뒤에서 불러온다. */
   async preview(midi: number, instrumentId = "piano") {
     const ctx = await this.ensureContext();
-    const note = { partIndex: 0, instrumentId, midi, velocity: 80, startSec: 0, endSec: 0.5, noteIds: [] };
+    const note = { partIndex: 0, instrumentId, midi, velocity: 80, startSec: 0, endSec: 0.5, writtenEndSec: 0.5, noteIds: [] };
     this.voice(ctx, note, true);
     if (!this.samples.get(instrumentId, midi, note.velocity)) void this.samples.load(ctx, [note]);
   }
@@ -107,13 +107,20 @@ export class Player {
     source.buffer = s.buffer;
     source.playbackRate.value = s.rate;
     const env = ctx.createGain();
-    const peak = (n.velocity / 127) * 0.9;
-    env.gain.setValueAtTime(peak, start);
+    const set = sampleSetOf(n.instrumentId);
+    let level = sampleGain(n.velocity, s.peak);
+    env.gain.setValueAtTime(level, start);
+    // 헤어핀: 지속음 악기는 울리는 동안 음량이 변한다
+    if (n.curve && !immediate && isSustaining(set))
+      for (const c of n.curve) {
+        level = sampleGain(c.velocity, s.peak);
+        env.gain.linearRampToValueAtTime(level, Math.max(start, this.startTime + Math.min(c.sec, n.endSec)));
+      }
     source.connect(env).connect(this.master!);
     source.start(start, s.offset);
-    const release = releaseOf(sampleSetOf(n.instrumentId));
+    const release = releaseOf(set);
     if (release !== null) {
-      env.gain.setValueAtTime(peak, start + dur);
+      env.gain.setValueAtTime(level, start + dur);
       env.gain.exponentialRampToValueAtTime(0.0001, start + dur + release);
       source.stop(start + dur + release);
     }
@@ -122,7 +129,7 @@ export class Player {
 
   private synth(ctx: AudioContext, n: ScheduledNote, start: number, dur: number) {
     const freq = 440 * 2 ** ((n.midi - 69) / 12);
-    const peak = (n.velocity / 127) * 0.35;
+    const peak = amplitudeOf(n.velocity) * 0.4;
     const env = ctx.createGain();
     env.gain.setValueAtTime(0, start);
     env.gain.linearRampToValueAtTime(peak, start + 0.008);

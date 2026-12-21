@@ -10,7 +10,8 @@ import type { Id, Position } from "./types.js";
  *     범위 기호의 end는 "끝나는 시점"(마지막 음의 끝)이다. 이음줄만 end가 마지막 음의 "시작" 위치다.
  *  3) 마디 구조(MeasureStructure): 세로줄 모양·도돌이표·1·2번 괄호·Segno·Coda·D.C. 등. 마디에 붙는다.
  *
- * 재생 반영(셈여림 → 세기, 스타카토 → 길이, 도돌이표 펼치기)은 M5 범위다. M3에서는 표시·저장·내보내기만 한다.
+ * 재생 반영(M5): 셈여림·헤어핀 → 세기(dynamics.ts), 스타카토·악센트·마르카토 → 길이·세기(performance.ts).
+ * 페르마타·트릴·페달·도돌이표 펼치기는 아직 재생에 반영하지 않는다.
  */
 
 export const EVENT_MARKS = [

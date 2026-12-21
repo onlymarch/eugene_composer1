@@ -1297,6 +1297,47 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
       ]);
     }
 
+    // ── 26. (M5) 셈여림·헤어핀 재생 ──
+    {
+      const c = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      const p = await c.newPage();
+      p.on("pageerror", (e) => errors.push(e.message));
+      const dyn = (v) => `<direction placement="below"><direction-type><dynamics><${v}/></dynamics></direction-type></direction>`;
+      const wedge = (t) => `<direction placement="below"><direction-type><wedge type="${t}"/></direction-type></direction>`;
+      const whole = `<note><pitch><step>A</step><octave>4</octave></pitch><duration>4</duration><type>whole</type></note>`;
+      const xml = `<?xml version="1.0" encoding="UTF-8"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Violin</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>${dyn("p")}${wedge("crescendo")}${whole}${wedge("stop")}</measure><measure number="2">${dyn("f")}${whole}</measure></part></score-partwise>`;
+      const file = path.join(outDir, "exports", "e2e-hairpin.musicxml");
+      fs.writeFileSync(file, xml);
+      await p.goto(URL);
+      await p.locator('input[type="file"]').setInputFiles(file);
+      // 직접 쓴 파일이라 가져오기 보고서가 뜰 수 있다
+      const open = p.getByRole("button", { name: "작품으로 저장하고 열기" });
+      await Promise.race([open.waitFor().then(() => open.click()), p.waitForURL(/#\/edit\//)]).catch(() => {});
+      await p.waitForFunction(() => window.__composer && location.hash.startsWith("#/edit/") && window.__layout, null, { timeout: 30000 });
+      await S(p, () => {
+        window.__gain = [];
+        for (const name of ["setValueAtTime", "linearRampToValueAtTime"]) {
+          const orig = AudioParam.prototype[name];
+          AudioParam.prototype[name] = function (v, t) { window.__gain.push({ name, v, t }); return orig.call(this, v, t); };
+        }
+        window.__composer.set({ selection: [], measureId: window.__composer.project.measures[0].id });
+      });
+      await key(p, " ");
+      await p.waitForFunction(() => window.__gain.length >= 3, null, { timeout: 30000 });
+      const gain = await S(p, () => window.__gain);
+      const violin = await S(p, () => window.__composer.project.parts[0].instrument.id);
+      await key(p, "Escape");
+      await c.close();
+      const ramps = gain.filter((g) => g.name === "linearRampToValueAtTime");
+      const sets = gain.filter((g) => g.name === "setValueAtTime");
+      const end = ramps.at(-1);
+      record(26, "(M5) 셈여림·헤어핀 재생", [
+        check("가져온 악기 = 바이올린", violin === "violin", violin),
+        check("크레셴도: 온음표가 울리는 동안 음량이 커짐", ramps.length > 0 && end.v > sets[0].v * 2, JSON.stringify(gain.slice(0, 6))),
+        check("크레셴도 끝 음량 = 다음 f 음의 음량", sets.some((g) => Math.abs(g.t - end.t) < 0.01 && g !== sets[0] && Math.abs(g.v / end.v - 1) < 0.35), JSON.stringify(gain.slice(0, 6))),
+      ]);
+    }
+
     // 재생 강조 스크린숏 (참고용)
     await key(page2, " ");
     await page2.waitForTimeout(900);

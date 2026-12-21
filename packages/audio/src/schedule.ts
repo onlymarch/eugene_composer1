@@ -15,6 +15,10 @@ export interface ScheduledNote {
   velocity: number;
   startSec: number;
   endSec: number;
+  /** 악보에 적힌 길이의 끝 (화면 강조용). */
+  writtenEndSec: number;
+  /** 울리는 동안 세기가 변할 때의 곡선. */
+  curve?: { sec: number; velocity: number }[];
   noteIds: Id[];
 }
 
@@ -36,6 +40,8 @@ export function buildSchedule(project: Project, from?: Fraction): Schedule {
       velocity: n.velocity,
       startSec: tl.seconds(n.start) - offset,
       endSec: tl.seconds(n.end) - offset,
+      writtenEndSec: tl.seconds(n.writtenEnd) - offset,
+      ...(n.curve && { curve: n.curve.map((c) => ({ sec: tl.seconds(c.at) - offset, velocity: c.velocity })) }),
       noteIds: n.noteIds,
     }));
   return { notes, totalSec: tl.seconds(tl.measureStarts.at(-1)!) - offset };
