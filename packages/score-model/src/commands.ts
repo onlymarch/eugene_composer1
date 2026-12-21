@@ -49,7 +49,10 @@ export type Command =
   | { type: "addNoteToChord"; eventId: Id; note: Note }
   | { type: "removeNoteFromChord"; eventId: Id; noteId: Id }
   | { type: "updateNote"; noteId: Id; patch: Partial<Omit<Note, "id">> }
-  | { type: "transpose"; eventIds: Id[]; interval: Interval };
+  | { type: "transpose"; eventIds: Id[]; interval: Interval }
+  /** 수동 빔 지정. "auto"는 지정을 지운다. */
+  | { type: "setBeam"; eventId: Id; beam: "auto" | "break" | "join" }
+  | { type: "setVoiceHideRests"; voiceId: Id; hide: boolean };
 
 export class CommandError extends Error {}
 
@@ -121,6 +124,11 @@ function carryToFirst(p: D, deleted: Set<Id>) {
     }
 }
 
+/**
+ * 명령 하나를 초안(draft)에 적용한다.
+ * 명령에 담긴 객체는 복사해서 넣는다: 같은 명령을 시험 적용(produce)한 뒤 다시 적용할 때
+ * Immer가 얼린(freeze) 객체를 그대로 쓰면 이후 수정이 실패하기 때문이다.
+ */
 export function applyCommand(p: D, c: Command): void {
   switch (c.type) {
     case "setTitle":
@@ -132,7 +140,7 @@ export function applyCommand(p: D, c: Command): void {
 
     case "insertMeasures": {
       if (c.index < 0 || c.index > p.measures.length) throw new CommandError("Measure index out of range");
-      p.measures.splice(c.index, 0, ...c.measures);
+      p.measures.splice(c.index, 0, ...structuredClone(c.measures));
       // 맨 앞에 넣으면 시작 이벤트를 새 첫 마디로 옮겨 곡 시작 설정을 유지한다.
       if (c.index === 0 && c.measures.length > 0) {
         const oldFirst = p.measures[c.measures.length]!.id;
@@ -244,7 +252,7 @@ export function applyCommand(p: D, c: Command): void {
     case "addPart": {
       const i = c.index ?? p.parts.length;
       if (i < 0 || i > p.parts.length) throw new CommandError("Part index out of range");
-      p.parts.splice(i, 0, c.part as Draft<Part>);
+      p.parts.splice(i, 0, structuredClone(c.part) as Draft<Part>);
       return;
     }
     case "removePart": {
@@ -264,7 +272,7 @@ export function applyCommand(p: D, c: Command): void {
     case "addVoice": {
       const s = findStaff(p, c.staffId);
       if (s.voices.some((v) => v.number === c.voice.number)) throw new CommandError("Voice number already used");
-      s.voices.push(c.voice as Draft<Voice>);
+      s.voices.push(structuredClone(c.voice) as Draft<Voice>);
       s.voices.sort((a, b) => a.number - b.number);
       return;
     }
@@ -280,7 +288,7 @@ export function applyCommand(p: D, c: Command): void {
         return !overlaps(start, end, e.position.offset, eEnd);
       });
       // 저장 순서는 의미가 없다. 시간 순서는 읽는 쪽(validate, 렌더러)이 마디·오프셋으로 정한다.
-      v.events.push(c.event as Draft<VoiceEvent>);
+      v.events.push(structuredClone(c.event) as Draft<VoiceEvent>);
       return;
     }
     case "deleteEvent": {
@@ -313,11 +321,11 @@ export function applyCommand(p: D, c: Command): void {
           kind: "chord",
           position: e.position,
           duration: e.duration,
-          notes: [c.note],
+          notes: [structuredClone(c.note)],
           ...(e.tupletGroupId ? { tupletGroupId: e.tupletGroupId } : {}),
         };
       } else {
-        e.notes.push(c.note);
+        e.notes.push(structuredClone(c.note));
       }
       return;
     }
@@ -349,6 +357,19 @@ export function applyCommand(p: D, c: Command): void {
             }
           }
       }
+      return;
+    }
+    case "setBeam": {
+      const { voice, index } = findEvent(p, c.eventId);
+      const e = voice.events[index]!;
+      if (c.beam === "auto") delete e.beam;
+      else e.beam = c.beam;
+      return;
+    }
+    case "setVoiceHideRests": {
+      const v = findVoice(p, c.voiceId);
+      if (c.hide) v.hideRests = true;
+      else delete v.hideRests;
       return;
     }
     default: {

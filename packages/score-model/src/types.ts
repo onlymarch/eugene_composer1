@@ -72,6 +72,11 @@ interface EventBase {
   duration: Duration;
   /** 같은 잇단음표 괄호에 속하는 이벤트끼리 공유하는 그룹 ID. */
   tupletGroupId?: Id;
+  /**
+   * 수동 빔 (바로 앞 이벤트와의 관계). 없으면 자동 규칙.
+   * "break": 앞 음표와 빔을 끊고 여기서 새로 시작. "join": 박 경계여도 앞 음표와 잇는다.
+   */
+  beam?: "break" | "join";
 }
 
 /** 한 시점에 울리는 음표 묶음. 단음은 notes가 1개인 화음이다. */
@@ -93,6 +98,8 @@ export interface Voice {
   id: Id;
   number: number;
   events: VoiceEvent[];
+  /** 이 성부의 쉼표를 악보에 그리지 않는다 (재생·시간 계산에는 그대로 있음). 성부 2~4에서 주로 쓴다. */
+  hideRests?: boolean;
 }
 
 export interface Staff {

@@ -60,6 +60,28 @@ describe("MusicXML 내보내기", () => {
     expect(m1).toContain("<backup>");
   });
 
+  it("성부 쉼표 숨기기 → print-object=\"no\", 수동 빔 join → 박을 넘어 한 빔", () => {
+    const p = structuredClone(TEST_SCORES.voices(sequentialIds("v"))); // 시험 악보는 얼린 객체라 복사해서 고친다
+    const v2 = p.parts[0]!.staves[0]!.voices.find((v) => v.number === 2)!;
+    v2.hideRests = true;
+    v2.events.push({ id: "rest-x", kind: "rest", position: { measureId: p.measures[1]!.id, offset: frac(0) }, duration: dur("whole") });
+    let xml = exportMusicXML(p);
+    expect(xml).toContain('<note id="rest-x" print-object="no"><rest/>');
+    // 성부 1 쉼표는 그대로 보인다
+    expect([...xml.matchAll(/print-object="no"/g)]).toHaveLength(1);
+
+    const r = structuredClone(TEST_SCORES.rhythms(sequentialIds("r")));
+    const m0 = r.measures[0]!.id;
+    const v = r.parts[0]!.staves[0]!.voices[0]!;
+    const before = (exportMusicXML(r).split("<measure ")[1]!.match(/<beam number="1">begin<\/beam>/g) ?? []).length;
+    // 셋잇단 마지막 음(C5) 다음 16분음표 D5를 셋잇단 쪽에 잇는다.
+    const d5 = v.events.find((e) => e.position.measureId === m0 && e.kind === "chord" && e.notes[0]!.pitch.step === "D")!;
+    d5.beam = "join";
+    xml = exportMusicXML(r);
+    const after = (xml.split("<measure ")[1]!.match(/<beam number="1">begin<\/beam>/g) ?? []).length;
+    expect(after).toBe(before - 1);
+  });
+
   it("피아노 대보표: <staves>2</staves>, 두 음자리표에 오선 번호가 붙는다", () => {
     const xml = exportMusicXML(TEST_SCORES.piano8(sequentialIds("p")));
     expect(xml).toContain("<staves>2</staves>");

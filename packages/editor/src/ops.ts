@@ -644,3 +644,125 @@ export function spellMidi(midi: number, keyFifths: number): Pitch {
   if (natural) return natural;
   return candidates.find((c) => c.alter === (keyFifths < 0 ? -1 : 1)) ?? candidates[0]!;
 }
+
+// ───────────── 빔·성부 표시 ─────────────
+
+/**
+ * 수동 빔. selection은 같은 성부의 이벤트들(곡 순서 무관).
+ *  - "join": 둘 이상이면 선택한 음들을 하나의 빔으로(첫 음 뒤부터 "앞과 잇기"), 하나면 바로 앞 음과 잇는다.
+ *  - "break": 선택한 각 음에서 빔을 끊고 새로 시작한다.
+ *  - "auto": 지정을 지우고 자동 규칙으로 되돌린다.
+ */
+export function setBeamMode(p: Project, eventIds: Id[], mode: "auto" | "break" | "join"): EditResult {
+  const locs = eventIds.map((id) => locateEvent(p, id)).filter((l): l is EventLocation => !!l);
+  if (!locs.length) return fail("음표를 선택하세요.");
+  const ordered = orderedEvents(p, locs[0]!.voice).filter((e) => eventIds.includes(e.id));
+  const targets = mode === "join" && ordered.length > 1 ? ordered.slice(1) : ordered;
+  const commands: Command[] = targets
+    .filter((e) => (mode === "auto" ? !!e.beam : e.beam !== mode))
+    .map((e) => ({ type: "setBeam", eventId: e.id, beam: mode }));
+  return { ok: true, commands, selectEventId: eventIds.at(-1)! };
+}
+
+export function setVoiceHideRests(p: Project, voiceId: Id, hide: boolean): EditResult {
+  const loc = locateVoice(p, voiceId);
+  if (!loc) return fail("성부를 찾을 수 없습니다.");
+  if (!!loc.voice.hideRests === hide) return { ok: true, commands: [] };
+  return { ok: true, commands: [{ type: "setVoiceHideRests", voiceId, hide }] };
+}
+
+// ───────────── 잇단음표 묶음 길이 ─────────────
+
+/**
+ * 잇단음표 묶음 전체의 길이(span)를 바꾼다. 구성원 길이는 같은 비율로 늘이거나 줄인다.
+ *  예) 8분 셋잇단(4분 길이) → span 2분 → 4분 셋잇단.
+ * 늘어나면 뒤 음표를 덮어쓰고, 줄면 빈 곳을 쉼표로 채운다. 마디선을 넘으면 거부한다.
+ */
+export function changeTupletSpan(p: Project, eventId: Id, span: Duration, ids: IdGenerator): EditResult {
+  const loc = locateEvent(p, eventId);
+  if (!loc?.event.tupletGroupId) return fail("잇단음표를 선택하세요.");
+  if (span.tuplet) return fail("잇단음표 길이로는 쓸 수 없는 길이입니다.");
+  const gid = loc.event.tupletGroupId;
+  const members = loc.voice.events.filter((e) => e.tupletGroupId === gid).sort((a, b) => cmp(a.position.offset, b.position.offset));
+  const oldSpan = members.reduce((s, e) => add(s, durationLength(e.duration)), ZERO);
+  const newSpan = durationLength(span);
+  if (cmp(oldSpan, newSpan) === 0) return { ok: true, commands: [], selectEventId: eventId };
+  const factor = frac(newSpan.n * oldSpan.d, newSpan.d * oldSpan.n);
+  const VALUES = ["whole", "half", "quarter", "eighth", "16th", "32nd", "64th", "128th"] as NoteValue[];
+  const scaled: Duration[] = [];
+  for (const e of members) {
+    const b = baseLength(e.duration.value);
+    const target = frac(b.n * factor.n, b.d * factor.d);
+    const value = VALUES.find((v) => cmp(baseLength(v), target) === 0);
+    if (!value) return fail("이 길이로는 잇단음표를 늘이거나 줄일 수 없습니다. 2배·절반 단위로 바꾸세요.");
+    scaled.push({ ...e.duration, value });
+  }
+  const start = members[0]!.position.offset;
+  const L = measureLength(p, members[0]!.position.measureId);
+  if (gt(add(start, newSpan), L)) return fail("잇단음표가 마디선을 넘습니다.");
+  const commands: Command[] = members.map((e) => ({ type: "deleteEvent", eventId: e.id, remove: true }));
+  let at = start;
+  members.forEach((e, i) => {
+    const event = { ...e, position: { measureId: e.position.measureId, offset: at }, duration: scaled[i]! } as VoiceEvent;
+    commands.push({ type: "insertEvent", voiceId: loc.voice.id, event });
+    at = add(at, durationLength(scaled[i]!));
+  });
+  const r = withRestFill(p, commands, ids);
+  return r.ok ? { ...r, selectEventId: eventId } : r;
+}
+
+// ───────────── 다른 성부로 옮기기 ─────────────
+
+/**
+ * 선택한 음표를 같은 오선의 다른 성부(1~4)로 옮긴다. 대상 성부가 없으면 만든다.
+ *  - 원래 자리는 쉼표가 된다(성부 2~4에서 음표가 모두 빠진 마디는 쉼표도 지워진다).
+ *  - 대상 성부의 같은 시간 자리에 있던 것은 덮어쓴다.
+ *  - 잇단음표는 묶음 전체를 옮긴다. 쉼표만 고른 경우는 옮길 것이 없다.
+ *  - 붙임줄은 같은 성부 안에서만 유지된다(성부가 갈리면 정리 단계에서 지워진다).
+ */
+export function moveToVoice(p: Project, eventIds: Id[], number: number, ids: IdGenerator): EditResult {
+  if (!Number.isInteger(number) || number < 1 || number > 4) return fail("성부 번호는 1~4입니다.");
+  const picked = new Map<Id, EventLocation>();
+  for (const id of eventIds) {
+    const loc = locateEvent(p, id);
+    if (!loc || loc.voice.number === number) continue;
+    if (loc.event.tupletGroupId) {
+      for (const e of loc.voice.events)
+        if (e.tupletGroupId === loc.event.tupletGroupId) picked.set(e.id, { ...loc, event: e });
+    } else if (loc.event.kind === "chord") picked.set(id, loc);
+  }
+  if (!picked.size) return fail("옮길 음표를 선택하세요 (이미 그 성부에 있거나 쉼표만 골랐습니다).");
+  const pre: Command[] = [];
+  const del: Command[] = [];
+  const ins: Command[] = [];
+  const targetOf = new Map<Id, Id>();
+  const groupMap = new Map<Id, Id>();
+  const selected: Id[] = [];
+  for (const [id, loc] of picked) {
+    let target = targetOf.get(loc.staff.id);
+    if (!target) {
+      const v = voiceForStaff(p, loc.staff.id, number, ids)!;
+      pre.push(...v.commands);
+      target = v.voiceId;
+      targetOf.set(loc.staff.id, target);
+    }
+    const e = loc.event;
+    let moved: VoiceEvent;
+    if (e.tupletGroupId) {
+      del.push({ type: "deleteEvent", eventId: id, remove: true });
+      const g = groupMap.get(e.tupletGroupId) ?? ids();
+      groupMap.set(e.tupletGroupId, g);
+      moved = { ...e, id: ids(), tupletGroupId: g } as VoiceEvent;
+    } else {
+      del.push({ type: "deleteEvent", eventId: id });
+      const { beam: _b, ...rest } = e;
+      void _b;
+      moved = { ...rest, id: ids() } as VoiceEvent;
+    }
+    ins.push({ type: "insertEvent", voiceId: target, event: moved });
+    if (moved.kind === "chord") selected.push(moved.id);
+  }
+  const r = withRestFill(p, [...pre, ...del, ...ins], ids);
+  if (!r.ok) return r;
+  return { ok: true, commands: r.commands, selectEventId: selected.at(-1) };
+}

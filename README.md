@@ -11,7 +11,7 @@
 | M1 | Score Model (데이터·시간축·편집 명령·Undo·저장 형식) | 완료 |
 | M1.5 | 렌더러 비교, 기본 MusicXML 내보내기 | 완료 ([보고서](docs/renderer-spike.md)). 라이선스 결정으로 OSMD 채택 |
 | M2 | 기본 작곡 웹앱 (화면·입력·재생·저장·내보내기) | 완료: 8.3 체크리스트 10/10 자동 시험 통과 (데스크톱 Chromium) |
-| M3-a | 리듬 표기: 붙임줄·마디선 자동 분할·재마디화·잇단음표·겹점·성부 2~4 | 진행 중 (브랜치 `claude/m3-notation`). 자동 시험 14/14 통과. 수동 빔·성부별 쉼표 숨기기 남음 ([지원표](docs/notation-support.md)) |
+| M3-a | 리듬 표기: 붙임줄·마디선 자동 분할·재마디화·잇단음표·겹점·성부 2~4·수동 빔·쉼표 숨기기 | 완료 (브랜치 `claude/m3-notation`). 자동 시험 15/15 통과 ([지원표](docs/notation-support.md)) |
 | M3-b·c | 표현 기호, 편성·레이아웃 | 미착수 |
 
 웹앱에서 악보를 만들고, 입력·편집·재생·저장·내보내기를 할 수 있습니다.
@@ -44,7 +44,7 @@ pnpm build           # 웹앱 빌드 → apps/web/dist
 pnpm e2e   # 결과: docs/m2-e2e/results.json, 스크린숏
 ```
 
-키보드: N 입력 모드 · A–G 음 · Shift+A–G 화음 · 2–7 음길이(32분~온음표) · . 점 · Shift+. 겹점 · Shift+2~7 잇단음표 · 0 쉼표 · T 붙임줄 · Alt+1~4 성부 · ↑↓ 반음 · Ctrl+↑↓ 옥타브 · +/−/= 임시표 · Delete 삭제 · Shift+클릭 범위 선택 · Ctrl+A 성부 전체 · Ctrl+Z/Y · Ctrl+S · Space 재생
+키보드: N 입력 모드 · A–G 음 · Shift+A–G 화음 · 2–7 음길이(32분~온음표) · . 점 · Shift+. 겹점 · Shift+2~7 잇단음표 · 0 쉼표 · T 붙임줄 · Alt+1~4 성부 · Alt+Shift+1~4 성부로 옮기기 · ↑↓ 반음 · Ctrl+↑↓ 옥타브 · +/−/= 임시표 · Delete 삭제 · Shift+클릭 범위 선택 · Ctrl+A 성부 전체 · Ctrl+Z/Y · Ctrl+S · Space 재생
 
 렌더러 비교를 다시 실행하려면 Playwright와 Chromium이 필요합니다.
 

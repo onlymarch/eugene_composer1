@@ -79,6 +79,11 @@ function buildLayout(osmd: Any, project: Project, container: HTMLElement): Score
   // 성부 번호는 내보내기와 같은 규칙(오선 안 번호 n → MusicXML voice = 오선번호×4−4+n)으로 붙어 온다.
   // 키에 성부를 넣어야 두 성부가 같은 시점에 같은 음·쉼표를 가질 때 섞이지 않는다.
   const xmlVoice = new Map<Id, number>();
+  // 쉼표 숨기기 성부의 쉼표. OSMD 3.0.0은 쉼표의 print-object="no"를 무시하고 그리므로 그린 뒤 감춘다.
+  const hiddenRests = new Set<Id>();
+  for (const part of project.parts)
+    for (const st of part.staves)
+      for (const v of st.voices) if (v.hideRests) for (const e of v.events) if (e.kind === "rest") hiddenRests.add(e.id);
   project.parts.forEach((part) =>
     part.staves.forEach((st, k) => {
       for (const v of st.voices) for (const e of v.events) xmlVoice.set(e.id, (k + 1) * 4 - 4 + v.number);
@@ -126,6 +131,10 @@ function buildLayout(osmd: Any, project: Project, container: HTMLElement): Score
           if (!group) continue;
           if (gns[0].sourceNote.isRest()) {
             const rest = candidates.find((e) => e.kind === "rest");
+            if (rest && hiddenRests.has(rest.id)) {
+              (group as SVGElement).style.display = "none";
+              continue;
+            }
             if (rest) add({ id: rest.id, kind: "rest", eventId: rest.id, group, head: group, measureIndex: mi, staffIndex: si });
             else if (!hasEvents.has(`${mi}|${si}`))
               add({ id: measureRestId(staves[si]!.id, measureId), kind: "mrest", eventId: null, group, head: group, measureIndex: mi, staffIndex: si });

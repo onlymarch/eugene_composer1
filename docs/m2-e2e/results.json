@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-21T00:34:14.838Z",
+  "date": "2026-12-21T00:41:02.465Z",
   "browser": "chromium (Playwright 1.63.0), 1280×900",
   "pageErrors": [],
-  "passed": 14,
-  "total": 14,
+  "passed": 15,
+  "total": 15,
   "results": [
     {
       "id": 1,
@@ -228,7 +228,7 @@
         {
           "name": "모든 음의 음높이·시작·길이가 악보 계산값과 일치(오차 < 2ms)",
           "ok": true,
-          "detail": "[{\"midi\":72,\"start\":0,\"dur\":0.6000000000000001},{\"midi\":75,\"start\":0.6000000000000001,\"dur\":0.29999999999999966},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.5999999999999999}] vs [{\"midi\":72,\"start\":0,\"dur\":0.6},{\"midi\":75,\"start\":0.6,\"dur\":0.3},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.6}]"
+          "detail": "[{\"midi\":72,\"start\":0,\"dur\":0.6000000000000001},{\"midi\":75,\"start\":0.6,\"dur\":0.29999999999999966},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.5999999999999999}] vs [{\"midi\":72,\"start\":0,\"dur\":0.6},{\"midi\":75,\"start\":0.6,\"dur\":0.3},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.6}]"
         }
       ]
     },
@@ -270,7 +270,7 @@
         {
           "name": "화음의 위 음표머리 클릭 → 그 음만 선택",
           "ok": true,
-          "detail": "nfd2cad9b9bff495 vs nfd2cad9b9bff495"
+          "detail": "nf390eadf9602400 vs nf390eadf9602400"
         }
       ]
     },
@@ -372,6 +372,48 @@
           "name": "Alt+1 → 커서가 성부 1로",
           "ok": true,
           "detail": "[1,1]"
+        },
+        {
+          "name": "검증 오류 0건",
+          "ok": true,
+          "detail": "0"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "(M3-a) 성부 옮기기·쉼표 숨기기·잇단음표 길이·수동 빔",
+      "pass": true,
+      "checks": [
+        {
+          "name": "Alt+Shift+1 → 성부 2의 E가 성부 1 같은 자리로, 성부 2 자리는 쉼표",
+          "ok": true,
+          "detail": "0/1:C/eighth(3:2) 1/12:D/eighth(3:2) 1/6:E/eighth(3:2) 1/4:C/16th(5:4) 3/10:D/16th(5:4) 7/20:E/16th(5:4) 2/5:F/16th(5:4) 9/20:G/16th(5:4) 1/2:E/half | 0/1:E/half 1/2:R/half"
+        },
+        {
+          "name": "성부 2 쉼표가 처음에는 그려짐",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "name": "쉼표 숨김 → 모델 표시 켜짐, 쉼표는 데이터에 남고 화면에서 사라짐",
+          "ok": true,
+          "detail": "true true 0"
+        },
+        {
+          "name": "셋잇단 음 선택 후 6 → 4분 셋잇단(2분 길이), 뒤 다섯잇단 덮어씀",
+          "ok": true,
+          "detail": "0/1:C/quarter(3:2) 1/6:D/quarter(3:2) 1/3:E/quarter(3:2) 1/2:E/half"
+        },
+        {
+          "name": "8분 4개 선택 → 빔 잇기: 2~4번째 음에 join",
+          "ok": true,
+          "detail": "-,join,join,join"
+        },
+        {
+          "name": "Undo로 빔 지정 해제, Redo로 복구",
+          "ok": true,
+          "detail": "-,-,-,-"
         },
         {
           "name": "검증 오류 0건",

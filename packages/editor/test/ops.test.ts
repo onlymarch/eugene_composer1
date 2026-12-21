@@ -29,6 +29,10 @@ import {
   notateLength,
   createTuplet,
   removeTuplet,
+  changeTupletSpan,
+  moveToVoice,
+  setBeamMode,
+  voiceForStaff,
   toggleTie,
 } from "../src/index.js";
 
@@ -348,6 +352,86 @@ describe("성부", () => {
     expect(voiceEvents(state).map(describeEv)).toEqual(["E5:whole"]);
     expect(validateProject(state.project).filter((i) => i.severity === "error")).toEqual([]);
     expect(voiceForStaff(state.project, staffId, 5, ids)).toBeNull();
+  });
+});
+
+describe("M3-a 잔여: 수동 빔·잇단음표 길이·성부 이동", () => {
+  const tup = (e: VoiceEvent) => (e.duration.tuplet ? `(${e.duration.tuplet.actual}:${e.duration.tuplet.normal})` : "");
+  const eighths = (state: EditorState, ids: ReturnType<typeof sequentialIds>, rh: string, m: (i: number) => string) => {
+    let cur: Cursor = { voiceId: rh, measureId: m(0), offset: ZERO };
+    for (const p of ["C5", "D5", "E5", "F5"]) {
+      const r = enterAtCursor(state.project, cur, { kind: "chord", pitches: [parsePitch(p)] }, dur("eighth"), ids);
+      state = apply(state, r);
+      if (r.ok) cur = r.cursor!;
+    }
+    return state;
+  };
+  const groups = async (s: EditorState) => {
+    const { beamGroups } = await import("@composer-ai/score-model");
+    const evs = voiceEvents(s);
+    return beamGroups(evs, frac(1, 4)).map((g) => g.map((id) => describeEv(evs.find((e) => e.id === id)!)));
+  };
+
+  it("수동 빔: 박을 넘어 잇기, 중간에서 끊기, 자동으로 되돌리기", async () => {
+    let { state, ids, rh, m } = setup();
+    state = eighths(state, ids, rh, m);
+    expect(await groups(state)).toEqual([["C5:eighth", "D5:eighth"], ["E5:eighth", "F5:eighth"]]);
+    const evs = voiceEvents(state).filter((e) => e.kind === "chord");
+    state = apply(state, setBeamMode(state.project, evs.map((e) => e.id), "join"));
+    expect(await groups(state)).toEqual([["C5:eighth", "D5:eighth", "E5:eighth", "F5:eighth"]]);
+    state = apply(state, setBeamMode(state.project, [evs[1]!.id], "break"));
+    expect(await groups(state)).toEqual([["D5:eighth", "E5:eighth", "F5:eighth"]]); // C5는 홀로
+    state = apply(state, setBeamMode(state.project, evs.map((e) => e.id), "auto"));
+    expect(await groups(state)).toEqual([["C5:eighth", "D5:eighth"], ["E5:eighth", "F5:eighth"]]);
+  });
+
+  it("잇단음표 묶음 길이: 8분 셋잇단 → 4분 셋잇단(뒤 덮어씀) → 16분 셋잇단(빈 곳 쉼표)", () => {
+    let { state, ids, rh, m } = setup();
+    const r = createTuplet(state.project, { voiceId: rh, measureId: m(0), offset: ZERO }, dur("quarter"), { actual: 3, normal: 2 }, ids);
+    state = apply(state, r);
+    let cur = r.ok ? r.cursor! : ({} as Cursor);
+    for (const p of ["C5", "D5", "E5", "F5"]) {
+      const x = enterAtCursor(state.project, cur, { kind: "chord", pitches: [parsePitch(p)] }, dur("quarter"), ids);
+      state = apply(state, x);
+      if (x.ok) cur = x.cursor!;
+    }
+    const first = voiceEvents(state)[0]!.id;
+    state = apply(state, changeTupletSpan(state.project, first, dur("half"), ids));
+    expect(voiceEvents(state).map((e) => describeEv(e) + tup(e))).toEqual(["C5:quarter(3:2)", "D5:quarter(3:2)", "E5:quarter(3:2)", "r:half"]);
+    state = apply(state, changeTupletSpan(state.project, first, dur("eighth"), ids));
+    expect(voiceEvents(state).map((e) => describeEv(e) + tup(e))).toEqual(["C5:16th(3:2)", "D5:16th(3:2)", "E5:16th(3:2)", "r:eighth", "r:quarter", "r:half"]);
+    expect(changeTupletSpan(state.project, first, dur("quarter", 1), ids).ok).toBe(false);
+    expect(validateProject(state.project).filter((i) => i.severity === "error")).toEqual([]);
+  });
+
+  it("다른 성부로 옮기기: 원래 자리는 쉼표, 대상 성부가 생기고 다시 1로 되돌리면 성부 2 쉼표는 사라진다", () => {
+    let { state, ids, rh, m } = setup();
+    state = eighths(state, ids, rh, m);
+    const d5 = voiceEvents(state)[1]!.id;
+    const r = moveToVoice(state.project, [d5], 2, ids);
+    state = apply(state, r);
+    expect(voiceEvents(state).map(describeEv)).toEqual(["C5:eighth", "r:eighth", "E5:eighth", "F5:eighth", "r:half"]);
+    const staff = () => state.project.parts[0]!.staves[0]!;
+    const v2 = () => staff().voices.find((v) => v.number === 2)!;
+    expect(v2().events.map(describeEv).sort()).toEqual(["D5:eighth", "r:eighth", "r:half", "r:quarter"].sort());
+    const moved = r.ok ? r.selectEventId! : "";
+    state = apply(state, moveToVoice(state.project, [moved], 1, ids));
+    expect(voiceEvents(state).map(describeEv)).toEqual(["C5:eighth", "D5:eighth", "E5:eighth", "F5:eighth", "r:half"]);
+    expect(v2().events).toEqual([]);
+    expect(voiceForStaff(state.project, staff().id, 2, ids)!.commands).toEqual([]);
+    expect(validateProject(state.project).filter((i) => i.severity === "error")).toEqual([]);
+  });
+
+  it("잇단음표는 묶음째 옮긴다", () => {
+    let { state, ids, rh, m } = setup();
+    const r = createTuplet(state.project, { voiceId: rh, measureId: m(0), offset: ZERO }, dur("quarter"), { actual: 3, normal: 2 }, ids);
+    state = apply(state, r);
+    state = apply(state, enterAtCursor(state.project, r.ok ? r.cursor! : ({} as Cursor), { kind: "chord", pitches: [parsePitch("G4")] }, dur("quarter"), ids));
+    state = apply(state, moveToVoice(state.project, [voiceEvents(state)[0]!.id], 2, ids));
+    const v2 = state.project.parts[0]!.staves[0]!.voices.find((v) => v.number === 2)!;
+    expect(v2.events.filter((e) => e.tupletGroupId).sort((a, b) => a.position.offset.n / a.position.offset.d - b.position.offset.n / b.position.offset.d).map((e) => describeEv(e) + tup(e))).toEqual(["G4:eighth(3:2)", "r:eighth(3:2)", "r:eighth(3:2)"]);
+    expect(voiceEvents(state).every((e) => !e.tupletGroupId)).toBe(true);
+    expect(validateProject(state.project).filter((i) => i.severity === "error")).toEqual([]);
   });
 });
 

@@ -1,3 +1,4 @@
+import * as ed from "@composer-ai/editor";
 import { exportMidi, exportMusicXML } from "@composer-ai/io";
 import { canRedo, canUndo, CLEFS, type Clef, INSTRUMENTS, type NoteValue, serializeProject, type Step } from "@composer-ai/score-model";
 import { useEffect, useState } from "react";
@@ -47,6 +48,7 @@ const SAVE_LABEL = { saved: "저장됨", saving: "저장 중…", failed: "저�
 
 export function Editor({ store, onHome }: { store: Store; onHome: () => void }) {
   const s = useStore(store, (x) => x);
+  const hideRests = (() => { const c = s.cursor; return !!(c && ed.locateVoice(s.editor.project, c.voiceId)?.voice.hideRests); })();
   const p = s.editor.project;
   const [panel, setPanel] = useState<"none" | "score" | "parts" | "file">("none");
 
@@ -151,7 +153,19 @@ export function Editor({ store, onHome }: { store: Store; onHome: () => void }) 
               {n}
             </button>
           ))}
+          <button className={hideRests ? "on" : ""} onClick={() => store.toggleHideRests()} title="지금 성부의 쉼표 숨기기·보이기">쉼표 숨김</button>
         </span>
+        <select
+          aria-label="빔"
+          title="선택한 음표의 빔"
+          value=""
+          onChange={(e) => e.target.value && store.setBeam(e.target.value as "auto" | "break" | "join")}
+        >
+          <option value="">빔…</option>
+          <option value="join" title="앞 음과 잇기. 여러 음을 골랐으면 하나의 빔으로">잇기</option>
+          <option value="break" title="이 음에서 빔을 끊고 새로 시작">끊기</option>
+          <option value="auto">자동</option>
+        </select>
         <button onClick={() => store.toggleTie()} title="붙임줄 (T)" aria-label="붙임줄">⁀</button>
         <span className="sep" />
         <button onClick={() => store.setAlter(1)} title="올림표 (+)" aria-label="올림표">♯</button>
@@ -220,7 +234,7 @@ export function Editor({ store, onHome }: { store: Store; onHome: () => void }) 
       <footer className="bottom">
         <Piano onKey={(midi, chord) => store.enterMidi(midi, chord)} />
         <div className="hint small">
-          N 입력 모드 · A–G 음 입력 · Shift+A–G 화음 · 2–7 음길이 · . 점 · Shift+. 겹점 · Shift+2~7 잇단음표 · 0 쉼표 · T 붙임줄 · Alt+1~4 성부 · ↑↓ 반음 · Ctrl+↑↓ 옥타브 · +/− 임시표 · Shift+클릭 범위 선택 · Ctrl+A 성부 전체 · Space 재생 · 소리: 임시 합성음
+          N 입력 모드 · A–G 음 입력 · Shift+A–G 화음 · 2–7 음길이 · . 점 · Shift+. 겹점 · Shift+2~7 잇단음표 · 0 쉼표 · T 붙임줄 · Alt+1~4 성부 · Alt+Shift+1~4 성부로 옮기기 · ↑↓ 반음 · Ctrl+↑↓ 옥타브 · +/− 임시표 · Shift+클릭 범위 선택 · Ctrl+A 성부 전체 · Space 재생 · 소리: 임시 합성음
         </div>
       </footer>
     </div>
@@ -310,6 +324,7 @@ function handleKey(store: Store, e: KeyboardEvent) {
     return;
   }
   if (e.altKey && !e.shiftKey && /^Digit[1-4]$/.test(e.code)) return done(), store.setVoice(Number(e.code.slice(5)));
+  if (e.altKey && e.shiftKey && /^Digit[1-4]$/.test(e.code)) return done(), store.moveSelectionToVoice(Number(e.code.slice(5)));
   if (e.shiftKey && !e.altKey) {
     const tp = TUPLETS.find((x) => x.code === e.code);
     if (tp) {

@@ -321,7 +321,9 @@ class Store {
     if (!this.state.inputMode && this.state.selection.length) {
       const sel = this.primary!;
       const loc = ed.locateEvent(this.project, sel);
-      if (loc) this.apply(ed.changeDuration(this.project, sel, { ...d, dots: loc.event.duration.dots }, ids), "길이 변경");
+      // 잇단음표 구성원을 고른 채 길이를 고르면 묶음 전체 길이를 바꾼다.
+      if (loc?.event.tupletGroupId) this.apply(ed.changeTupletSpan(this.project, sel, d, ids), "잇단음표 길이 변경");
+      else if (loc) this.apply(ed.changeDuration(this.project, sel, { ...d, dots: loc.event.duration.dots }, ids), "길이 변경");
       return;
     }
     // 새 음길이를 고르면 점은 해제한다 (점음표는 다시 . 키로 켠다).
@@ -356,6 +358,28 @@ class Store {
     if (loc.voice.number === n) return;
     const voiceId = this.voiceIn(loc.staff.id);
     if (voiceId) this.set({ cursor: { ...c, voiceId }, selection: [], noteId: null, voice: n });
+  }
+
+  /** 수동 빔: 선택한 음들에 적용. */
+  setBeam(mode: "auto" | "break" | "join") {
+    if (!this.state.selection.length) return this.error("빔을 바꿀 음표를 선택하세요.");
+    const label = { auto: "빔 자동", break: "빔 끊기", join: "빔 잇기" }[mode];
+    this.apply(ed.setBeamMode(this.project, this.state.selection, mode), label, { selection: this.state.selection });
+  }
+
+  /** 지금 성부(커서가 있는 성부)의 쉼표 숨기기·보이기. */
+  toggleHideRests() {
+    const c = this.state.cursor;
+    const loc = c ? ed.locateVoice(this.project, c.voiceId) : null;
+    if (!loc) return this.error("성부를 먼저 고르세요.");
+    const hide = !loc.voice.hideRests;
+    this.apply(ed.setVoiceHideRests(this.project, loc.voice.id, hide), hide ? `성부 ${loc.voice.number} 쉼표 숨기기` : `성부 ${loc.voice.number} 쉼표 보이기`);
+  }
+
+  /** 선택한 음표를 n번 성부로 옮긴다 (Alt+Shift+1~4). */
+  moveSelectionToVoice(n: number) {
+    if (!this.state.selection.length) return this.error("옮길 음표를 선택하세요.");
+    if (this.apply(ed.moveToVoice(this.project, this.state.selection, n, ids), `성부 ${n}(으)로 옮기기`)) this.set({ voice: n });
   }
 
   /** 겹점 켜기·끄기. 선택한 음표가 있으면 그 길이를 바꾼다. */

@@ -226,7 +226,7 @@ export function exportMusicXML(p: Project): string {
             if (vi === 0) {
               moveTo(frac(0), voiceNo, staffNo);
               out.push(
-                `<note id="${measureRestId(s.id, m.id)}"><rest measure="yes"/><duration>${dv(mLen)}</duration><voice>${voiceNo}</voice>${multi ? `<staff>${staffNo}</staff>` : ""}</note>`,
+                `<note id="${measureRestId(s.id, m.id)}"${v.hideRests ? ' print-object="no"' : ""}><rest measure="yes"/><duration>${dv(mLen)}</duration><voice>${voiceNo}</voice>${multi ? `<staff>${staffNo}</staff>` : ""}</note>`,
               );
               cursor = mLen;
               for (const c of midClefs) {
@@ -252,7 +252,7 @@ export function exportMusicXML(p: Project): string {
               out.push(`<attributes>${clefXml(c.clef.sign, c.clef.line, c.clef.octaveChange, staffNo, multi)}</attributes>`);
             }
             moveTo(e.position.offset, voiceNo, staffNo);
-            writeEvent(e, voiceNo, staffNo, multi, acc, beamOf.get(e.id), tupletEdges, pendingTies, tieKey, stem);
+            writeEvent(e, voiceNo, staffNo, multi, acc, beamOf.get(e.id), tupletEdges, pendingTies, tieKey, stem, !!v.hideRests);
             cursor = add(e.position.offset, durationLength(e.duration));
           }
           for (const c of clefQueue) {
@@ -278,6 +278,7 @@ export function exportMusicXML(p: Project): string {
     pendingTies: Map<string, Pitch[]>,
     tieKey: string,
     stem: "up" | "down" | null,
+    hideRest: boolean,
   ) {
     const d = dv(durationLength(e.duration));
     const common = (tieXml: string, notations: string[]) => {
@@ -302,7 +303,7 @@ export function exportMusicXML(p: Project): string {
     if (e.kind === "rest") {
       const { s } = common("", []);
       const nt = tupNotation ? `<notations>${tupNotation}</notations>` : "";
-      out.push(`<note id="${esc(e.id)}"><rest/>${s}${tm}${staffXml}${nt}</note>`);
+      out.push(`<note id="${esc(e.id)}"${hideRest ? ' print-object="no"' : ""}><rest/>${s}${tm}${staffXml}${nt}</note>`);
       pendingTies.delete(tieKey);
       return;
     }

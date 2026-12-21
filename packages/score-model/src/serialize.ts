@@ -11,6 +11,8 @@ import { type Issue, validateProject } from "./validate.js";
  *   { "format": "composer-ai-project", "schemaVersion": 1, "project": { ... } }
  *
  * 스키마가 바뀌면 schemaVersion을 올리고 MIGRATIONS에 이전 버전 → 다음 버전 변환을 추가한다.
+ * 선택(optional) 필드만 더하는 변경은 이전 파일을 그대로 읽을 수 있으므로 버전을 올리지 않는다
+ * (M3에서 추가: 이벤트 beam, 성부 hideRests).
  * 이전 버전 파일은 차례로 변환한 뒤 현재 스키마로 검증한다.
  */
 export const FORMAT_ID = "composer-ai-project";
@@ -39,7 +41,13 @@ const NoteS = z.object({
   tieToNext: z.boolean().optional(),
   forceAccidental: z.boolean().optional(),
 });
-const EventBase = { id: Id, position: PositionS, duration: DurationS, tupletGroupId: Id.optional() };
+const EventBase = {
+  id: Id,
+  position: PositionS,
+  duration: DurationS,
+  tupletGroupId: Id.optional(),
+  beam: z.enum(["break", "join"]).optional(),
+};
 const VoiceEventS = z.discriminatedUnion("kind", [
   z.object({ ...EventBase, kind: z.literal("chord"), notes: z.array(NoteS) }),
   z.object({ ...EventBase, kind: z.literal("rest") }),
@@ -82,7 +90,9 @@ export const ProjectSchema = z.object({
         z.object({
           id: Id,
           clefs: z.array(z.object({ id: Id, position: PositionS, clef: ClefS })),
-          voices: z.array(z.object({ id: Id, number: z.number().int().positive(), events: z.array(VoiceEventS) })),
+          voices: z.array(
+            z.object({ id: Id, number: z.number().int().positive(), events: z.array(VoiceEventS), hideRests: z.boolean().optional() }),
+          ),
         }),
       ),
     }),

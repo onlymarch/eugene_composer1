@@ -593,6 +593,79 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
       ]);
     }
 
+    // ── 15. (M3-a) 다른 성부로 옮기기·성부 쉼표 숨기기·잇단음표 묶음 길이·수동 빔 ──
+    {
+      const p = page2;
+      await rendered(p);
+      let mm = await model(p);
+      const staffOf = (proj) => proj.parts[0].staves[1];
+      const mIdx = (proj, e) => proj.measures.findIndex((x) => x.id === e.position.measureId);
+      const sortEv = (a, b) => a.position.offset.n / a.position.offset.d - b.position.offset.n / b.position.offset.d;
+      const v2of = (proj) => staffOf(proj).voices.find((v) => v.number === 2);
+      const trip0 = staffOf(mm.project).voices[0].events.find((e) => e.kind === "chord" && e.duration.tuplet && e.duration.tuplet.actual === 3);
+      const k = mIdx(mm.project, trip0);
+      const descV = (proj, num) => {
+        const v = staffOf(proj).voices.find((x) => x.number === num);
+        return (v ? v.events : []).filter((e) => mIdx(proj, e) === k).sort(sortEv)
+          .map((e) => `${e.position.offset.n}/${e.position.offset.d}:${e.kind === "rest" ? "R" : e.notes[0].pitch.step}/${e.duration.value}${".".repeat(e.duration.dots)}${e.duration.tuplet ? `(${e.duration.tuplet.actual}:${e.duration.tuplet.normal})` : ""}`).join(" ");
+      };
+      // (1) 성부 2의 두 번째 E(2분)를 성부 1로 옮긴다 (Alt+Shift+1)
+      const e2 = v2of(mm.project).events.filter((e) => mIdx(mm.project, e) === k && e.kind === "chord").sort(sortEv)[1];
+      await clickNote(p, e2.notes[0].id);
+      await key(p, "Alt+Shift+1");
+      await rendered(p);
+      mm = await model(p);
+      const v1a = descV(mm.project, 1), v2a = descV(mm.project, 2);
+      const restId = v2of(mm.project).events.find((e) => mIdx(mm.project, e) === k && e.kind === "rest").id;
+      const restDrawn0 = await S(p, (id) => window.__layout.elements(id).length, restId);
+      // (2) 성부 2 쉼표 숨기기: 성부 2 음표를 골라 커서를 성부 2에 두고 버튼
+      const e1 = v2of(mm.project).events.find((e) => mIdx(mm.project, e) === k && e.kind === "chord");
+      await clickNote(p, e1.notes[0].id);
+      await p.getByRole("button", { name: "쉼표 숨김" }).click();
+      await rendered(p);
+      mm = await model(p);
+      const hidden = !!v2of(mm.project).hideRests;
+      const restDrawn1 = await S(p, (id) => window.__layout.elements(id).length, restId);
+      const restStill = v2of(mm.project).events.some((e) => e.id === restId);
+      // (3) 잇단음표 묶음 길이: 셋잇단(8분, 4분 길이) 음을 고르고 6(2분) → 4분 셋잇단(2분 길이)
+      const trip = staffOf(mm.project).voices[0].events.find((e) => e.kind === "chord" && e.duration.tuplet && e.duration.tuplet.actual === 3);
+      await clickNote(p, trip.notes[0].id);
+      await key(p, "6");
+      await rendered(p);
+      mm = await model(p);
+      const v1b = descV(mm.project, 1);
+      // (4) 수동 빔: 다음 마디(낮은 오선 성부 1)에 8분음표 4개 → 전체 선택 → "앞 음과 잇기"
+      await clickMeasureRest(p, 1, k + 1);
+      await setInput(p, true);
+      await keys(p, ["4", "c", "d", "e", "f"]);
+      await setInput(p, false);
+      await rendered(p);
+      mm = await model(p);
+      const eights = staffOf(mm.project).voices[0].events.filter((e) => mIdx(mm.project, e) === k + 1 && e.kind === "chord").sort(sortEv);
+      await clickNote(p, eights[0].notes[0].id);
+      await clickNote(p, eights[3].notes[0].id, { modifiers: ["Shift"] });
+      await p.getByLabel("빔").selectOption("join");
+      await rendered(p);
+      mm = await model(p);
+      const beams = staffOf(mm.project).voices[0].events.filter((e) => mIdx(mm.project, e) === k + 1 && e.kind === "chord").sort(sortEv).map((e) => e.beam ?? "-").join(",");
+      await key(p, "Control+z");
+      mm = await model(p);
+      const beamsUndo = staffOf(mm.project).voices[0].events.filter((e) => mIdx(mm.project, e) === k + 1 && e.kind === "chord").map((e) => e.beam ?? "-").join(",");
+      await key(p, "Control+y");
+      await rendered(p);
+      const errs = await S(p, () => window.__composer.state.issues.filter((x) => x.severity === "error").length);
+      await shot(p, "15-voice-move-hide-beam.png");
+      record(15, "(M3-a) 성부 옮기기·쉼표 숨기기·잇단음표 길이·수동 빔", [
+        check("Alt+Shift+1 → 성부 2의 E가 성부 1 같은 자리로, 성부 2 자리는 쉼표", v1a.endsWith("1/2:E/half") && v2a === "0/1:E/half 1/2:R/half", `${v1a} | ${v2a}`),
+        check("성부 2 쉼표가 처음에는 그려짐", restDrawn0 > 0, restDrawn0),
+        check("쉼표 숨김 → 모델 표시 켜짐, 쉼표는 데이터에 남고 화면에서 사라짐", hidden && restStill && restDrawn1 === 0, `${hidden} ${restStill} ${restDrawn1}`),
+        check("셋잇단 음 선택 후 6 → 4분 셋잇단(2분 길이), 뒤 다섯잇단 덮어씀", v1b === "0/1:C/quarter(3:2) 1/6:D/quarter(3:2) 1/3:E/quarter(3:2) 1/2:E/half", v1b),
+        check("8분 4개 선택 → 빔 잇기: 2~4번째 음에 join", beams === "-,join,join,join", beams),
+        check("Undo로 빔 지정 해제, Redo로 복구", beamsUndo === "-,-,-,-", beamsUndo),
+        check("검증 오류 0건", errs === 0, errs),
+      ]);
+    }
+
     // 재생 강조 스크린숏 (참고용)
     await key(page2, " ");
     await page2.waitForTimeout(900);

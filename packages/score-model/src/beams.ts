@@ -10,7 +10,9 @@ import type { Id, TimeSignatureEvent, VoiceEvent } from "./types.js";
  *  - 8분음표 이하의 연속된 음표만 묶고, 쉼표는 빔을 끊는다.
  *  - 2개 이상일 때만 빔을 만든다.
  *  - 잇단음표 묶음은 박 경계와 상관없이 묶음 안에서만 묶는다(묶음 밖 음표와는 빔을 잇지 않는다).
- * 사용자 지정 빔(수동 분리·연결)은 M3에서 이벤트 속성으로 추가한다.
+ *  - 수동 지정(이벤트 beam 속성)이 자동 규칙보다 우선한다:
+ *    "break"는 앞 음표와 끊고, "join"은 박 경계·잇단음표 경계여도 바로 앞 음표와 잇는다.
+ *    쉼표나 4분음표 이상, 시간상 떨어진 음표와는 지정해도 잇지 않는다.
  */
 export function beatGroupLength(ts: Pick<TimeSignatureEvent, "numerator" | "denominator">): Fraction {
   if (ts.denominator === 8 && ts.numerator % 3 === 0 && ts.numerator > 3) return frac(3, 8);
@@ -45,7 +47,9 @@ export function beamGroups(events: readonly VoiceEvent[], beatGroup: Fraction): 
     const key = e.tupletGroupId ? `t:${e.tupletGroupId}` : `b:${Math.floor(q.n / q.d)}`;
     const end = add(e.position.offset, durationLength(e.duration));
     // 끝이 박 경계를 넘으면(예: 6/8 첫 박의 셋째 8분음표 다음 16분) 다음 박과 묶지 않는다.
-    if (!beamable || key !== runKey || !runEnd || !eq(runEnd, e.position.offset)) flush();
+    const contiguous = !!runEnd && eq(runEnd, e.position.offset);
+    const sameGroup = e.beam === "join" ? true : e.beam === "break" ? false : key === runKey;
+    if (!beamable || !sameGroup || !contiguous) flush();
     if (beamable) {
       run.push(e);
       runKey = key;
