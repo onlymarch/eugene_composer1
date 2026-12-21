@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-21T19:55:32.726Z",
+  "date": "2026-12-21T20:22:06.059Z",
   "browser": "chromium (Playwright 1.63.0), 1280×900",
   "pageErrors": [],
   "passed": 24,
@@ -228,7 +228,7 @@
         {
           "name": "모든 음의 음높이·시작·길이가 악보 계산값과 일치(오차 < 2ms)",
           "ok": true,
-          "detail": "[{\"midi\":72,\"start\":0,\"dur\":0.5999999999999999},{\"midi\":75,\"start\":0.6000000000000001,\"dur\":0.29999999999999966},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.5999999999999999}] vs [{\"midi\":72,\"start\":0,\"dur\":0.6},{\"midi\":75,\"start\":0.6,\"dur\":0.3},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.6}]"
+          "detail": "[{\"midi\":72,\"start\":0,\"dur\":0.5999999999999999},{\"midi\":75,\"start\":0.5999999999999999,\"dur\":0.29999999999999966},{\"midi\":76,\"start\":1.8,\"dur\":0.5999999999999999}] vs [{\"midi\":72,\"start\":0,\"dur\":0.6},{\"midi\":75,\"start\":0.6,\"dur\":0.3},{\"midi\":76,\"start\":1.7999999999999998,\"dur\":0.6}]"
         }
       ]
     },
@@ -270,7 +270,7 @@
         {
           "name": "화음의 위 음표머리 클릭 → 그 음만 선택",
           "ok": true,
-          "detail": "nee836310e0d3497 vs nee836310e0d3497"
+          "detail": "n2edba0f597d0455 vs n2edba0f597d0455"
         }
       ]
     },
@@ -430,12 +430,12 @@
         {
           "name": "범위 선택 후 S → 성부 1 이음줄 (끝 = 넷째 음 시작 3/8)",
           "ok": true,
-          "detail": "{\"id\":\"nc4014e17da5b45d\",\"kind\":\"slur\",\"voice\":1,\"start\":{\"measureId\":\"n2406e677bedc4b4\",\"offset\":{\"n\":0,\"d\":1}},\"end\":{\"measureId\":\"n2406e677bedc4b4\",\"offset\":{\"n\":3,\"d\":8}}}"
+          "detail": "{\"id\":\"n0fa5a7e51aec473\",\"kind\":\"slur\",\"voice\":1,\"start\":{\"measureId\":\"n9206427212af48a\",\"offset\":{\"n\":0,\"d\":1}},\"end\":{\"measureId\":\"n9206427212af48a\",\"offset\":{\"n\":3,\"d\":8}}}"
         },
         {
           "name": "크레셴도: 선택 시작 ~ 넷째 음 끝(1/2)",
           "ok": true,
-          "detail": "{\"id\":\"nbb3089cecba2475\",\"kind\":\"hairpin\",\"type\":\"crescendo\",\"start\":{\"measureId\":\"n2406e677bedc4b4\",\"offset\":{\"n\":0,\"d\":1}},\"end\":{\"measureId\":\"n2406e677bedc4b4\",\"offset\":{\"n\":1,\"d\":2}}}"
+          "detail": "{\"id\":\"n1e7086771cc743e\",\"kind\":\"hairpin\",\"type\":\"crescendo\",\"start\":{\"measureId\":\"n9206427212af48a\",\"offset\":{\"n\":0,\"d\":1}},\"end\":{\"measureId\":\"n9206427212af48a\",\"offset\":{\"n\":1,\"d\":2}}}"
         },
         {
           "name": "스타카토 버튼 → 첫 음 marks=[staccato]",
@@ -445,7 +445,7 @@
         {
           "name": "셈여림 mf → 첫 음 위치",
           "ok": true,
-          "detail": "{\"id\":\"ndba716e9a02143d\",\"kind\":\"dynamic\",\"position\":{\"measureId\":\"n2406e677bedc4b4\",\"offset\":{\"n\":0,\"d\":1}},\"value\":\"mf\"}"
+          "detail": "{\"id\":\"nb4ae8cd5c1e640f\",\"kind\":\"dynamic\",\"position\":{\"measureId\":\"n9206427212af48a\",\"offset\":{\"n\":0,\"d\":1}},\"value\":\"mf\"}"
         },
         {
           "name": "패널에 선택 범위 기호 표시",
@@ -673,7 +673,7 @@
       "pass": true,
       "checks": [
         {
-          "name": "A4 PDF: 2쪽, 용지 595×842pt, 564ms",
+          "name": "A4 PDF: 2쪽, 용지 595×842pt, 478ms",
           "ok": true
         },
         {

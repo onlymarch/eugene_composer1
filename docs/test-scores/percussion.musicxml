@@ -31,36 +31,36 @@
 <part id="P2">
 <measure number="1">
 <attributes><divisions>4</divisions><key><fifths>0</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>percussion</sign></clef><staff-details><staff-lines>1</staff-lines></staff-details></attributes>
-<note id="percussion-41"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>2</duration><voice>1</voice><type>eighth</type><beam number="1">begin</beam></note>
-<note id="percussion-43"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>2</duration><voice>1</voice><type>eighth</type><beam number="1">end</beam></note>
-<note id="percussion-45"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>4</duration><voice>1</voice><type>quarter</type></note>
-<note id="percussion-47"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>2</duration><voice>1</voice><type>eighth</type><beam number="1">begin</beam><notations><articulations><accent/></articulations></notations></note>
-<note id="percussion-49"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>2</duration><voice>1</voice><type>eighth</type><beam number="1">end</beam></note>
-<note id="percussion-51"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>4</duration><voice>1</voice><type>quarter</type></note>
+<note id="percussion-41"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>2</duration><instrument id="P2-I1"/><voice>1</voice><type>eighth</type><beam number="1">begin</beam></note>
+<note id="percussion-43"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>2</duration><instrument id="P2-I1"/><voice>1</voice><type>eighth</type><beam number="1">end</beam></note>
+<note id="percussion-45"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>4</duration><instrument id="P2-I1"/><voice>1</voice><type>quarter</type></note>
+<note id="percussion-47"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>2</duration><instrument id="P2-I1"/><voice>1</voice><type>eighth</type><beam number="1">begin</beam><notations><articulations><accent/></articulations></notations></note>
+<note id="percussion-49"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>2</duration><instrument id="P2-I1"/><voice>1</voice><type>eighth</type><beam number="1">end</beam></note>
+<note id="percussion-51"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>4</duration><instrument id="P2-I1"/><voice>1</voice><type>quarter</type></note>
 </measure>
 <measure number="2">
-<note id="percussion-53"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>1</duration><voice>1</voice><type>16th</type><beam number="1">begin</beam><beam number="2">begin</beam></note>
-<note id="percussion-55"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>1</duration><voice>1</voice><type>16th</type><beam number="1">continue</beam><beam number="2">continue</beam></note>
-<note id="percussion-57"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>1</duration><voice>1</voice><type>16th</type><beam number="1">continue</beam><beam number="2">continue</beam></note>
-<note id="percussion-59"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>1</duration><voice>1</voice><type>16th</type><beam number="1">end</beam><beam number="2">end</beam></note>
-<note id="percussion-61"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>4</duration><voice>1</voice><type>quarter</type></note>
-<note id="percussion-63"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>8</duration><voice>1</voice><type>half</type><notations><articulations><accent/></articulations></notations></note>
+<note id="percussion-53"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>1</duration><instrument id="P2-I1"/><voice>1</voice><type>16th</type><beam number="1">begin</beam><beam number="2">begin</beam></note>
+<note id="percussion-55"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>1</duration><instrument id="P2-I1"/><voice>1</voice><type>16th</type><beam number="1">continue</beam><beam number="2">continue</beam></note>
+<note id="percussion-57"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>1</duration><instrument id="P2-I1"/><voice>1</voice><type>16th</type><beam number="1">continue</beam><beam number="2">continue</beam></note>
+<note id="percussion-59"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>1</duration><instrument id="P2-I1"/><voice>1</voice><type>16th</type><beam number="1">end</beam><beam number="2">end</beam></note>
+<note id="percussion-61"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>4</duration><instrument id="P2-I1"/><voice>1</voice><type>quarter</type></note>
+<note id="percussion-63"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>8</duration><instrument id="P2-I1"/><voice>1</voice><type>half</type><notations><articulations><accent/></articulations></notations></note>
 <barline location="right"><bar-style>light-heavy</bar-style></barline>
 </measure>
 </part>
 <part id="P3">
 <measure number="1">
 <attributes><divisions>4</divisions><key><fifths>0</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>percussion</sign></clef><staff-details><staff-lines>1</staff-lines></staff-details></attributes>
-<note id="percussion-65"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>4</duration><voice>1</voice><type>quarter</type></note>
+<note id="percussion-65"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>4</duration><instrument id="P3-I1"/><voice>1</voice><type>quarter</type></note>
 <note id="percussion-66"><rest/><duration>4</duration><voice>1</voice><type>quarter</type></note>
-<note id="percussion-68"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>4</duration><voice>1</voice><type>quarter</type></note>
+<note id="percussion-68"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>4</duration><instrument id="P3-I1"/><voice>1</voice><type>quarter</type></note>
 <note id="percussion-69"><rest/><duration>4</duration><voice>1</voice><type>quarter</type></note>
 </measure>
 <measure number="2">
-<note id="percussion-71"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>4</duration><voice>1</voice><type>quarter</type></note>
+<note id="percussion-71"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>4</duration><instrument id="P3-I1"/><voice>1</voice><type>quarter</type></note>
 <note id="percussion-72"><rest/><duration>4</duration><voice>1</voice><type>quarter</type></note>
-<note id="percussion-74"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>4</duration><voice>1</voice><type>quarter</type></note>
-<note id="percussion-76"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>4</duration><voice>1</voice><type>quarter</type></note>
+<note id="percussion-74"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>4</duration><instrument id="P3-I1"/><voice>1</voice><type>quarter</type></note>
+<note id="percussion-76"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>4</duration><instrument id="P3-I1"/><voice>1</voice><type>quarter</type></note>
 <barline location="right"><bar-style>light-heavy</bar-style></barline>
 </measure>
 </part>
@@ -70,7 +70,7 @@
 <note id="percussion-77"><rest/><duration>16</duration><voice>1</voice><type>whole</type></note>
 </measure>
 <measure number="2">
-<note id="percussion-79"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>16</duration><voice>1</voice><type>whole</type></note>
+<note id="percussion-79"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>16</duration><instrument id="P4-I1"/><voice>1</voice><type>whole</type></note>
 <barline location="right"><bar-style>light-heavy</bar-style></barline>
 </measure>
 </part>
@@ -78,12 +78,12 @@
 <measure number="1">
 <attributes><divisions>4</divisions><key><fifths>0</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>percussion</sign></clef><staff-details><staff-lines>1</staff-lines></staff-details></attributes>
 <note id="percussion-80"><rest/><duration>4</duration><voice>1</voice><type>quarter</type></note>
-<note id="percussion-82"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>4</duration><voice>1</voice><type>quarter</type></note>
+<note id="percussion-82"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>4</duration><instrument id="P5-I1"/><voice>1</voice><type>quarter</type></note>
 <note id="percussion-83"><rest/><duration>4</duration><voice>1</voice><type>quarter</type></note>
-<note id="percussion-85"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>4</duration><voice>1</voice><type>quarter</type></note>
+<note id="percussion-85"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>4</duration><instrument id="P5-I1"/><voice>1</voice><type>quarter</type></note>
 </measure>
 <measure number="2">
-<note id="percussion-87"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>8</duration><voice>1</voice><type>half</type></note>
+<note id="percussion-87"><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>8</duration><instrument id="P5-I1"/><voice>1</voice><type>half</type></note>
 <note id="percussion-88"><rest/><duration>8</duration><voice>1</voice><type>half</type></note>
 <barline location="right"><bar-style>light-heavy</bar-style></barline>
 </measure>

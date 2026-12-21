@@ -1,4 +1,5 @@
-import { Midi } from "@tonejs/midi";
+import * as tonejs from "@tonejs/midi";
+import type { Midi as MidiFile } from "@tonejs/midi";
 import {
   add,
   baseLength,
@@ -31,6 +32,9 @@ import {
 } from "@composer-ai/score-model";
 import { findInstrumentByName } from "./instrument-lookup.js";
 import type { ImportReport, LossItem } from "./musicxml-import.js";
+
+// @tonejs/midi는 CommonJS다. 순수 Node(ESM)에서는 default 아래에, 번들러에서는 바로 아래에 Midi가 있다.
+const { Midi } = (tonejs as unknown as { default?: typeof tonejs }).default ?? tonejs;
 
 /**
  * 표준 MIDI 파일 → Score Model 가져오기 (M4).
@@ -112,7 +116,7 @@ interface QNote {
 export function importMidi(bytes: Uint8Array, opts: MidiImportOptions = {}): { project: Project; report: ImportReport } {
   const ids = opts.ids ?? randomId;
   const splitPoint = opts.splitPoint ?? 60;
-  let midi: Midi;
+  let midi: MidiFile;
   try {
     midi = new Midi(bytes);
   } catch (e) {
@@ -280,37 +284,67 @@ export function importMidi(bytes: Uint8Array, opts: MidiImportOptions = {}): { p
       };
       notesOut.push(`'${instrument.name}' 트랙의 악기를 카탈로그에서 찾지 못해 일반 악기로 가져왔습니다.`);
     }
-    // 오선 나누기
-    const staffNotes: QNote[][] = part.staves.map(() => []);
-    for (const n of sounding) staffNotes[part.staves.length > 1 && n.midi < splitPoint ? 1 : 0]!.push(n);
+    return part;
+  };
+  /** 오선별 음을 정해 이벤트를 만든다. byStaff가 없으면 기준 음높이(splitPoint)로 나눈다. */
+  const fill = (part: Part, sounding: QNote[], byStaff?: QNote[][]): Part => {
+    const staffNotes: QNote[][] = byStaff ?? part.staves.map(() => []);
+    if (!byStaff) for (const n of sounding) staffNotes[part.staves.length > 1 && n.midi < splitPoint ? 1 : 0]!.push(n);
     part.staves.forEach((st, si) => {
       st.voices[0]!.events = buildEvents(staffNotes[si]!, part.instrument);
     });
     return part;
   };
 
-  for (const t of tracks) {
+  // 타악기(채널 10)는 트랙이 여러 개여도 키별로 한 파트가 되게 모아서 처리한다.
+  const drums = tracks.filter((t) => t.channel === 9).flatMap((t) => t.notes);
+  let drumsDone = false;
+  for (let i = 0; i < tracks.length; i++) {
+    const t = tracks[i]!;
     const program = t.instrument.number;
     if (t.channel === 9) {
-      const byKey = new Map<number, typeof t.notes>();
-      for (const n of t.notes) (byKey.get(n.midi) ?? byKey.set(n.midi, []).get(n.midi)!).push(n);
-      for (const [key, ns] of [...byKey].sort((a, b) => a[0] - b[0])) {
+      if (drumsDone) continue;
+      drumsDone = true;
+      const byKey = new Map<number, typeof drums>();
+      for (const n of drums) (byKey.get(n.midi) ?? byKey.set(n.midi, []).get(n.midi)!).push(n);
+      // 파트 순서는 트랙 순서를 따른다 (한 트랙 안의 키는 번호 순).
+      const keys = new Set(tracks.filter((x) => x.channel === 9).flatMap((x) => [...new Set(x.notes.map((n) => n.midi))].sort((a, b) => a - b)));
+      for (const key of keys) {
+        const ns = byKey.get(key)!;
         const spec = percByKey.get(key);
         if (!spec) {
           lose(`타악기 키 ${key}(카탈로그에 없는 소리)`, ns.length);
           continue;
         }
-        parts.push(makePart(spec, "", program, qnotes(ns)));
+        const qs = qnotes(ns);
+        parts.push(fill(makePart(spec, "", program, qs), qs));
       }
       continue;
     }
-    const spec =
-      findInstrumentByName(t.name) ?? Object.values(INSTRUMENTS).find((s) => !s.unpitched && s.midiProgram === program) ?? null;
-    parts.push(makePart(spec && !spec.unpitched ? spec : null, t.name.trim(), program, qnotes(t.notes)));
+    // 이름이 없고 음색이 같은 악기가 여럿이면(합창 성부) 평균 음높이에 음역 가운데가 가장 가까운 것을 고른다.
+    const mean = t.notes.reduce((a, n) => a + n.midi, 0) / t.notes.length;
+    const distance = (s: InstrumentSpec) => (s.range ? Math.abs((s.range.lowest + s.range.highest) / 2 - mean) : 0);
+    const sameProgram = Object.values(INSTRUMENTS).filter((s) => !s.unpitched && s.midiProgram === program);
+    const unused = sameProgram.filter((s) => !parts.some((p) => p.instrument.id === s.id));
+    const found = findInstrumentByName(t.name) ?? (unused.length ? unused : sameProgram).sort((a, b) => distance(a) - distance(b))[0] ?? null;
+    const spec = found && !found.unpitched ? found : null;
+    // 대보표 악기는 같은 채널·음색·이름의 이웃한 트랙 두 개가 오른손·왼손인 경우가 많다 (MuseScore가 그렇게 쓴다).
+    const next = tracks[i + 1];
+    const pair = spec?.defaultClefs.length === 2 && next && next.channel === t.channel && next.instrument.number === program && next.name === t.name;
+    const group = pair ? [t, next] : [t];
+    const staffNotes = group.map((x) => qnotes(x.notes));
+    const all = staffNotes.flat();
+    parts.push(fill(makePart(spec, t.name.trim(), program, all), all, pair ? staffNotes : undefined));
+    if (pair) {
+      i++;
+      notesOut.push("같은 채널의 트랙 2개를 대보표의 위·아래 오선으로 읽었습니다.");
+    }
     // 표현 정보 손실 기록
-    const cc = Object.entries(t.controlChanges).reduce((a, [, v]) => a + v.length, 0);
-    if (cc) lose("조절 신호(control change: 페달·음량 등)", cc);
-    if (t.pitchBends.length) lose("피치 벤드", t.pitchBends.length);
+    for (const x of group) {
+      const cc = Object.entries(x.controlChanges).reduce((a, [, v]) => a + v.length, 0);
+      if (cc) lose("조절 신호(control change: 페달·음량 등)", cc);
+      if (x.pitchBends.length) lose("피치 벤드", x.pitchBends.length);
+    }
   }
   if (!parts.length) throw new MidiImportError("가져올 수 있는 음이 없습니다.");
   const velocities = new Set(tracks.flatMap((t) => t.notes.map((n) => Math.round(n.velocity * 127))));

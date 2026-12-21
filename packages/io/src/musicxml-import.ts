@@ -226,7 +226,9 @@ export function importMusicXML(doc: Document, ids: IdGenerator = randomId): Impo
     const attrs0 = kids(mEls[0], "attributes");
     const staffCount = Math.max(1, ...attrs0.map((a) => int(a, "staves") ?? 1));
     const tr = attrs0.map((a) => kid(a, "transpose")).find(Boolean);
-    const transposition = { diatonic: int(tr, "diatonic") ?? 0, chromatic: (int(tr, "chromatic") ?? 0) + 12 * (int(tr, "octave-change") ?? 0) };
+    // octave-change는 반음(12)과 음이름 단계(7) 양쪽에 더한다. MuseScore는 콘트라베이스를 0·0에 octave-change -1로 적는다.
+    const octaves = int(tr, "octave-change") ?? 0;
+    const transposition = { diatonic: (int(tr, "diatonic") ?? 0) + 7 * octaves, chromatic: (int(tr, "chromatic") ?? 0) + 12 * octaves };
     const instrument = resolveInstrument(info, transposition);
     const isKeySource = !keySourceDone && !instrument.unpitched;
     if (isKeySource) keySourceDone = true;

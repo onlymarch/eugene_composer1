@@ -214,9 +214,12 @@ export function exportMusicXML(p: Project): string {
   out.push(`</part-list>`);
 
   // 음높이 없는 타악기 파트는 <pitch> 대신 <unpitched>(표시 위치)를 쓴다.
+  // 타악기 음표에는 악기 참조를 단다. 없으면 MuseScore 3.2.3이 midi-unpitched를 쓰지 않고 표시 위치를 소리 번호로 쓴다.
   let unpitched = false;
+  let instrumentRef = "";
   p.parts.forEach((part, pi) => {
     unpitched = !!part.instrument.unpitched;
+    instrumentRef = unpitched ? `<instrument id="P${pi + 1}-I1"/>` : "";
     out.push(`<part id="P${pi + 1}">`);
     writePart(part, pi === 0);
     out.push(`</part>`);
@@ -476,7 +479,7 @@ export function exportMusicXML(p: Project): string {
   ) {
     const d = dv(durationLength(e.duration));
     const common = (tieXml: string, notations: string[]) => {
-      let s = `<duration>${d}</duration>${tieXml}<voice>${voiceNo}</voice><type>${TYPE[e.duration.value]}</type>`;
+      let s = `<duration>${d}</duration>${tieXml}${e.kind === "chord" ? instrumentRef : ""}<voice>${voiceNo}</voice><type>${TYPE[e.duration.value]}</type>`;
       s += "<dot/>".repeat(e.duration.dots);
       return { s, notations };
     };
