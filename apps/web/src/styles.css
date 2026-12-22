@@ -78,14 +78,30 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
 .bkey { position: absolute; right: -30%; width: 60%; height: 58%; top: 0; background: #222; border-color: #000; z-index: 1; border-radius: 0 0 3px 3px; padding: 0; min-height: 0; }
 .wkey:active { background: #dde8f3; }
 .bkey:active { background: #555; }
-@media (max-width: 600px) {
-  .toolbar { overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; }
-  .topbar { flex-wrap: nowrap; }
+/* 휴대전화 (세로·가로). 툴바는 한 줄로 두고 옆으로 민다. */
+@media (max-width: 600px), (max-height: 500px) {
+  .toolbar { overflow-x: auto; flex-wrap: nowrap; flex-shrink: 0; -webkit-overflow-scrolling: touch; }
+  .toolbar > * { flex-shrink: 0; white-space: nowrap; }
+  .toolbar input[type="range"] { width: 7em; }
+  .topbar { flex-wrap: nowrap; flex-shrink: 0; overflow-x: auto; }
+  .topbar button { flex-shrink: 0; white-space: nowrap; }
   .topbar .spacer { display: none; }
-  .title-input { flex: 1; min-width: 0; }
-  .title-input { max-width: 30vw; }
+  /* 재생 버튼은 바로 아래 재생 제어 줄에 있다 */
+  .topbar .top-play { display: none; }
+  .title-input { flex: 1; min-width: 6em; }
+  .save-status { white-space: nowrap; font-size: 11px; }
   .bottom .hint { display: none; }
+  .panel { flex-shrink: 0; max-height: 30dvh; overflow-y: auto; }
+  .editor .panel.mixer { max-height: 26dvh; }
+  .score-area { min-height: 40px; }
 }
+@media (max-height: 500px) {
+  .topbar, .toolbar { padding-top: 3px; padding-bottom: 3px; }
+  .bottom { padding-top: 3px; padding-bottom: 3px; }
+  .piano { height: 56px; }
+}
+/* 건반을 빠르게 두 번 눌러도 화면이 확대되지 않게 한다 */
+button { touch-action: manipulation; }
 
 /* 기호 패널 (M3-b): 묶음마다 한 줄 */
 .marks-panel { flex-direction: column; align-items: stretch; }

@@ -89,6 +89,9 @@ export class Player {
   /** iOS Safari는 사용자 제스처(탭) 안에서 AudioContext를 만들거나 resume해야 소리가 난다. */
   private async ensureContext(): Promise<AudioContext> {
     if (!this.ctx) {
+      // iOS는 기본 설정에서 무음 스위치를 켜면 Web Audio가 들리지 않는다. 지원하는 브라우저에서만 재생용으로 바꾼다.
+      const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+      if (session) session.type = "playback";
       const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       this.ctx = new Ctor();
       this.wire(this.ctx);

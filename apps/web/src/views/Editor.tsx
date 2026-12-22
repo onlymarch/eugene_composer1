@@ -170,7 +170,7 @@ export function Editor({ store, onHome, onReopen, onOpenProject }: { store: Stor
         <div className="spacer" />
         <button onClick={() => store.undo()} disabled={!canUndo(s.editor)} title="되돌리기 (Ctrl+Z)">↶</button>
         <button onClick={() => store.redo()} disabled={!canRedo(s.editor)} title="다시 실행 (Ctrl+Y)">↷</button>
-        <button className={s.playing ? "on" : ""} onClick={() => void store.togglePlay()} title="재생/정지 (Space는 일시정지)">{s.playing ? "■ 정지" : "▶ 재생"}</button>
+        <button className={`top-play ${s.playing ? "on" : ""}`} onClick={() => void store.togglePlay()} title="재생/정지 (Space는 일시정지)">{s.playing ? "■ 정지" : "▶ 재생"}</button>
         <button className={panel === "versions" ? "on" : ""} onClick={() => setPanel(panel === "versions" ? "none" : "versions")}>버전</button>
         <button onClick={() => setPanel(panel === "file" ? "none" : "file")}>파일</button>
       </header>

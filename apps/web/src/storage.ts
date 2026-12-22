@@ -32,7 +32,16 @@ const DB = "composer-ai";
 const PROJECTS = "projects";
 const VERSIONS = "versions";
 
+let asked = false;
+/** 저장 공간이 모자라거나 오래 안 쓸 때 브라우저가 작품을 지우지 않도록 요청한다. 들어주는지는 브라우저가 정한다. */
+function askToKeep() {
+  if (asked) return;
+  asked = true;
+  void navigator.storage?.persist?.().catch(() => {});
+}
+
 function open(): Promise<IDBDatabase> {
+  askToKeep();
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB, 2);
     req.onupgradeneeded = () => {
