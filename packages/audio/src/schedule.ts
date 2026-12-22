@@ -129,7 +129,7 @@ export function buildSchedule(project: Project, options: ScheduleOptions = {}): 
     };
   });
 
-  const notes = buildPerformance(project, tl, order).map((n) => ({
+  const notes = buildPerformance(project, tl, order, { playback: true }).map((n) => ({
     partIndex: n.partIndex,
     instrumentId: project.parts[n.partIndex]!.instrument.id,
     midi: n.midi,
