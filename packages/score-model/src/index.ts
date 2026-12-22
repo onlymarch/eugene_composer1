@@ -1,6 +1,7 @@
 export * from "./fraction.js";
 export * from "./duration.js";
 export * from "./dynamics.js";
+export * from "./play-order.js";
 export * from "./pitch.js";
 export * from "./clef.js";
 export * from "./types.js";

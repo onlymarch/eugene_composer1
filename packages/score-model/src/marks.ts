@@ -11,7 +11,7 @@ import type { Id, Position } from "./types.js";
  *  3) 마디 구조(MeasureStructure): 세로줄 모양·도돌이표·1·2번 괄호·Segno·Coda·D.C. 등. 마디에 붙는다.
  *
  * 재생 반영(M5): 셈여림·헤어핀 → 세기(dynamics.ts), 스타카토·악센트·마르카토 → 길이·세기(performance.ts).
- * 페르마타·트릴·페달·도돌이표 펼치기는 아직 재생에 반영하지 않는다.
+ * 페르마타는 늘이기, 도돌이표·D.C. 등은 재생 순서(play-order.ts)로 반영한다. 트릴·장식음·페달은 아직 반영하지 않는다.
  */
 
 export const EVENT_MARKS = [

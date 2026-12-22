@@ -19,4 +19,31 @@ describe("재생 일정 (기획서 8.3: 악보와 실제 소리 일치)", () => 
     const next = s.notes.filter((n) => Math.abs(n.startSec - (7.5 + 1 / 3)) < 1e-9);
     expect(next.length).toBe(2);
   });
+
+  it("도돌이표를 펼치고, 선택한 마디부터는 처음 연주되는 자리에서 시작한다", () => {
+    const p = structuredClone(TEST_SCORES.piano8(sequentialIds("r"))); // ♩=96, 4/4: 한 마디 2.5초
+    p.measures[1]!.repeatEnd = true;
+    const all = buildSchedule(p);
+    expect(all.totalSec).toBeCloseTo(25); // 1 2 1 2 3 … 8
+    const from = buildSchedule(p, { n: 2, d: 1 }); // 3마디부터
+    expect(from.totalSec).toBeCloseTo(15);
+    expect(Math.min(...from.notes.map((n) => n.startSec))).toBeCloseTo(0);
+  });
+
+  it("페르마타: 음이 두 배가 되고 그 뒤의 모든 파트가 밀린다", () => {
+    const p = structuredClone(TEST_SCORES.piano8(sequentialIds("f")));
+    const plain = buildSchedule(p);
+    const events = p.parts[0]!.staves[0]!.voices[0]!.events;
+    const first = events.find((e) => e.kind === "chord")!;
+    if (first.kind !== "chord") throw new Error();
+    first.marks = ["fermata"];
+    const held = buildSchedule(p);
+    const id = first.notes[0]!.id;
+    const length = plain.notes.find((n) => n.noteIds.includes(id))!.endSec;
+    expect(held.notes.find((n) => n.noteIds.includes(id))!.endSec).toBeCloseTo(length * 2);
+    expect(held.totalSec).toBeCloseTo(plain.totalSec + length);
+    const later = (s: typeof plain) => s.notes.filter((n) => n.startSec >= length - 1e-9);
+    expect(later(held).length).toBeGreaterThan(0);
+    expect(held.notes.at(-1)!.startSec).toBeCloseTo(plain.notes.at(-1)!.startSec + length);
+  });
 });
