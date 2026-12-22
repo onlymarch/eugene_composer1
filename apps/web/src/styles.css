@@ -138,3 +138,9 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
 .examples ul { list-style: none; padding: 0; }
 .examples li { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--line); }
 .examples small { color: #666; }
+
+/* 파트 믹서 */
+.panel.mixer { max-height: 40vh; overflow-y: auto; gap: 8px 18px; }
+.mixer-part { display: flex; align-items: center; gap: 6px; }
+.mixer-name { min-width: 7em; font-size: 14px; }
+.mixer button[aria-pressed="true"] { background: #2f5d8a; color: #fff; }

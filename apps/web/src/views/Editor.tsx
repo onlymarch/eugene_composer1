@@ -25,6 +25,7 @@ import { zipSync } from "fflate";
 import { VersionsPanel } from "./Versions";
 import { download, safeFileName } from "../download";
 import { type Paper, pagesToPdf, pageToPng, parsePageRange, renderPages } from "../render/print";
+import { DEFAULT_MIX } from "@composer-ai/audio";
 import { MARK_LABEL, type Store, useStore } from "../store";
 import { Piano } from "./Piano";
 import { ScoreView } from "./ScoreView";
@@ -647,7 +648,10 @@ function Transport({ store }: { store: Store }) {
       ))}
     </select>
   );
+  const [mixing, setMixing] = useState(false);
+  const mixed = Object.values(s.mixer).some((m) => m.mute || m.solo || m.volume !== 100);
   return (
+    <>
     <div className="toolbar" role="group" aria-label="재생 제어">
       <button onClick={() => void store.togglePause()} title="일시정지/계속 (Space)">{s.playing ? "⏸ 일시정지" : s.paused ? "▶ 계속" : "▶ 선택부터"}</button>
       <button onClick={() => store.stop()} disabled={!active} title="정지 (Esc)">■</button>
@@ -669,6 +673,31 @@ function Transport({ store }: { store: Store }) {
       )}
       <button aria-pressed={s.metronome} onClick={() => store.setMetronome(!s.metronome)}>메트로놈</button>
       <button aria-pressed={s.countIn} onClick={() => store.setCountIn(!s.countIn)} title="재생 전에 한 마디를 센다">카운트인</button>
+      <button aria-pressed={mixing} onClick={() => setMixing(!mixing)} title="파트별 음량·음소거·솔로">믹서{mixed ? " ●" : ""}</button>
+    </div>
+    {mixing && <Mixer store={store} />}
+    </>
+  );
+}
+
+/** 파트 믹서: 파트별 음량·음소거·솔로. 재생 중에도 바로 반영된다. */
+function Mixer({ store }: { store: Store }) {
+  const s = useStore(store, (x) => x);
+  return (
+    <div className="panel mixer" role="group" aria-label="파트 믹서">
+      {s.editor.project.parts.map((part) => {
+        const m = s.mixer[part.id] ?? DEFAULT_MIX;
+        return (
+          <div className="mixer-part" key={part.id} role="group" aria-label={part.name}>
+            <span className="mixer-name">{part.name}</span>
+            <button aria-pressed={m.mute} aria-label={`${part.name} 음소거`} onClick={() => store.setMix(part.id, { mute: !m.mute })} title="음소거">M</button>
+            <button aria-pressed={m.solo} aria-label={`${part.name} 솔로`} onClick={() => store.setMix(part.id, { solo: !m.solo })} title="솔로">S</button>
+            <input type="range" min={0} max={150} step={5} value={m.volume} aria-label={`${part.name} 음량`} onChange={(e) => store.setMix(part.id, { volume: Number(e.target.value) })} />
+            <span className="hint">{m.volume}%</span>
+          </div>
+        );
+      })}
+      <button onClick={() => store.resetMix()}>처음 값</button>
     </div>
   );
 }

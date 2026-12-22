@@ -35,6 +35,9 @@ export class Player {
   private startTime = 0;
   private clickGain: GainNode | null = null;
   private metronome = false;
+  /** 파트별 게인 노드 (일정의 partIndex 순). */
+  private buses: GainNode[] = [];
+  private gains: number[] = [];
   private current: { total: number; position: number; loop: boolean } | null = null;
   playing = false;
   /** 재생·정지할 때마다 늘어난다. 불러오는 동안 정지하면 재생을 시작하지 않는다. */
@@ -131,6 +134,24 @@ export class Player {
     if (this.clickGain) this.clickGain.gain.value = on ? 1 : 0;
   }
 
+  /** 파트별 게인. 재생 중에도 바로 바뀐다. */
+  setPartGains(gains: number[]) {
+    this.gains = gains;
+    const now = this.ctx?.currentTime ?? 0;
+    // 값을 바로 바꾸면 딸깍 소리가 나므로 짧게 옮긴다
+    this.buses.forEach((bus, i) => bus?.gain.setTargetAtTime(gains[i] ?? 1, now, 0.015));
+  }
+
+  private bus(ctx: AudioContext, part: number): GainNode {
+    let bus = this.buses[part];
+    if (!bus) {
+      bus = this.buses[part] = ctx.createGain();
+      bus.gain.value = this.gains[part] ?? 1;
+      bus.connect(this.master!);
+    }
+    return bus;
+  }
+
   private click(ctx: AudioContext, at: number, accent: Beat["accent"], out: AudioNode) {
     const osc = ctx.createOscillator();
     osc.frequency.value = accent ? 1760 : 1175;
@@ -181,7 +202,9 @@ export class Player {
     const start = immediate ? ctx.currentTime + 0.01 : base + n.startSec;
     const dur = Math.max(0.05, n.endSec - n.startSec);
     const s = this.samples.get(n.instrumentId, n.midi, n.velocity);
-    if (!s) return this.synth(ctx, n, start, dur);
+    // 건반 미리듣기는 믹서를 거치지 않는다
+    const out = immediate ? this.master! : this.bus(ctx, n.partIndex);
+    if (!s) return this.synth(ctx, n, start, dur, out);
     const source = ctx.createBufferSource();
     source.buffer = s.buffer;
     source.playbackRate.value = s.rate;
@@ -195,7 +218,7 @@ export class Player {
         level = sampleGain(c.velocity, s.peak);
         env.gain.linearRampToValueAtTime(level, Math.max(start, base + Math.min(c.sec, n.endSec)));
       }
-    source.connect(env).connect(this.master!);
+    source.connect(env).connect(out);
     source.start(start, s.offset);
     const release = releaseOf(set);
     if (release !== null) {
@@ -206,7 +229,7 @@ export class Player {
     this.keep(source);
   }
 
-  private synth(ctx: AudioContext, n: ScheduledNote, start: number, dur: number) {
+  private synth(ctx: AudioContext, n: ScheduledNote, start: number, dur: number, out: AudioNode) {
     const freq = 440 * 2 ** ((n.midi - 69) / 12);
     const peak = amplitudeOf(n.velocity) * 0.4;
     const env = ctx.createGain();
@@ -219,7 +242,7 @@ export class Player {
     const lp = ctx.createBiquadFilter();
     lp.type = "lowpass";
     lp.frequency.value = Math.min(8000, freq * 6);
-    env.connect(lp).connect(this.master!);
+    env.connect(lp).connect(out);
     for (const [mult, gain, type] of [[1, 1, "triangle"], [2, 0.35, "sine"], [3, 0.12, "sine"]] as const) {
       const o = ctx.createOscillator();
       o.type = type;

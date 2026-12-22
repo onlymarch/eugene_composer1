@@ -1397,6 +1397,70 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
       ]);
     }
 
+    // ── 28. (M5) 파트 믹서: 음소거·솔로·음량 ──
+    {
+      const p = await ctx.newPage();
+      p.on("pageerror", (e) => errors.push(e.message));
+      await p.setViewportSize({ width: 1280, height: 900 });
+      // 스피커로 가는 신호의 크기를 재는 분석기를 끼운다
+      await p.addInitScript(() => {
+        const connect = AudioNode.prototype.connect;
+        AudioNode.prototype.connect = function (dest, ...rest) {
+          if (dest instanceof AudioDestinationNode) {
+            if (!window.__analyser) window.__analyser = this.context.createAnalyser();
+            connect.call(this, window.__analyser);
+          }
+          return connect.call(this, dest, ...rest);
+        };
+      });
+      await p.goto(URL);
+      await p.locator('input[type="file"]').setInputFiles(path.join(root, "docs/test-scores", "chamber.cai.json"));
+      await rendered(p);
+      /** 0.6초 동안의 최대 진폭. */
+      const level = () => S(p, async () => {
+        const a = window.__analyser, data = new Float32Array(a.fftSize);
+        let peak = 0;
+        for (let i = 0; i < 20; i++) {
+          a.getFloatTimeDomainData(data);
+          for (const x of data) peak = Math.max(peak, Math.abs(x));
+          await new Promise((r) => setTimeout(r, 30));
+        }
+        return peak;
+      });
+      const transport = p.getByRole("group", { name: "재생 제어" });
+      await transport.getByRole("button", { name: /^믹서/ }).click();
+      const mixer = p.getByRole("group", { name: "파트 믹서" });
+      const names = await mixer.locator(".mixer-name").allInnerTexts();
+      await transport.getByRole("button", { name: "구간 반복" }).click();
+      const count = await transport.getByRole("combobox", { name: "반복 끝 마디" }).locator("option").count();
+      await transport.getByRole("combobox", { name: "반복 끝 마디" }).selectOption({ label: String(count) });
+      await transport.getByRole("button", { name: "▶ 선택부터" }).click();
+      await p.waitForFunction(() => window.__composer.state.position > 0.5, null, { timeout: 30000 });
+      const all = await level();
+      for (const n of names) await mixer.getByRole("button", { name: `${n} 음소거` }).click();
+      await p.waitForTimeout(400);
+      const muted = await level();
+      for (const n of names) await mixer.getByRole("button", { name: `${n} 음소거` }).click();
+      await mixer.getByRole("button", { name: `${names[1]} 솔로` }).click();
+      await p.waitForTimeout(400);
+      const solo = await level();
+      await mixer.getByRole("slider", { name: `${names[1]} 음량` }).fill("0");
+      await p.waitForTimeout(400);
+      const zero = await level();
+      await shot(p, "28-mixer.png");
+      await mixer.getByRole("button", { name: "처음 값" }).click();
+      await p.waitForTimeout(400);
+      const reset = await level();
+      await p.close();
+      record(28, "(M5) 파트 믹서", [
+        check("파트 4개가 믹서에 나온다", names.length === 4, names.join()),
+        check("모두 음소거하면 무음, 처음에는 소리 있음", all > 0.02 && muted < 0.002, `${all} ${muted}`),
+        check("솔로 파트만 켜면 소리 있음", solo > 0.01, String(solo)),
+        check("솔로 파트 음량 0%면 무음", zero < 0.002, String(zero)),
+        check("처음 값으로 돌리면 다시 소리", reset > 0.02, String(reset)),
+      ]);
+    }
+
     // 재생 강조 스크린숏 (참고용)
     await key(page2, " ");
     await page2.waitForTimeout(900);

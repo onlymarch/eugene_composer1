@@ -1,4 +1,4 @@
-import { buildSchedule, measureAt, secondsOf, Player } from "@composer-ai/audio";
+import { buildSchedule, DEFAULT_MIX, measureAt, partGains, secondsOf, Player, type PartMix } from "@composer-ai/audio";
 import * as ed from "@composer-ai/editor";
 import {
   buildTimeline,
@@ -80,6 +80,8 @@ export interface AppState {
   loop: { from: number; to: number } | null;
   metronome: boolean;
   countIn: boolean;
+  /** 파트 믹서 (파트 ID별). 저장하지 않으며 작품을 다시 열면 처음 값이다. */
+  mixer: Record<Id, PartMix>;
   save: SaveStatus;
   zoom: number;
   /** 실음 보기 (M3-c): 이조 악기를 실음으로 표시한다. 저장 데이터는 기보음 그대로다. */
@@ -119,6 +121,7 @@ class Store {
       loop: null,
       metronome: false,
       countIn: false,
+      mixer: {},
       save: "saved",
       zoom: 1,
       concertPitch: false,
@@ -707,6 +710,8 @@ class Store {
     }
     if (!schedule.notes.some((x) => this.state.loop || x.endSec > position)) return this.info("재생할 음표가 없습니다.");
     this.set({ playing: true, paused: false, position, length: schedule.totalSec });
+    this.playingParts = p.parts.map((x) => x.id);
+    this.applyMix();
     await this.player.play(
       schedule,
       {
@@ -762,6 +767,23 @@ class Store {
   setMetronome(on: boolean) {
     this.player.setMetronome(on);
     this.set({ metronome: on });
+  }
+
+  /** 재생 중인 일정의 파트 순서. 재생 중에 악기를 지워도 게인이 어긋나지 않게 한다. */
+  private playingParts: Id[] = [];
+
+  private applyMix() {
+    this.player.setPartGains(partGains(this.playingParts, this.state.mixer));
+  }
+
+  setMix(partId: Id, patch: Partial<PartMix>) {
+    this.set({ mixer: { ...this.state.mixer, [partId]: { ...DEFAULT_MIX, ...this.state.mixer[partId], ...patch } } });
+    this.applyMix();
+  }
+
+  resetMix() {
+    this.set({ mixer: {} });
+    this.applyMix();
   }
 
   setCountIn(on: boolean) {
