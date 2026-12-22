@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-21T23:22:23.852Z",
+  "date": "2026-12-22T00:14:34.559Z",
   "browser": "chromium (Playwright 1.63.0), 1280×900",
   "pageErrors": [],
-  "passed": 26,
-  "total": 26,
+  "passed": 27,
+  "total": 27,
   "results": [
     {
       "id": 1,
@@ -228,7 +228,7 @@
         {
           "name": "모든 음의 음높이(재생 속도)·시작·길이가 악보 계산값과 일치(오차 < 2ms)",
           "ok": true,
-          "detail": "[{\"rate\":1,\"start\":0,\"dur\":0.5999999999999996},{\"rate\":1.0594631433486938,\"start\":0.5999999999999999,\"dur\":0.29999999999999966},{\"rate\":1,\"start\":1.8,\"dur\":0.5999999999999999}] vs [{\"rate\":1,\"start\":0,\"dur\":0.6},{\"rate\":1.0594630943592953,\"start\":0.6,\"dur\":0.3},{\"rate\":1,\"start\":1.7999999999999998,\"dur\":0.6}]"
+          "detail": "[{\"rate\":1,\"start\":0,\"dur\":0.5999999999999999},{\"rate\":1.0594631433486938,\"start\":0.6000000000000001,\"dur\":0.29999999999999966},{\"rate\":1,\"start\":1.7999999999999998,\"dur\":0.5999999999999999}] vs [{\"rate\":1,\"start\":0,\"dur\":0.6},{\"rate\":1.0594630943592953,\"start\":0.6,\"dur\":0.3},{\"rate\":1,\"start\":1.7999999999999998,\"dur\":0.6}]"
         },
         {
           "name": "필요한 피아노 음원 5개를 불러옴 (전체 84개)",
@@ -275,7 +275,7 @@
         {
           "name": "화음의 위 음표머리 클릭 → 그 음만 선택",
           "ok": true,
-          "detail": "n03ff24c5110341a vs n03ff24c5110341a"
+          "detail": "n9cb04872cdda4ae vs n9cb04872cdda4ae"
         }
       ]
     },
@@ -435,12 +435,12 @@
         {
           "name": "범위 선택 후 S → 성부 1 이음줄 (끝 = 넷째 음 시작 3/8)",
           "ok": true,
-          "detail": "{\"id\":\"n1179f30aed9845c\",\"kind\":\"slur\",\"voice\":1,\"start\":{\"measureId\":\"nbb74888f38164a2\",\"offset\":{\"n\":0,\"d\":1}},\"end\":{\"measureId\":\"nbb74888f38164a2\",\"offset\":{\"n\":3,\"d\":8}}}"
+          "detail": "{\"id\":\"n3032a8ae44554ba\",\"kind\":\"slur\",\"voice\":1,\"start\":{\"measureId\":\"n5460a17eaeb24d1\",\"offset\":{\"n\":0,\"d\":1}},\"end\":{\"measureId\":\"n5460a17eaeb24d1\",\"offset\":{\"n\":3,\"d\":8}}}"
         },
         {
           "name": "크레셴도: 선택 시작 ~ 넷째 음 끝(1/2)",
           "ok": true,
-          "detail": "{\"id\":\"n9d208ea18e5747b\",\"kind\":\"hairpin\",\"type\":\"crescendo\",\"start\":{\"measureId\":\"nbb74888f38164a2\",\"offset\":{\"n\":0,\"d\":1}},\"end\":{\"measureId\":\"nbb74888f38164a2\",\"offset\":{\"n\":1,\"d\":2}}}"
+          "detail": "{\"id\":\"nfa8aa600cbe2496\",\"kind\":\"hairpin\",\"type\":\"crescendo\",\"start\":{\"measureId\":\"n5460a17eaeb24d1\",\"offset\":{\"n\":0,\"d\":1}},\"end\":{\"measureId\":\"n5460a17eaeb24d1\",\"offset\":{\"n\":1,\"d\":2}}}"
         },
         {
           "name": "스타카토 버튼 → 첫 음 marks=[staccato]",
@@ -450,7 +450,7 @@
         {
           "name": "셈여림 mf → 첫 음 위치",
           "ok": true,
-          "detail": "{\"id\":\"nd40f851038314c8\",\"kind\":\"dynamic\",\"position\":{\"measureId\":\"nbb74888f38164a2\",\"offset\":{\"n\":0,\"d\":1}},\"value\":\"mf\"}"
+          "detail": "{\"id\":\"n2e985c36dc8d45c\",\"kind\":\"dynamic\",\"position\":{\"measureId\":\"n5460a17eaeb24d1\",\"offset\":{\"n\":0,\"d\":1}},\"value\":\"mf\"}"
         },
         {
           "name": "패널에 선택 범위 기호 표시",
@@ -527,7 +527,7 @@
         {
           "name": "3마디 줄바꿈 → 3마디가 아래 줄로",
           "ok": true,
-          "detail": "[345.498291015625,345.498291015625] → [345.49908447265625,1026.4931640625]"
+          "detail": "[394.498291015625,394.498291015625] → [394.49908447265625,1075.4931640625]"
         },
         {
           "name": "검증 오류 0건",
@@ -678,7 +678,7 @@
       "pass": true,
       "checks": [
         {
-          "name": "A4 PDF: 2쪽, 용지 595×842pt, 503ms",
+          "name": "A4 PDF: 2쪽, 용지 595×842pt, 612ms",
           "ok": true
         },
         {
@@ -795,7 +795,7 @@
         {
           "name": "불러오기 실패 시 합성음 재생과 안내",
           "ok": true,
-          "detail": "{\"n\":342,\"msg\":\"일부 악기의 음원을 불러오지 못해 합성음으로 재생합니다.\"}"
+          "detail": "{\"n\":390,\"msg\":\"일부 악기의 음원을 불러오지 못해 합성음으로 재생합니다.\"}"
         }
       ]
     },
@@ -812,12 +812,52 @@
         {
           "name": "크레셴도: 온음표가 울리는 동안 음량이 커짐",
           "ok": true,
-          "detail": "[{\"name\":\"setValueAtTime\",\"v\":0.6569094472346643,\"t\":0.2222222222222222},{\"name\":\"linearRampToValueAtTime\",\"v\":0.6569094472346643,\"t\":0.2222222222222222},{\"name\":\"linearRampToValueAtTime\",\"v\":2.3714431045171382,\"t\":2.2222222222222223},{\"name\":\"setValueAtTime\",\"v\":2.3714431045171382,\"t\":2.2222222222222223},{\"name\":\"setValueAtTime\",\"v\":1.453608932711955,\"t\":2.2222222222222223},{\"name\":\"setValueAtTime\",\"v\":1.453608932711955,\"t\":4.222222222222222}]"
+          "detail": "[{\"name\":\"setValueAtTime\",\"v\":0.6569094472346643,\"t\":0.26285714285714284},{\"name\":\"linearRampToValueAtTime\",\"v\":0.6569094472346643,\"t\":0.26285714285714284},{\"name\":\"linearRampToValueAtTime\",\"v\":2.3714431045171382,\"t\":2.262857142857143},{\"name\":\"setValueAtTime\",\"v\":2.3714431045171382,\"t\":2.262857142857143},{\"name\":\"setValueAtTime\",\"v\":1.453608932711955,\"t\":2.262857142857143},{\"name\":\"setValueAtTime\",\"v\":1.453608932711955,\"t\":4.262857142857143}]"
         },
         {
           "name": "크레셴도 끝 음량 = 다음 f 음의 음량",
           "ok": true,
-          "detail": "[{\"name\":\"setValueAtTime\",\"v\":0.6569094472346643,\"t\":0.2222222222222222},{\"name\":\"linearRampToValueAtTime\",\"v\":0.6569094472346643,\"t\":0.2222222222222222},{\"name\":\"linearRampToValueAtTime\",\"v\":2.3714431045171382,\"t\":2.2222222222222223},{\"name\":\"setValueAtTime\",\"v\":2.3714431045171382,\"t\":2.2222222222222223},{\"name\":\"setValueAtTime\",\"v\":1.453608932711955,\"t\":2.2222222222222223},{\"name\":\"setValueAtTime\",\"v\":1.453608932711955,\"t\":4.222222222222222}]"
+          "detail": "[{\"name\":\"setValueAtTime\",\"v\":0.6569094472346643,\"t\":0.26285714285714284},{\"name\":\"linearRampToValueAtTime\",\"v\":0.6569094472346643,\"t\":0.26285714285714284},{\"name\":\"linearRampToValueAtTime\",\"v\":2.3714431045171382,\"t\":2.262857142857143},{\"name\":\"setValueAtTime\",\"v\":2.3714431045171382,\"t\":2.262857142857143},{\"name\":\"setValueAtTime\",\"v\":1.453608932711955,\"t\":2.262857142857143},{\"name\":\"setValueAtTime\",\"v\":1.453608932711955,\"t\":4.262857142857143}]"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "title": "(M5) 재생 제어",
+      "pass": true,
+      "checks": [
+        {
+          "name": "Space로 일시정지하면 위치가 멈춘다",
+          "ok": true,
+          "detail": "[{\"playing\":false,\"paused\":true,\"position\":1.020045351473923,\"length\":20,\"bar\":0,\"loop\":null},{\"playing\":false,\"paused\":true,\"position\":1.020045351473923,\"length\":20,\"bar\":0,\"loop\":null}]"
+        },
+        {
+          "name": "계속을 누르면 그 위치부터 이어진다",
+          "ok": true,
+          "detail": "{\"playing\":true,\"paused\":false,\"position\":1.610521541950113,\"length\":20,\"bar\":0,\"loop\":null}"
+        },
+        {
+          "name": "위치 막대로 10초(5마디)로 이동",
+          "ok": true,
+          "detail": "{\"playing\":true,\"paused\":false,\"position\":10,\"length\":20,\"bar\":4,\"loop\":null}"
+        },
+        {
+          "name": "정지하면 처음 상태",
+          "ok": true
+        },
+        {
+          "name": "2마디 구간 반복: 2.5초 길이로 계속 돌아간다",
+          "ok": true,
+          "detail": "{\"playing\":true,\"paused\":false,\"position\":0.4105668934240363,\"length\":2.5,\"bar\":1,\"loop\":{\"from\":1,\"to\":1}}"
+        },
+        {
+          "name": "카운트인 4번 + 반복마다 4박 예약",
+          "ok": true,
+          "detail": "16"
+        },
+        {
+          "name": "Esc로 정지",
+          "ok": true
         }
       ]
     }

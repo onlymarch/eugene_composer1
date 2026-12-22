@@ -1,4 +1,4 @@
-import { buildSchedule, Player } from "@composer-ai/audio";
+import { buildSchedule, measureAt, secondsOf, Player } from "@composer-ai/audio";
 import * as ed from "@composer-ai/editor";
 import {
   buildTimeline,
@@ -70,6 +70,16 @@ export interface AppState {
   issues: Issue[];
   playing: boolean;
   active: string[];
+  /** 일시정지한 상태. position부터 이어서 재생한다. */
+  paused: boolean;
+  /** 재생 위치와 전체 길이(초), 연주 중인 마디 번호(0부터). */
+  position: number;
+  length: number;
+  bar: number;
+  /** 구간 반복할 마디(0부터, 양끝 포함). */
+  loop: { from: number; to: number } | null;
+  metronome: boolean;
+  countIn: boolean;
   save: SaveStatus;
   zoom: number;
   /** 실음 보기 (M3-c): 이조 악기를 실음으로 표시한다. 저장 데이터는 기보음 그대로다. */
@@ -102,6 +112,13 @@ class Store {
       issues: [],
       playing: false,
       active: [],
+      paused: false,
+      position: 0,
+      length: 0,
+      bar: 0,
+      loop: null,
+      metronome: false,
+      countIn: false,
       save: "saved",
       zoom: 1,
       concertPitch: false,
@@ -120,6 +137,9 @@ class Store {
   getState = () => this.state;
 
   set(patch: Partial<AppState>) {
+    // 다른 곳을 고르면 일시정지 위치를 버리고 고른 곳부터 재생한다
+    const moved = ("selection" in patch && patch.selection!.join() !== this.state.selection.join()) || ("measureId" in patch && patch.measureId !== this.state.measureId);
+    if (this.state.paused && moved && !("paused" in patch)) patch = { ...patch, paused: false };
     this.state = { ...this.state, ...patch };
     for (const l of this.listeners) l();
   }
@@ -649,29 +669,103 @@ class Store {
 
   // ───────────── 재생 ─────────────
 
+  /** 재생 버튼: 재생 중이면 정지, 아니면 재생(일시정지였으면 이어서). */
   async togglePlay() {
     if (this.state.playing) return this.stop();
-    const p = this.project;
-    let from = ZERO;
-    const sel = this.primary;
-    const tl = buildTimeline(p);
-    if (sel) {
-      const loc = ed.locateEvent(p, sel);
-      if (loc) from = tl.absolute(loc.event.position);
-    } else if (this.state.measureId) from = tl.absolute({ measureId: this.state.measureId, offset: ZERO });
-    const schedule = buildSchedule(p, from);
-    if (!schedule.notes.length) return this.info("재생할 음표가 없습니다.");
-    this.set({ playing: true });
-    await this.player.play(schedule, {
-      onLoading: (done, total) => done < total && this.info(`음원 불러오는 중 ${done}/${total}`),
-      onFallback: () => this.info("일부 악기의 음원을 불러오지 못해 합성음으로 재생합니다."),
-      onActive: (active) => this.set({ active }),
-      onEnd: () => this.set({ playing: false, active: [] }),
-    });
+    return this.play();
   }
+
+  /** Space: 재생 중이면 일시정지. */
+  async togglePause() {
+    if (this.state.playing) return this.pause();
+    return this.play();
+  }
+
+  private schedule() {
+    const n = this.project.measures.length;
+    const { loop } = this.state;
+    if (!loop) return buildSchedule(this.project);
+    // 마디를 지운 뒤에도 구간이 악보 안에 있게 한다
+    const from = Math.min(loop.from, n - 1);
+    return buildSchedule(this.project, { range: { from, to: Math.min(Math.max(loop.to, from), n - 1) } });
+  }
+
+  /** at(초)을 주지 않으면 일시정지 위치, 없으면 선택한 음·마디부터. */
+  private async play(at?: number) {
+    const p = this.project;
+    const schedule = this.schedule();
+    let position = at ?? (this.state.paused ? this.state.position : undefined);
+    if (position === undefined) {
+      let from = ZERO;
+      const sel = this.primary;
+      const tl = buildTimeline(p);
+      if (sel) {
+        const loc = ed.locateEvent(p, sel);
+        if (loc) from = tl.absolute(loc.event.position);
+      } else if (this.state.measureId) from = tl.absolute({ measureId: this.state.measureId, offset: ZERO });
+      position = secondsOf(p, schedule, from);
+    }
+    if (!schedule.notes.some((x) => this.state.loop || x.endSec > position)) return this.info("재생할 음표가 없습니다.");
+    this.set({ playing: true, paused: false, position, length: schedule.totalSec });
+    await this.player.play(
+      schedule,
+      {
+        onLoading: (done, total) => {
+          if (done < total) this.info(`음원 불러오는 중 ${done}/${total}`);
+          else if (this.state.message?.text.startsWith("음원 불러오는 중")) this.set({ message: null });
+        },
+        onFallback: () => this.info("일부 악기의 음원을 불러오지 못해 합성음으로 재생합니다."),
+        onActive: (active) => this.set({ active }),
+        onPosition: (sec, bar) => this.set({ position: sec, bar }),
+        onEnd: () => this.set({ playing: false, active: [], position: 0 }),
+      },
+      { position, loop: !!this.state.loop, countIn: this.state.countIn },
+    );
+  }
+
+  pause() {
+    // 음원을 불러오는 중이면 재생 위치가 없으므로 시작하려던 위치를 지킨다
+    const position = this.player.position() ?? this.state.position;
+    this.player.stop();
+    this.set({ playing: false, paused: true, position, active: [] });
+  }
+
   stop() {
     this.player.stop();
-    this.set({ playing: false, active: [] });
+    this.set({ playing: false, paused: false, position: 0, active: [] });
+  }
+
+  /** 재생 위치 막대를 옮긴다. */
+  seek(sec: number) {
+    if (this.state.playing) void this.play(sec);
+    else {
+      const schedule = this.schedule();
+      this.set({ paused: true, position: sec, bar: measureAt(schedule, sec)?.index ?? 0 });
+    }
+  }
+
+  /** 구간 반복 켜기·끄기·범위 바꾸기. 켤 때는 선택한 음표들의 마디(없으면 지금 마디). */
+  setLoop(range: { from: number; to: number } | null | "selection") {
+    const p = this.project;
+    if (range === "selection") {
+      const index = (id: Id) => p.measures.findIndex((m) => m.id === id);
+      const picked = this.state.selection.flatMap((id) => ed.locateEvent(p, id)?.event.position.measureId ?? []).map(index);
+      const here = Math.max(0, index(this.state.measureId ?? ""));
+      range = picked.length ? { from: Math.min(...picked), to: Math.max(...picked) } : { from: here, to: here };
+    }
+    const playing = this.state.playing;
+    if (playing) this.player.stop();
+    this.set({ loop: range, playing: false, paused: false, position: 0, active: [] });
+    if (playing) void this.play(range ? 0 : undefined);
+  }
+
+  setMetronome(on: boolean) {
+    this.player.setMetronome(on);
+    this.set({ metronome: on });
+  }
+
+  setCountIn(on: boolean) {
+    this.set({ countIn: on });
   }
 
   private preview(pitch: Pitch) {

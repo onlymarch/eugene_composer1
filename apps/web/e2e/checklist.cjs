@@ -1338,6 +1338,65 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
       ]);
     }
 
+    // ── 27. (M5) 재생 제어: 일시정지·계속·구간 반복·메트로놈·카운트인 ──
+    {
+      const p = await ctx.newPage();
+      p.on("pageerror", (e) => errors.push(e.message));
+      await p.setViewportSize({ width: 1280, height: 900 });
+      await p.addInitScript(() => {
+        window.__clicks = 0;
+        const start = OscillatorNode.prototype.start;
+        OscillatorNode.prototype.start = function (t) {
+          if (this.frequency.value === 1760 || this.frequency.value === 1175) window.__clicks++;
+          return start.call(this, t);
+        };
+      });
+      await p.goto(URL);
+      await p.locator('input[type="file"]').setInputFiles(path.join(root, "docs/test-scores", "piano8.cai.json"));
+      await rendered(p);
+      const st = () => S(p, () => { const x = window.__composer.state; return { playing: x.playing, paused: x.paused, position: x.position, length: x.length, bar: x.bar, loop: x.loop }; });
+      const group = p.getByRole("group", { name: "재생 제어" });
+      await group.getByRole("button", { name: "▶ 선택부터" }).click();
+      await p.waitForFunction(() => window.__composer.state.position > 1, null, { timeout: 30000 });
+      await p.keyboard.press("Space");
+      const paused = await st();
+      await p.waitForTimeout(500);
+      const still = await st();
+      await group.getByRole("button", { name: "▶ 계속" }).click();
+      await p.waitForFunction((x) => window.__composer.state.position > x + 0.5, paused.position, { timeout: 30000 });
+      const resumed = await st();
+      await group.getByRole("slider", { name: "재생 위치" }).fill("10");
+      await p.waitForFunction(() => window.__composer.state.position >= 10, null, { timeout: 30000 });
+      const sought = await st();
+      await group.getByRole("button", { name: "■" }).click();
+      const stopped = await st();
+      // 2마디만 반복 (♩=96: 2.5초). 카운트인과 메트로놈 켜기
+      await group.getByRole("button", { name: "🔁 구간 반복" }).click();
+      await group.getByRole("combobox", { name: "반복 끝 마디" }).selectOption({ label: "2" });
+      await group.getByRole("combobox", { name: "반복 시작 마디" }).selectOption({ label: "2" });
+      await group.getByRole("button", { name: "메트로놈" }).click();
+      await group.getByRole("button", { name: "카운트인" }).click();
+      await S(p, () => { window.__clicks = 0; });
+      await group.getByRole("button", { name: "▶ 선택부터" }).click();
+      await p.waitForFunction(() => window.__composer.state.playing);
+      await p.waitForTimeout(8000); // 카운트인 2.5초 + 2.5초짜리 구간 두 번 이상
+      const looping = await st();
+      const clicks = await S(p, () => window.__clicks);
+      await shot(p, "27-transport.png");
+      await p.keyboard.press("Escape");
+      const ended = await st();
+      await p.close();
+      record(27, "(M5) 재생 제어", [
+        check("Space로 일시정지하면 위치가 멈춘다", !paused.playing && paused.paused && paused.position > 0.9 && still.position === paused.position, JSON.stringify([paused, still])),
+        check("계속을 누르면 그 위치부터 이어진다", resumed.playing && resumed.position > paused.position && resumed.position < paused.position + 3, JSON.stringify(resumed)),
+        check("위치 막대로 10초(5마디)로 이동", sought.position >= 10 && sought.position < 12 && sought.bar === 4, JSON.stringify(sought)),
+        check("정지하면 처음 상태", !stopped.playing && !stopped.paused && stopped.position === 0),
+        check("2마디 구간 반복: 2.5초 길이로 계속 돌아간다", looping.playing && looping.length === 2.5 && looping.bar === 1 && looping.position < 2.5, JSON.stringify(looping)),
+        check("카운트인 4번 + 반복마다 4박 예약", clicks >= 12 && clicks % 4 === 0, String(clicks)),
+        check("Esc로 정지", !ended.playing && !ended.paused),
+      ]);
+    }
+
     // 재생 강조 스크린숏 (참고용)
     await key(page2, " ");
     await page2.waitForTimeout(900);

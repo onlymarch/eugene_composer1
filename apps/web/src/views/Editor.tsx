@@ -161,10 +161,12 @@ export function Editor({ store, onHome, onReopen, onOpenProject }: { store: Stor
         <div className="spacer" />
         <button onClick={() => store.undo()} disabled={!canUndo(s.editor)} title="되돌리기 (Ctrl+Z)">↶</button>
         <button onClick={() => store.redo()} disabled={!canRedo(s.editor)} title="다시 실행 (Ctrl+Y)">↷</button>
-        <button className={s.playing ? "on" : ""} onClick={() => void store.togglePlay()} title="재생/정지 (Space)">{s.playing ? "■ 정지" : "▶ 재생"}</button>
+        <button className={s.playing ? "on" : ""} onClick={() => void store.togglePlay()} title="재생/정지 (Space는 일시정지)">{s.playing ? "■ 정지" : "▶ 재생"}</button>
         <button className={panel === "versions" ? "on" : ""} onClick={() => setPanel(panel === "versions" ? "none" : "versions")}>버전</button>
         <button onClick={() => setPanel(panel === "file" ? "none" : "file")}>파일</button>
       </header>
+
+      <Transport store={store} />
 
       <div className="toolbar" role="toolbar" aria-label="음표 입력">
         <button className={s.inputMode ? "on" : ""} onClick={() => store.toggleInputMode()} title="입력 모드 (N)">✎ 입력{s.inputMode ? " 켜짐" : " 꺼짐"}</button>
@@ -294,7 +296,7 @@ export function Editor({ store, onHome, onReopen, onOpenProject }: { store: Stor
       <footer className="bottom">
         <Piano onKey={(midi, chord) => store.enterMidi(midi, chord)} />
         <div className="hint small">
-          N 입력 모드 · A–G 음 입력 · Shift+A–G 화음 · 2–7 음길이 · . 점 · Shift+. 겹점 · Shift+2~7 잇단음표 · 0 쉼표 · T 붙임줄 · S 이음줄 · Alt+1~4 성부 · Alt+Shift+1~4 성부로 옮기기 · ↑↓ 반음 · Ctrl+↑↓ 옥타브 · +/− 임시표 · Shift+클릭 범위 선택 · Ctrl+A 성부 전체 · Space 재생 · 소리: 악기별 샘플
+          N 입력 모드 · A–G 음 입력 · Shift+A–G 화음 · 2–7 음길이 · . 점 · Shift+. 겹점 · Shift+2~7 잇단음표 · 0 쉼표 · T 붙임줄 · S 이음줄 · Alt+1~4 성부 · Alt+Shift+1~4 성부로 옮기기 · ↑↓ 반음 · Ctrl+↑↓ 옥타브 · +/− 임시표 · Shift+클릭 범위 선택 · Ctrl+A 성부 전체 · Space 재생·일시정지 · 소리: 악기별 샘플
         </div>
       </footer>
     </div>
@@ -606,7 +608,7 @@ function handleKey(store: Store, e: KeyboardEvent) {
     }
     if (e.code === "Period") return done(), store.toggleDoubleDot();
   }
-  if (k === " ") return done(), void store.togglePlay();
+  if (k === " ") return done(), void store.togglePause();
   if (k === "Escape") {
     if (store.state.playing) return store.stop();
     if (store.state.inputMode) return store.toggleInputMode(false);
@@ -628,4 +630,45 @@ function handleKey(store: Store, e: KeyboardEvent) {
   if (k === "+" ) return done(), store.setAlter(1);
   if (k === "-") return done(), store.setAlter(-1);
   if (k === "=") return done(), store.setAlter(0);
+}
+
+const clock = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
+
+/** 재생 제어 줄: 일시정지·위치·구간 반복·메트로놈·카운트인. */
+function Transport({ store }: { store: Store }) {
+  const s = useStore(store, (x) => x);
+  const count = s.editor.project.measures.length;
+  const active = s.playing || s.paused;
+  const loop = s.loop && { from: Math.min(s.loop.from, count - 1), to: Math.min(s.loop.to, count - 1) };
+  const bar = (label: string, value: number, pick: (i: number) => { from: number; to: number }) => (
+    <select aria-label={label} value={value} onChange={(e) => store.setLoop(pick(Number(e.target.value)))}>
+      {Array.from({ length: count }, (_, i) => (
+        <option key={i} value={i}>{i + 1}</option>
+      ))}
+    </select>
+  );
+  return (
+    <div className="toolbar" role="group" aria-label="재생 제어">
+      <button onClick={() => void store.togglePause()} title="일시정지/계속 (Space)">{s.playing ? "⏸ 일시정지" : s.paused ? "▶ 계속" : "▶ 선택부터"}</button>
+      <button onClick={() => store.stop()} disabled={!active} title="정지 (Esc)">■</button>
+      {active && (
+        <>
+          <input type="range" aria-label="재생 위치" min={0} max={s.length} step={0.1} value={Math.min(s.position, s.length)} onChange={(e) => store.seek(Number(e.target.value))} />
+          <span className="hint" data-testid="transport-time">마디 {s.bar + 1} · {clock(s.position)} / {clock(s.length)}</span>
+        </>
+      )}
+      <span className="sep" />
+      <button aria-pressed={!!loop} onClick={() => store.setLoop(loop ? null : "selection")} title="선택한 마디를 반복 재생">🔁 구간 반복</button>
+      {loop && (
+        <>
+          {bar("반복 시작 마디", loop.from, (from) => ({ from, to: Math.max(from, loop.to) }))}
+          <span className="hint">~</span>
+          {bar("반복 끝 마디", loop.to, (to) => ({ from: Math.min(to, loop.from), to }))}
+          <span className="hint">마디</span>
+        </>
+      )}
+      <button aria-pressed={s.metronome} onClick={() => store.setMetronome(!s.metronome)}>메트로놈</button>
+      <button aria-pressed={s.countIn} onClick={() => store.setCountIn(!s.countIn)} title="재생 전에 한 마디를 센다">카운트인</button>
+    </div>
+  );
 }

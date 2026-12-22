@@ -1,5 +1,5 @@
 import { amplitudeOf, isSustaining, releaseOf, sampleGain, SampleLibrary, sampleSetOf } from "./sampler.js";
-import type { Schedule, ScheduledNote } from "./schedule.js";
+import { countIn, measureAt, type Beat, type Schedule, type ScheduledNote } from "./schedule.js";
 
 /**
  * Web Audio 재생기.
@@ -15,6 +15,15 @@ export interface PlayerCallbacks {
   onLoading?: (done: number, total: number) => void;
   /** 음원을 불러오지 못해 합성음을 쓰는 악기. */
   onFallback?: (instrumentIds: string[]) => void;
+  /** 재생 위치(초)와 적힌 마디 번호(0부터). */
+  onPosition?: (sec: number, measureIndex: number) => void;
+}
+
+export interface PlayOptions {
+  /** 시작 위치(초). 그때 울리고 있는 음은 다시 친다. */
+  position?: number;
+  loop?: boolean;
+  countIn?: boolean;
 }
 
 export class Player {
@@ -22,7 +31,11 @@ export class Player {
   private master: GainNode | null = null;
   private nodes: AudioScheduledSourceNode[] = [];
   private timer: number | null = null;
+  /** 일정의 0초에 해당하는 AudioContext 시각. */
   private startTime = 0;
+  private clickGain: GainNode | null = null;
+  private metronome = false;
+  private current: { total: number; position: number; loop: boolean } | null = null;
   playing = false;
   /** 재생·정지할 때마다 늘어난다. 불러오는 동안 정지하면 재생을 시작하지 않는다. */
   private generation = 0;
@@ -37,33 +50,64 @@ export class Player {
       this.master.gain.value = 0.6;
       const comp = this.ctx.createDynamicsCompressor();
       this.master.connect(comp).connect(this.ctx.destination);
+      this.clickGain = this.ctx.createGain();
+      this.clickGain.gain.value = this.metronome ? 1 : 0;
+      this.clickGain.connect(this.ctx.destination);
     }
     if (this.ctx.state !== "running") await this.ctx.resume();
     return this.ctx;
   }
 
-  async play(schedule: Schedule, cb: PlayerCallbacks = {}) {
+  async play(schedule: Schedule, cb: PlayerCallbacks = {}, options: PlayOptions = {}) {
     this.stop();
     const generation = this.generation;
     const ctx = await this.ensureContext();
     const failed = await this.samples.load(ctx, schedule.notes, cb.onLoading);
     if (generation !== this.generation) return;
     if (failed.length) cb.onFallback?.(failed);
+    const total = schedule.totalSec;
+    const position = Math.min(Math.max(0, options.position ?? 0), total);
+    const loop = !!options.loop && total > 0.1;
+    const lead = options.countIn ? countIn(schedule, position) : { beats: [], totalSec: 0 };
     this.playing = true;
-    this.startTime = ctx.currentTime + 0.08;
-    for (const n of schedule.notes) this.voice(ctx, n);
-    const notes = schedule.notes;
+    const begin = ctx.currentTime + 0.08;
+    // 카운트인은 메트로놈을 꺼도 들린다
+    for (const b of lead.beats) this.click(ctx, begin + b.sec, b.accent, ctx.destination);
+    const origin = begin + lead.totalSec - position;
+    this.startTime = origin;
+    this.current = { total, position, loop };
+
+    /** 반복 pass번째의 음과 메트로놈을 예약한다. */
+    const enqueue = (pass: number) => {
+      const base = origin + pass * total;
+      const from = pass === 0 ? position : 0;
+      for (const n of schedule.notes)
+        if (n.endSec > from + 1e-6) this.voice(ctx, n.startSec < from ? { ...n, startSec: from } : n, base);
+      for (const b of schedule.beats) if (b.sec >= from - 1e-6) this.click(ctx, base + b.sec, b.accent, this.clickGain!);
+    };
+    enqueue(0);
+    let pass = 0;
     let lastKey = "";
+    let lastShown = -1;
     const tick = () => {
       if (!this.playing || !this.ctx) return;
-      const t = this.ctx.currentTime - this.startTime;
-      const active = notes.filter((n) => n.startSec <= t && t < n.writtenEndSec).flatMap((n) => n.noteIds);
+      const elapsed = this.ctx.currentTime - origin;
+      // 끊김이 없도록 다음 반복을 미리 예약한다
+      if (loop && elapsed > (pass + 1) * total - 0.5) enqueue(++pass);
+      const counting = elapsed < position;
+      const t = counting ? position : loop ? elapsed % total : elapsed;
+      const active = counting ? [] : schedule.notes.filter((n) => n.startSec <= t && t < n.writtenEndSec).flatMap((n) => n.noteIds);
       const key = active.join(",");
       if (key !== lastKey) {
         lastKey = key;
         cb.onActive?.(active);
       }
-      if (t > schedule.totalSec + 0.3) {
+      const shown = Math.floor(Math.min(t, total) * 5);
+      if (shown !== lastShown) {
+        lastShown = shown;
+        cb.onPosition?.(Math.min(t, total), measureAt(schedule, t)?.index ?? 0);
+      }
+      if (!loop && elapsed > total + 0.3) {
         this.stop();
         cb.onActive?.([]);
         cb.onEnd?.();
@@ -74,9 +118,44 @@ export class Player {
     tick();
   }
 
+  /** 지금 재생 위치(초). 재생 중이 아니면 null. */
+  position(): number | null {
+    if (!this.playing || !this.ctx || !this.current) return null;
+    const { total, position, loop } = this.current;
+    const elapsed = Math.max(position, this.ctx.currentTime - this.startTime);
+    return loop ? elapsed % total : Math.min(elapsed, total);
+  }
+
+  setMetronome(on: boolean) {
+    this.metronome = on;
+    if (this.clickGain) this.clickGain.gain.value = on ? 1 : 0;
+  }
+
+  private click(ctx: AudioContext, at: number, accent: Beat["accent"], out: AudioNode) {
+    const osc = ctx.createOscillator();
+    osc.frequency.value = accent ? 1760 : 1175;
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(accent ? 0.3 : 0.18, at);
+    env.gain.exponentialRampToValueAtTime(0.0001, at + 0.05);
+    osc.connect(env).connect(out);
+    osc.start(at);
+    osc.stop(at + 0.06);
+    this.keep(osc);
+  }
+
+  /** 정지할 때 멈출 수 있게 잡아 두고, 끝난 것은 버린다 (반복 재생에서 쌓이지 않게). */
+  private keep(node: AudioScheduledSourceNode) {
+    this.nodes.push(node);
+    node.onended = () => {
+      const i = this.nodes.indexOf(node);
+      if (i >= 0) this.nodes.splice(i, 1);
+    };
+  }
+
   stop() {
     this.generation++;
     this.playing = false;
+    this.current = null;
     if (this.timer !== null) window.clearTimeout(this.timer);
     this.timer = null;
     const now = this.ctx?.currentTime ?? 0;
@@ -94,12 +173,12 @@ export class Player {
   async preview(midi: number, instrumentId = "piano") {
     const ctx = await this.ensureContext();
     const note = { partIndex: 0, instrumentId, midi, velocity: 80, startSec: 0, endSec: 0.5, writtenEndSec: 0.5, noteIds: [] };
-    this.voice(ctx, note, true);
+    this.voice(ctx, note, ctx.currentTime, true);
     if (!this.samples.get(instrumentId, midi, note.velocity)) void this.samples.load(ctx, [note]);
   }
 
-  private voice(ctx: AudioContext, n: ScheduledNote, immediate = false) {
-    const start = immediate ? ctx.currentTime + 0.01 : this.startTime + n.startSec;
+  private voice(ctx: AudioContext, n: ScheduledNote, base: number, immediate = false) {
+    const start = immediate ? ctx.currentTime + 0.01 : base + n.startSec;
     const dur = Math.max(0.05, n.endSec - n.startSec);
     const s = this.samples.get(n.instrumentId, n.midi, n.velocity);
     if (!s) return this.synth(ctx, n, start, dur);
@@ -114,7 +193,7 @@ export class Player {
     if (n.curve && !immediate && isSustaining(set))
       for (const c of n.curve) {
         level = sampleGain(c.velocity, s.peak);
-        env.gain.linearRampToValueAtTime(level, Math.max(start, this.startTime + Math.min(c.sec, n.endSec)));
+        env.gain.linearRampToValueAtTime(level, Math.max(start, base + Math.min(c.sec, n.endSec)));
       }
     source.connect(env).connect(this.master!);
     source.start(start, s.offset);
@@ -124,7 +203,7 @@ export class Player {
       env.gain.exponentialRampToValueAtTime(0.0001, start + dur + release);
       source.stop(start + dur + release);
     }
-    this.nodes.push(source);
+    this.keep(source);
   }
 
   private synth(ctx: AudioContext, n: ScheduledNote, start: number, dur: number) {
@@ -150,7 +229,7 @@ export class Player {
       o.connect(g).connect(env);
       o.start(start);
       o.stop(start + dur + 0.3);
-      this.nodes.push(o);
+      this.keep(o);
     }
   }
 }
