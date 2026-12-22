@@ -244,6 +244,12 @@ export class Player {
     const source = ctx.createBufferSource();
     source.buffer = s.buffer;
     source.playbackRate.value = s.rate;
+    // 녹음보다 긴 음만 가운데를 되풀이한다
+    if (s.loop && (dur + (releaseOf(sampleSetOf(n.instrumentId)) ?? 0)) * s.rate > s.loop.end - s.offset) {
+      source.loop = true;
+      source.loopStart = s.loop.start;
+      source.loopEnd = s.loop.end;
+    }
     const env = ctx.createGain();
     const set = sampleSetOf(n.instrumentId);
     let level = sampleGain(n.velocity, s.peak);

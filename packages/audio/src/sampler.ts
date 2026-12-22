@@ -3,6 +3,8 @@
  * 음원 출처와 라이선스: docs/audio-samples.md
  */
 
+import { makeLoop, type Loop } from "./loop.js";
+
 export interface SampleRef {
   /** 녹음된 음의 MIDI 번호 (팀파니는 소수). */
   m: number;
@@ -63,6 +65,8 @@ export interface LoadedSample {
   offset: number;
   /** 파일의 최대 진폭. 층마다 녹음 크기가 달라 재생 때 맞춘다. */
   peak: number;
+  /** 긴 음에서 되풀이할 구간. */
+  loop?: Loop;
 }
 
 const peakOf = (data: Float32Array) => data.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
@@ -116,7 +120,11 @@ export class SampleLibrary {
         .then((bytes) => ctx.decodeAudioData(bytes))
         .then((buffer) => {
           const channels = Array.from({ length: buffer.numberOfChannels }, (_, i) => buffer.getChannelData(i));
-          const s = { buffer, offset: onsetSeconds(channels[0]!, buffer.sampleRate), peak: Math.max(...channels.map(peakOf)) };
+          const offset = onsetSeconds(channels[0]!, buffer.sampleRate);
+          const peak = Math.max(...channels.map(peakOf));
+          // 지속음 악기는 긴 음을 위한 반복 구간을 만든다 (파일 이름의 첫 부분이 음원 묶음)
+          const loop = isSustaining(file.split("/")[0]!) ? makeLoop(channels, buffer.sampleRate, offset) : null;
+          const s: LoadedSample = { buffer, offset, peak, ...(loop && { loop }) };
           this.loaded.set(file, s);
           return s;
         })
