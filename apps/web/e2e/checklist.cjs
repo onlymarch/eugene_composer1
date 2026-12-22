@@ -117,7 +117,8 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
   try { execSync(`pkill -f "vite preview --port ${PORT}"`); } catch {}
   const server = spawn(path.join(web, "node_modules/.bin/vite"), ["preview", "--port", String(PORT), "--strictPort"], { cwd: web, stdio: "ignore" });
   await new Promise((r) => setTimeout(r, 1500));
-  const browser = await chromium.launch();
+  // locale이 비어 있으면 한글 등의 다운로드 파일 이름이 "download"가 된다
+  const browser = await chromium.launch({ env: { ...process.env, LANG: "C.UTF-8", LC_ALL: "C.UTF-8" } });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
   const page = await ctx.newPage();
   const errors = [];
@@ -1458,6 +1459,44 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
         check("솔로 파트만 켜면 소리 있음", solo > 0.01, String(solo)),
         check("솔로 파트 음량 0%면 무음", zero < 0.002, String(zero)),
         check("처음 값으로 돌리면 다시 소리", reset > 0.02, String(reset)),
+      ]);
+    }
+
+    // ── 29. (M5) WAV 내보내기 ──
+    {
+      const p = await ctx.newPage();
+      p.on("pageerror", (e) => errors.push(e.message));
+      await p.setViewportSize({ width: 1280, height: 900 });
+      await p.goto(URL);
+      await p.locator('input[type="file"]').setInputFiles(path.join(root, "docs/test-scores", "chamber.cai.json"));
+      await rendered(p);
+      /** 파일 패널의 WAV 버튼으로 받아 길이와 최대 진폭을 읽는다. */
+      const exportWav = async () => {
+        const [d] = await Promise.all([p.waitForEvent("download", { timeout: 60000 }), p.getByRole("button", { name: "WAV(소리)" }).click()]);
+        const file = path.join(os.tmpdir(), "e2e-chamber.wav");
+        await d.saveAs(file);
+        const b = fs.readFileSync(file);
+        fs.rmSync(file);
+        let peak = 0;
+        for (let i = 44; i + 1 < b.length; i += 2) peak = Math.max(peak, Math.abs(b.readInt16LE(i)) / 32767);
+        return { name: d.suggestedFilename(), head: b.toString("latin1", 0, 4) + b.toString("latin1", 8, 12), rate: b.readUInt32LE(24), seconds: (b.length - 44) / b.readUInt32LE(28), peak };
+      };
+      await p.getByRole("button", { name: "파일" }).click();
+      const full = await exportWav();
+      // 믹서에서 모두 음소거하면 파일도 무음
+      const transport = p.getByRole("group", { name: "재생 제어" });
+      await transport.getByRole("button", { name: /^믹서/ }).click();
+      const mixer = p.getByRole("group", { name: "파트 믹서" });
+      for (const n of await mixer.locator(".mixer-name").allInnerTexts()) await mixer.getByRole("button", { name: `${n} 음소거` }).click();
+      const muted = await exportWav();
+      await p.close();
+      // 4/4 4마디, ♩=72
+      const music = (4 * 4 * 60) / 72;
+      record(29, "(M5) WAV 내보내기", [
+        check("RIFF/WAVE, 44.1 kHz, .wav", full.head === "RIFFWAVE" && full.rate === 44100 && full.name === "Test 4 · Chamber quartet.wav", JSON.stringify(full)),
+        check(`길이가 곡(${music.toFixed(1)}초) 이상이고 여운 8초 이내`, full.seconds >= music - 0.01 && full.seconds <= music + 8, String(full.seconds)),
+        check("소리가 있고 잘리지 않음", full.peak > 0.05 && full.peak < 1, String(full.peak)),
+        check("믹서에서 모두 음소거하면 무음", muted.peak < 0.001, String(muted.peak)),
       ]);
     }
 

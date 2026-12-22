@@ -1,4 +1,5 @@
 import { amplitudeOf, isSustaining, releaseOf, sampleGain, SampleLibrary, sampleSetOf } from "./sampler.js";
+import { encodeWav } from "./wav.js";
 import { countIn, measureAt, type Beat, type Schedule, type ScheduledNote } from "./schedule.js";
 
 /**
@@ -44,15 +45,50 @@ export class Player {
   private generation = 0;
   private samples = new SampleLibrary();
 
+  /** 음 → (파트 게인) → 전체 음량 → 압축기 → 출력. */
+  private wire(ctx: BaseAudioContext) {
+    this.master = ctx.createGain();
+    this.master.gain.value = 0.6;
+    this.master.connect(ctx.createDynamicsCompressor()).connect(ctx.destination);
+  }
+
+  /**
+   * 일정 전체를 실시간보다 빠르게 렌더링해 WAV로 만든다. 재생과 같은 경로를 쓰고 메트로놈은 넣지 않는다.
+   * 최대 진폭이 한계를 넘으면 전체 음량을 줄인다(scaled).
+   */
+  async render(schedule: Schedule, gains: number[], onLoading?: PlayerCallbacks["onLoading"]) {
+    const rate = 44100;
+    const Offline = window.OfflineAudioContext ?? (window as unknown as { webkitOfflineAudioContext: typeof OfflineAudioContext }).webkitOfflineAudioContext;
+    // 마지막 음의 여운을 위한 여유. 뒤의 무음은 아래에서 잘라 낸다.
+    const ctx = new Offline(2, Math.ceil((schedule.totalSec + 8) * rate), rate);
+    const offline = new Player();
+    offline.samples = this.samples;
+    offline.gains = gains;
+    offline.wire(ctx);
+    const failed = await this.samples.load(ctx, schedule.notes, onLoading);
+    for (const n of schedule.notes) offline.voice(ctx, n, 0);
+    const buffer = await ctx.startRendering();
+    const channels = [buffer.getChannelData(0), buffer.getChannelData(1)];
+    let peak = 0;
+    let last = 0;
+    for (const c of channels)
+      for (let i = 0; i < c.length; i++) {
+        const a = Math.abs(c[i]!);
+        if (a > peak) peak = a;
+        if (a > 1e-4 && i > last) last = i;
+      }
+    const length = Math.min(buffer.length, Math.max(last + rate / 10, Math.ceil(schedule.totalSec * rate)));
+    const scaled = peak > 0.99;
+    if (scaled) for (const c of channels) for (let i = 0; i < c.length; i++) c[i]! *= 0.99 / peak;
+    return { wav: encodeWav(channels.map((c) => c.subarray(0, length)), rate), failed, scaled };
+  }
+
   /** iOS Safari는 사용자 제스처(탭) 안에서 AudioContext를 만들거나 resume해야 소리가 난다. */
   private async ensureContext(): Promise<AudioContext> {
     if (!this.ctx) {
       const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       this.ctx = new Ctor();
-      this.master = this.ctx.createGain();
-      this.master.gain.value = 0.6;
-      const comp = this.ctx.createDynamicsCompressor();
-      this.master.connect(comp).connect(this.ctx.destination);
+      this.wire(this.ctx);
       this.clickGain = this.ctx.createGain();
       this.clickGain.gain.value = this.metronome ? 1 : 0;
       this.clickGain.connect(this.ctx.destination);
@@ -142,7 +178,7 @@ export class Player {
     this.buses.forEach((bus, i) => bus?.gain.setTargetAtTime(gains[i] ?? 1, now, 0.015));
   }
 
-  private bus(ctx: AudioContext, part: number): GainNode {
+  private bus(ctx: BaseAudioContext, part: number): GainNode {
     let bus = this.buses[part];
     if (!bus) {
       bus = this.buses[part] = ctx.createGain();
@@ -152,7 +188,7 @@ export class Player {
     return bus;
   }
 
-  private click(ctx: AudioContext, at: number, accent: Beat["accent"], out: AudioNode) {
+  private click(ctx: BaseAudioContext, at: number, accent: Beat["accent"], out: AudioNode) {
     const osc = ctx.createOscillator();
     osc.frequency.value = accent ? 1760 : 1175;
     const env = ctx.createGain();
@@ -198,7 +234,7 @@ export class Player {
     if (!this.samples.get(instrumentId, midi, note.velocity)) void this.samples.load(ctx, [note]);
   }
 
-  private voice(ctx: AudioContext, n: ScheduledNote, base: number, immediate = false) {
+  private voice(ctx: BaseAudioContext, n: ScheduledNote, base: number, immediate = false) {
     const start = immediate ? ctx.currentTime + 0.01 : base + n.startSec;
     const dur = Math.max(0.05, n.endSec - n.startSec);
     const s = this.samples.get(n.instrumentId, n.midi, n.velocity);
@@ -229,7 +265,7 @@ export class Player {
     this.keep(source);
   }
 
-  private synth(ctx: AudioContext, n: ScheduledNote, start: number, dur: number, out: AudioNode) {
+  private synth(ctx: BaseAudioContext, n: ScheduledNote, start: number, dur: number, out: AudioNode) {
     const freq = 440 * 2 ** ((n.midi - 69) / 12);
     const peak = amplitudeOf(n.velocity) * 0.4;
     const env = ctx.createGain();

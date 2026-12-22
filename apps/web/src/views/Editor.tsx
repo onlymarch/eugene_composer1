@@ -104,6 +104,14 @@ export function Editor({ store, onHome, onReopen, onOpenProject }: { store: Stor
     }
   };
 
+  const [rendering, setRendering] = useState(false);
+  const exportWav = async () => {
+    setRendering(true);
+    const wav = await store.renderWav();
+    if (wav) download(`${safeFileName(p.title)}.wav`, wav, "audio/wav");
+    setRendering(false);
+  };
+
   const [paper, setPaper] = useState<Paper>("A4");
   const [pageText, setPageText] = useState("");
   const [printing, setPrinting] = useState(false);
@@ -257,6 +265,7 @@ export function Editor({ store, onHome, onReopen, onOpenProject }: { store: Stor
           <button onClick={() => exportFile("musicxml")}>MusicXML</button>
           <button onClick={() => exportFile("mxl")}>MusicXML 압축(.mxl)</button>
           <button onClick={() => exportFile("midi")}>MIDI</button>
+          <button disabled={rendering} onClick={() => void exportWav()} title="지금 믹서 설정으로 곡 전체를 녹음한 소리 파일">WAV(소리)</button>
           <span className="sep" aria-hidden="true">|</span>
           <label>
             용지{" "}

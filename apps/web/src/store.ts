@@ -786,6 +786,32 @@ class Store {
     this.applyMix();
   }
 
+  /** 곡 전체(도돌이 포함)를 WAV로 만든다. 믹서 설정은 반영하고 구간 반복·메트로놈은 넣지 않는다. */
+  async renderWav(): Promise<Uint8Array | null> {
+    const p = this.project;
+    const schedule = buildSchedule(p);
+    if (!schedule.notes.length) {
+      this.info("내보낼 음표가 없습니다.");
+      return null;
+    }
+    // 렌더링 메모리를 생각해 길이를 제한한다
+    if (schedule.totalSec > 15 * 60) {
+      this.error("15분이 넘는 곡은 아직 WAV로 내보낼 수 없습니다.");
+      return null;
+    }
+    this.info("WAV를 만드는 중입니다…");
+    try {
+      const gains = partGains(p.parts.map((x) => x.id), this.state.mixer);
+      const { wav, failed, scaled } = await this.player.render(schedule, gains, (done, total) => done < total && this.info(`음원 불러오는 중 ${done}/${total}`));
+      const notes = [failed.length && "일부 악기는 합성음입니다.", scaled && "소리가 잘리지 않게 전체 음량을 줄였습니다."].filter(Boolean);
+      this.info(["WAV 파일을 만들었습니다.", ...notes].join(" "));
+      return wav;
+    } catch (e) {
+      this.error(`내보내기 실패: ${(e as Error).message}`);
+      return null;
+    }
+  }
+
   setCountIn(on: boolean) {
     this.set({ countIn: on });
   }
