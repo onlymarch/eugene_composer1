@@ -1,4 +1,4 @@
-import { amplitudeOf, isSustaining, releaseOf, sampleGain, SampleLibrary, sampleSetOf } from "./sampler.js";
+import { amplitudeOf, isSustaining, releaseOf, sampleGain, SampleLibrary, sampleSetOf, trimOf } from "./sampler.js";
 import { encodeWav } from "./wav.js";
 import { countIn, measureAt, type Beat, type Schedule, type ScheduledNote } from "./schedule.js";
 
@@ -45,11 +45,14 @@ export class Player {
   private generation = 0;
   private samples = new SampleLibrary();
 
-  /** 음 → (파트 게인) → 전체 음량 → 압축기 → 출력. */
+  /** 음 → (파트 게인) → 전체 음량 → 압축기 → 출력 여유 → 스피커. */
   private wire(ctx: BaseAudioContext) {
     this.master = ctx.createGain();
     this.master.gain.value = 0.6;
-    this.master.connect(ctx.createDynamicsCompressor()).connect(ctx.destination);
+    // 압축기 뒤에도 큰 합주는 +1.5 dBFS까지 나왔다. 출력에서 약 2 dB 여유를 둔다
+    const out = ctx.createGain();
+    out.gain.value = 0.8;
+    this.master.connect(ctx.createDynamicsCompressor()).connect(out).connect(ctx.destination);
   }
 
   /**
@@ -80,7 +83,7 @@ export class Player {
     const length = Math.min(buffer.length, Math.max(last + rate / 10, Math.ceil(schedule.totalSec * rate)));
     const scaled = peak > 0.99;
     if (scaled) for (const c of channels) for (let i = 0; i < c.length; i++) c[i]! *= 0.99 / peak;
-    return { wav: encodeWav(channels.map((c) => c.subarray(0, length)), rate), failed, scaled };
+    return { wav: encodeWav(channels.map((c) => c.subarray(0, length)), rate), failed, scaled, peak };
   }
 
   /** iOS Safari는 사용자 제스처(탭) 안에서 AudioContext를 만들거나 resume해야 소리가 난다. */
@@ -252,12 +255,12 @@ export class Player {
     }
     const env = ctx.createGain();
     const set = sampleSetOf(n.instrumentId);
-    let level = sampleGain(n.velocity, s.peak);
+    let level = sampleGain(n.velocity, s.peak) * trimOf(set);
     env.gain.setValueAtTime(level, start);
     // 헤어핀: 지속음 악기는 울리는 동안 음량이 변한다
     if (n.curve && !immediate && isSustaining(set))
       for (const c of n.curve) {
-        level = sampleGain(c.velocity, s.peak);
+        level = sampleGain(c.velocity, s.peak) * trimOf(set);
         env.gain.linearRampToValueAtTime(level, Math.max(start, base + Math.min(c.sec, n.endSec)));
       }
     source.connect(env).connect(out);

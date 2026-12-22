@@ -77,6 +77,18 @@ export const amplitudeOf = (velocity: number) => 1.3 * (velocity / 127) ** 2;
 /** 샘플에 곱할 값. 어느 층을 골라도 세기가 클수록 크게 들린다. */
 export const sampleGain = (velocity: number, peak: number) => (amplitudeOf(velocity) * 0.7) / Math.max(peak, 0.02);
 
+/**
+ * 악기별 음량 보정(dB). 샘플은 최대 진폭으로 맞춰져 있어 들리는 크기가 악기마다 다르다.
+ * mf 한 음의 순간 음량(LUFS, ITU-R BS.1770)을 재서 중앙값 쪽으로 -4~+6 dB 범위에서 당긴 값이다.
+ */
+const TRIM_DB: Readonly<Record<string, number>> = {
+  oboe: -4, flute: -4, piccolo: -3, "alto-sax": -2.5, horn: -2, clarinet: -2, bassoon: -1.5, trumpet: -1.5,
+  cello: 1, violin: 1.5, trombone: 2.5, guitar: 3, tuba: 3.5, piano: 4,
+  triangle: 5, timpani: 6, "bass-drum": 6, "snare-drum": 6, woodblock: 6,
+};
+
+export const trimOf = (set: string) => 10 ** ((TRIM_DB[set] ?? 0) / 20);
+
 /** 지속음 악기인가. 피아노·기타·하프·타악기는 친 뒤에 세게 만들 수 없다. */
 export const isSustaining = (set: string) => !UNPITCHED_SETS.has(set) && !["piano", "guitar", "harp", "timpani"].includes(set);
 
