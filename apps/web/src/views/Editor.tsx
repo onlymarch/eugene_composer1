@@ -30,14 +30,29 @@ import { MARK_LABEL, type Store, useStore } from "../store";
 import { Piano } from "./Piano";
 import { ScoreView } from "./ScoreView";
 
-const DURATIONS: { key: string; value: NoteValue; label: string; glyph: string }[] = [
-  { key: "7", value: "whole", label: "온음표", glyph: "𝅝" },
-  { key: "6", value: "half", label: "2분음표", glyph: "𝅗𝅥" },
-  { key: "5", value: "quarter", label: "4분음표", glyph: "♩" },
-  { key: "4", value: "eighth", label: "8분음표", glyph: "♪" },
-  { key: "3", value: "16th", label: "16분음표", glyph: "𝅘𝅥𝅯" },
-  { key: "2", value: "32nd", label: "32분음표", glyph: "𝅘𝅥𝅰" },
+const DURATIONS: { key: string; value: NoteValue; label: string }[] = [
+  { key: "7", value: "whole", label: "온음표" },
+  { key: "6", value: "half", label: "2분음표" },
+  { key: "5", value: "quarter", label: "4분음표" },
+  { key: "4", value: "eighth", label: "8분음표" },
+  { key: "3", value: "16th", label: "16분음표" },
+  { key: "2", value: "32nd", label: "32분음표" },
 ];
+
+/** 음길이 버튼 그림. 음악 기호 글꼴이 없는 기기(iPhone 등)에서도 보이도록 직접 그린다. */
+function NoteIcon({ value }: { value: NoteValue }) {
+  const flags = value === "eighth" ? 1 : value === "16th" ? 2 : value === "32nd" ? 3 : 0;
+  const hollow = value === "whole" || value === "half";
+  return (
+    <svg className="note-icon" viewBox="0 0 18 26" width="16" height="23" aria-hidden="true" fill="currentColor" stroke="currentColor">
+      <ellipse cx="6" cy="21" rx={hollow ? 4.2 : 4.6} ry={hollow ? 2.9 : 3.4} transform="rotate(-20 6 21)" fill={hollow ? "none" : "currentColor"} strokeWidth={hollow ? 1.8 : 0} />
+      {value !== "whole" && <path d="M10.3 20V2" strokeWidth="1.4" fill="none" />}
+      {Array.from({ length: flags }, (_, i) => (
+        <path key={i} d={`M10.3 ${2 + i * 4.5}c1 3 6 3.5 5 8`} strokeWidth="1.6" fill="none" />
+      ))}
+    </svg>
+  );
+}
 
 const KEYS: { fifths: number; label: string }[] = [
   { fifths: -7, label: "C♭ 장조 / a♭ 단조" },
@@ -85,7 +100,16 @@ export function Editor({ store, onHome, onReopen, onOpenProject }: { store: Stor
       }
     };
     window.addEventListener("beforeunload", beforeUnload);
+    // iOS는 앱을 닫을 때 beforeunload가 오지 않을 수 있다. 화면이 가려지면 기다리지 않고 저장한다.
+    const flush = () => {
+      if (store.pendingSave) void store.saveNow();
+    };
+    const onHidden = () => document.visibilityState === "hidden" && flush();
+    document.addEventListener("visibilitychange", onHidden);
+    window.addEventListener("pagehide", flush);
     return () => {
+      document.removeEventListener("visibilitychange", onHidden);
+      window.removeEventListener("pagehide", flush);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("beforeunload", beforeUnload);
     };
@@ -187,7 +211,7 @@ export function Editor({ store, onHome, onReopen, onOpenProject }: { store: Stor
             aria-label={d.label}
             onClick={() => store.setDuration(d.value)}
           >
-            {d.glyph}
+            <NoteIcon value={d.value} />
           </button>
         ))}
         <button className={s.duration.dots === 1 ? "on" : ""} onClick={() => store.toggleDot()} title="점음표 (.)" aria-label="점음표">•</button>
@@ -404,10 +428,10 @@ function MarksPanel({ store }: { store: Store }) {
           ))}
         </select>
         <label>
-          <input type="checkbox" aria-label="도돌이 시작" checked={!!m?.repeatStart} onChange={(e) => store.setMeasureStructure({ repeatStart: e.target.checked }, "도돌이 시작")} /> 도돌이 시작 𝄆
+          <input type="checkbox" aria-label="도돌이 시작" checked={!!m?.repeatStart} onChange={(e) => store.setMeasureStructure({ repeatStart: e.target.checked }, "도돌이 시작")} /> 도돌이 시작 ‖:
         </label>
         <label>
-          <input type="checkbox" aria-label="도돌이 끝" checked={!!m?.repeatEnd} onChange={(e) => store.setMeasureStructure({ repeatEnd: e.target.checked }, "도돌이 끝")} /> 도돌이 끝 𝄇
+          <input type="checkbox" aria-label="도돌이 끝" checked={!!m?.repeatEnd} onChange={(e) => store.setMeasureStructure({ repeatEnd: e.target.checked }, "도돌이 끝")} /> 도돌이 끝 :‖
         </label>
         <select
           aria-label="번호 괄호"

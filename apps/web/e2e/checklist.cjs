@@ -1500,6 +1500,34 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
       ]);
     }
 
+    // ── 30. (실기기) 음길이 아이콘, 화면이 가려질 때 바로 저장 ──
+    {
+      const p = await ctx.newPage();
+      p.on("pageerror", (e) => errors.push(e.message));
+      await p.goto(URL);
+      await p.locator('input[type="file"]').setInputFiles(path.join(root, "docs/test-scores", "piano8.cai.json"));
+      await rendered(p);
+      const icons = await p.locator(".toolbar .dur svg").count();
+      const symbols = await S(p, () => [...document.body.innerText].filter((c) => c.codePointAt(0) >= 0x1d100 && c.codePointAt(0) < 0x1d200).length);
+      // 편집 직후(자동 저장 0.6초 전) 화면이 가려진 상황
+      const state = await S(p, async () => {
+        const store = window.__composer;
+        store.setTitle("가려질 때 저장");
+        window.dispatchEvent(new Event("pagehide"));
+        await new Promise((r) => setTimeout(r, 200));
+        return store.state.save;
+      });
+      await p.reload();
+      await rendered(p);
+      const title = await S(p, () => window.__composer.project.title);
+      await p.close();
+      record(30, "(실기기) 음길이 아이콘과 닫기 전 저장", [
+        check("음길이 6개를 SVG로 그리고, 음악 기호 글자를 쓰지 않는다", icons === 6 && symbols === 0, `${icons} ${symbols}`),
+        check("화면이 가려지면 0.2초 안에 저장된다", state === "saved", state),
+        check("다시 열면 바뀐 제목이 남아 있다", title === "가려질 때 저장", title),
+      ]);
+    }
+
     // 재생 강조 스크린숏 (참고용)
     await key(page2, " ");
     await page2.waitForTimeout(900);
