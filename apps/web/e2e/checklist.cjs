@@ -1528,6 +1528,42 @@ const shot = (page, name) => page.screenshot({ path: path.join(outDir, name) });
       ]);
     }
 
+    // ── 31. (실기기) 홈의 "이어서 작업하기" ──
+    {
+      // 저장소가 비어 있는 새 컨텍스트
+      const fresh = await browser.newContext();
+      const p = await fresh.newPage();
+      p.on("pageerror", (e) => errors.push(e.message));
+      await p.goto(URL);
+      const resume = p.getByRole("button", { name: /^이어서 작업하기/ });
+      await p.getByText("저장된 작품이 없습니다").waitFor();
+      const empty = await resume.count();
+      const open = async (name) => {
+        await p.goto(URL);
+        await p.locator('input[type="file"]').setInputFiles(path.join(root, "docs/test-scores", name));
+        await rendered(p);
+        return S(p, () => window.__composer.project.title);
+      };
+      const first = await open("piano8.cai.json");
+      const second = await open("chamber.cai.json");
+      await p.goto(URL);
+      const after = await resume.innerText();
+      // 먼저 만든 작품을 다시 열면 그 작품을 가리킨다
+      await p.getByTestId("project-list").getByText(first, { exact: true }).click();
+      await rendered(p);
+      await p.goto(URL);
+      const again = await resume.innerText();
+      await resume.click();
+      await rendered(p);
+      const opened = await S(p, () => window.__composer.project.title);
+      await fresh.close();
+      record(31, "(실기기) 이어서 작업하기", [
+        check("작품이 없으면 버튼이 없다", empty === 0, String(empty)),
+        check("마지막에 연 작품 제목이 보인다", after.includes(second) && again.includes(first), `${after} / ${again}`),
+        check("누르면 그 작품이 열린다", opened === first, opened),
+      ]);
+    }
+
     // 재생 강조 스크린숏 (참고용)
     await key(page2, " ");
     await page2.waitForTimeout(900);

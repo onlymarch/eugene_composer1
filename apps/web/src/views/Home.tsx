@@ -21,7 +21,7 @@ import {
 import { type Project, parseProject, ProjectFileError, randomId } from "@composer-ai/score-model";
 import { useEffect, useMemo, useState } from "react";
 import { download, safeFileName } from "../download";
-import { collectBackup, deleteProject, listProjects, loadProject, loadProjectText, type ProjectRow, restoreBackup, saveProject, updateMeta } from "../storage";
+import { collectBackup, deleteProject, lastOpened, listProjects, loadProject, loadProjectText, type ProjectRow, restoreBackup, saveProject, updateMeta } from "../storage";
 
 type Row = ProjectRow;
 /** 보기: 전체, 폴더 없음, 폴더 하나("f:이름"), 휴지통 */
@@ -39,6 +39,8 @@ export function Home({ go }: { go: (hash: string) => void }) {
   useEffect(() => void refresh(), []);
 
   const active = useMemo(() => (rows ?? []).filter((r) => !r.deletedAt), [rows]);
+  // 마지막에 연 작품. 기록이 없거나 지워졌으면 가장 최근에 고친 작품 (목록은 고친 순서다).
+  const resume = useMemo(() => active.find((r) => r.id === lastOpened()) ?? active[0], [active]);
   const trash = useMemo(() => (rows ?? []).filter((r) => r.deletedAt), [rows]);
   const folders = useMemo(() => [...new Set(active.flatMap((r) => (r.folder ? [r.folder] : [])))].sort((a, b) => a.localeCompare(b, "ko")), [active]);
   const tags = useMemo(() => {
@@ -183,6 +185,12 @@ export function Home({ go }: { go: (hash: string) => void }) {
         <h1>COMPOSER AI</h1>
         <span className="badge">M4 · 파일 호환·작품 관리</span>
       </header>
+      {resume && (
+        <button className="primary resume" aria-label="이어서 작업하기" aria-describedby="resume-title" onClick={() => go(`#/edit/${encodeURIComponent(resume.id)}`)}>
+          이어서 작업하기
+          <span className="resume-title" id="resume-title">{resume.title}</span>
+        </button>
+      )}
       <div className="home-actions">
         <button className="primary" onClick={() => go("#/new")}>＋ 새 작품</button>
         <label className="button">

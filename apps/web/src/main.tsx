@@ -1,6 +1,6 @@
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { loadProject, maybeAutoVersion } from "./storage";
+import { loadProject, maybeAutoVersion, rememberOpened } from "./storage";
 import { openStore, type Store } from "./store";
 import "./styles.css";
 import { Editor } from "./views/Editor";
@@ -32,6 +32,8 @@ function EditorRoute({ id, go }: { id: string; go: (h: string) => void }) {
         if (!p) return setError("작품을 찾을 수 없습니다.");
         // 연 시점의 상태를 버전 기록에 남긴다 (마지막 기록과 내용이 같으면 남기지 않는다).
         await maybeAutoVersion(p, { onOpen: true }).catch(() => undefined);
+        // 홈의 "이어서 작업하기"가 가리킬 작품
+        rememberOpened(p.id);
         if (alive) setStore(openStore(p));
       })
       .catch((e: Error) => alive && setError(`작품을 열 수 없습니다: ${e.message}`));

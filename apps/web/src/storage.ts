@@ -85,6 +85,25 @@ const strip = ({ json: _j, ...r }: ProjectRecord): ProjectRow => ({ ...r, revisi
 
 // ───────────── 작품 ─────────────
 
+const LAST = "composer-ai:last-opened";
+
+/** 마지막에 연 작품을 적어 둔다. 저장이 막힌 환경에서는 조용히 넘어간다. */
+export function rememberOpened(id: string) {
+  try {
+    localStorage.setItem(LAST, id);
+  } catch {
+    /* 저장할 수 없으면 가장 최근에 고친 작품을 쓴다 */
+  }
+}
+
+export function lastOpened(): string | null {
+  try {
+    return localStorage.getItem(LAST);
+  } catch {
+    return null;
+  }
+}
+
 /** 작품 목록(휴지통 포함). 30일이 지난 휴지통 작품은 이때 완전히 지운다. */
 export async function listProjects(now = new Date()): Promise<ProjectRow[]> {
   const all = await tx([PROJECTS], "readonly", (t) => req(t.objectStore(PROJECTS).getAll() as IDBRequest<ProjectRecord[]>));
